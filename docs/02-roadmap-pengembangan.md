@@ -2,6 +2,8 @@
 
 Roadmap ini menurunkan temuan di [01-evaluasi-project.md](01-evaluasi-project.md) (dirujuk dengan kode seperti **S1**, **U2**, **A1**) menjadi tahapan kerja. Setiap fase menjelaskan tujuan, ruang lingkup, kebutuhan, file terdampak, dan hasil yang diharapkan.
 
+> **Pembaruan 28 November 2026:** jawaban kuesioner sudah dianalisis di [04-analisis-keputusan-konten.md](04-analisis-keputusan-konten.md). Perubahan utama terhadap rencana di bawah: target peran ditetapkan Mobile/Flutter; foto dihapus sementara di Fase 1 (belum ada foto asli); tanpa CV dan tanpa badge "Open to work"; **dwibahasa naik dari Opsional menjadi Direkomendasikan** dan dikerjakan bersama Fase 2. Rinciannya ada di bagian 5 dokumen tersebut.
+
 ## Prinsip
 
 1. **Tidak mengarang konten.** Setiap kalimat tentang pengalaman, peran, angka, dan tautan harus berasal dari data yang dikonfirmasi pemilik (lihat [03-kebutuhan-konten.md](03-kebutuhan-konten.md)). Jika data belum ada, bagian tersebut dihilangkan, bukan diisi perkiraan.
@@ -292,7 +294,7 @@ Dikerjakan hanya jika ada kebutuhan nyata. Masing-masing berdiri sendiri.
 | Fitur | Kapan layak | Kebutuhan | Kompleksitas |
 |---|---|---|---|
 | Domain kustom (`*.is-a.dev` atau domain berbayar) | Saat situs sudah stabil | Lihat `DEPLOYMENT-GUIDE.md` | S |
-| Dwibahasa (EN/ID) | Jika menargetkan perekrut lokal dan internasional | i18n routing Astro, terjemahan seluruh konten | M |
+| ~~Dwibahasa (EN/ID)~~ | **Dipindahkan ke Fase 2 (Direkomendasikan)** sesuai keputusan pemilik; lihat dokumen 04 | i18n routing Astro, `hreflang`, terjemahan seluruh konten | M |
 | Tema terang + toggle | Jika ada umpan balik keterbacaan | Token warna kedua, `prefers-color-scheme`, simpan pilihan di `localStorage` | M |
 | Blog / catatan teknis | Jika berkomitmen menulis rutin; menambah bukti keahlian dan SEO | Koleksi `posts`, RSS | M |
 | Form kontak | Jika spam email mengganggu | Layanan form statis (Formspree, Web3Forms) + honeypot; perbarui CSP | S |
@@ -332,13 +334,35 @@ Satu fase dianggap selesai bila:
 - Tidak ada tautan rusak dan tidak ada placeholder di halaman yang di-deploy.
 - `README.md` dan dokumen di `docs/` diperbarui sesuai perubahan.
 
+## Status Fase 1 (28 November 2026)
+
+Dikerjakan di stack vanilla, belum di-deploy.
+
+| Item | Status | Catatan |
+|---|---|---|
+| 1A Positioning, Summary, metadata | Selesai | Headline "Mobile & Web Developer"; About 3 paragraf; title, description, OG, Twitter, JSON-LD baru; `meta keywords` dihapus. |
+| 1B Experience | Selesai | Benemica (Oct 2026 — Present), Suzuki Finance (Dec 2024 — Sep 2026, Freelance → contract), bullet diringkas agar tidak menduplikasi kartu project. |
+| 1C Kurasi project | Selesai | 5 project unggulan berurutan kronologis; 2 kartu bertautan ke repository dan bisa diklik penuh; kartu tanpa tautan diberi label "Internal, no public link" dan tanpa efek hover; tabel arsip dengan kolom Link. |
+| 1D Foto dan visual | Selesai | `landscape.png` dihapus; avatar dan thumbnail dihapus sementara; og-image 1200×630 dan favicon monogram "RH" (SVG + PNG) dari sumber di `design/`. |
+| 1E Profil dan tautan | Selesai | GitHub (`rahielhafizh`) di sidebar, Contact, JSON-LD; email baru; tanpa CV. |
+| 1F Perbaikan teknis | Selesai | URL final di metadata dan `404.html`; `--text-muted` #8391a7 (±5,6:1); nav bar mobile tetap di atas; `<p class="role">`; `aria-labelledby`; penanda tab baru; ikon sosial 44×44 px. |
+| 1G Skills dan Education | Selesai | Skills 21 tag dalam 4 grup; Education dipecah menjadi Degree, Training Programs, Leadership & Activities; karate hanya di satu tempat. |
+| Lighthouse sebelum/sesudah | Berikutnya | Lihat tabel audit di bawah. |
+| Deploy (GitHub Pages) | Menunggu | Setelah pemilik meninjau hasil Fase 1. |
+
+Hasil verifikasi di browser (localhost): bar navigasi muncul di 375px dan tautan aktif ikut bergeser; section mendarat tepat di bawah bar; tidak ada overflow horizontal; tinggi halaman mobile turun dari 14,4 menjadi 10,5 layar; ukuran halaman tanpa gambar besar (HTML + CSS + JS ±45 KB, belum termasuk font); hover desktop hanya pada kartu bertautan; tidak ada error console. `404.html` tidak bisa diuji di localhost karena `<base href="/rahielhfz/">` mengikuti path GitHub Pages.
+
+Catatan SEO untuk project site: mesin pencari hanya membaca `robots.txt` di root domain (`rahielhfzh.github.io/robots.txt`), sehingga `robots.txt` di repository ini tidak berpengaruh selama situs berada di subpath. Indeks diarahkan lewat `canonical` dan Google Search Console (Fase 4).
+
+Skill yang dihapus dari situs dan bisa dikembalikan jika ada buktinya: Python, Java, Swift, C, Haskell, VB.NET, Visual Basic, React Native, Kubernetes, Jenkins, AWS, Grafana, Prometheus, NoSQL, Microsoft Office/Excel, Artificial Intelligence, Project Management, serta seluruh daftar soft skill.
+
 ## Status Fase 0
 
 | Item | Status |
 |---|---|
 | Inisialisasi Git (branch `main`) + `.gitignore` + `.gitattributes` | Selesai — commit baseline `8c8ea51` |
-| Repository GitHub + push | Selesai — `rahielhafizh/rahielhfz`, branch `main` |
-| Keputusan URL situs | **Menunggu pemilik.** Nama repository `rahielhfz` menghasilkan *project site* di `https://rahielhafizh.github.io/rahielhfz/`, bukan root `https://rahielhafizh.github.io/`. Lihat catatan di bawah. |
+| Repository GitHub + push | Selesai — awalnya `rahielhafizh/rahielhfz`; pemilik membuat repository situs baru `rahielhfzh/rahielhfz`, yang dijadikan `origin` |
+| Keputusan URL situs | Selesai — `https://rahielhfzh.github.io/rahielhfz/` (project site). Untuk alamat root, ganti nama repository menjadi `rahielhfzh.github.io` lalu ubah URL di `index.html` dan `404.html` (lihat README). |
 | Kuesioner [03-kebutuhan-konten.md](03-kebutuhan-konten.md) | **Menunggu pemilik** |
 | Keputusan bahasa situs | **Menunggu pemilik** (pertanyaan 1.8 di kuesioner) |
 | Pengukuran baseline di browser | Selesai (lihat di bawah) |

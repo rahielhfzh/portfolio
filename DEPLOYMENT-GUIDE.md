@@ -4,6 +4,8 @@ Panduan ini membawa website dari file ZIP hingga dapat diakses publik di `https:
 
 > Di seluruh panduan ini, ganti `username` dengan username GitHub Anda yang sebenarnya.
 
+> **Konfigurasi situs ini saat ini:** repository `rahielhfzh/rahielhfz`, sehingga GitHub Pages menayangkannya sebagai *project site* di `https://rahielhfzh.github.io/rahielhfz/`. Metadata di `index.html` dan `<base href="/rahielhfz/">` di `404.html` sudah disesuaikan, jadi Langkah 1 tidak perlu dilakukan lagi. Panduan di bawah ditulis untuk situs root (`username.github.io`); untuk project site, cukup ikuti Langkah 4 dan 5 di repository `rahielhfz`. Lihat bagian *Alamat situs* di README untuk mengubah alamat.
+
 ---
 
 ## Prasyarat
@@ -16,7 +18,7 @@ Panduan ini membawa website dari file ZIP hingga dapat diakses publik di `https:
 ## Langkah 1: Siapkan file
 
 1. Ekstrak `portfolio-website.zip`.
-2. Buka `index.html` dengan teks editor (Notepad, VS Code, dan sebagainya). Cari teks `USERNAME`, lalu ganti semua dengan username GitHub Anda. Teks ini muncul di 4 tempat dalam `<head>`.
+2. Pastikan alamat situs di `index.html` dan `404.html` sesuai alamat GitHub Pages Anda (lihat bagian *Alamat situs* di README).
 3. Simpan file.
 
 ## Langkah 2: Buat repository `username.github.io`
@@ -143,4 +145,4 @@ Di `index.html`, ganti semua `https://username.github.io/` menjadi `https://nama
 | Halaman 404 tampil tanpa styling | Situs di-deploy sebagai *project site* (`username.github.io/nama-repo/`). Ubah `<base href="/">` di `404.html` menjadi `<base href="/nama-repo/">`. |
 | Perubahan tidak muncul | Tunggu deployment di tab **Actions** selesai, lalu lakukan *hard refresh*. |
 | Font berbeda | Google Fonts diblokir jaringan. Situs otomatis memakai font sistem, dan ini tidak memengaruhi fungsi. |
-| Pratinjau link di LinkedIn/WhatsApp tanpa gambar | `USERNAME` di `og:image` belum diganti, atau cache pratinjau lama. Gunakan [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) untuk memuat ulang. |
+| Pratinjau link di LinkedIn/WhatsApp tanpa gambar | URL `og:image` tidak sesuai alamat situs, atau cache pratinjau lama. Gunakan [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) untuk memuat ulang. |

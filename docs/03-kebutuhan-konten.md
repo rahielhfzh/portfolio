@@ -10,108 +10,106 @@ Cara pakai: isi kolom jawaban langsung di file ini (atau di salinan pribadi jika
 
 ## 1. Status karier dan target
 
-| # | Pertanyaan | Jawaban |
-|---|---|---|
-| 1.1 | Status saat ini: bekerja di perusahaan lain / freelance / mencari pekerjaan / studi / lainnya? | |
-| 1.2 | Jika bekerja: nama perusahaan, jabatan resmi, tanggal mulai, dan apakah boleh dicantumkan? | |
-| 1.3 | Target peran 1–2 tahun ke depan (mis. Mobile Engineer Flutter, Backend Engineer, Full-stack, Data/Automation Engineer). Pilih maksimal dua. | |
-| 1.4 | Industri yang ingin dituju (atau "tidak spesifik"). | |
-| 1.5 | Preferensi kerja: onsite / hybrid / remote; lokasi; terbuka untuk luar negeri? | |
-| 1.6 | Apakah ingin menampilkan badge "Open to work" di situs? | |
-| 1.7 | Audiens utama: perekrut lokal, internasional, klien freelance, atau campuran? | |
-| 1.8 | Bahasa situs: Inggris / Indonesia / keduanya? | |
+| #   | Pertanyaan                                                                                     | Jawaban                                                                                                                                                                                                                                                                                                        |
+| --- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1 | Status saat ini: bekerja di perusahaan lain / freelance / mencari pekerjaan / studi / lainnya? | Bekerja di perusahaan aplikasi layanan mandiri Karyawan, Administrasi HRD, Penggajian, dan Hitung Pajak yang terintegrasi untuk Perusahaan, Akuntan dan Konsultan. Telah Dilengkapi Fitur All in one termasuk fitur Absensi, Sehingga cocok Untuk yang mencari Aplikasi Absensi Online maupun Absensi Offline. Benemica memberikan solusi penggajian (Payroll) dan manajemen sumber daya manusia yang inovatif dan berbasis cloud, dirancang melalui analisa komprehensif terhadap 100+ Perusahaan di berbagai jenis usaha dan bidang industri. |
+| 1.2 | Jika bekerja: nama perusahaan, jabatan resmi, tanggal mulai, dan apakah boleh dicantumkan? | di Benemica, sejak Oktober 2026 |
+| 1.3 | Target peran 1–2 tahun ke depan (mis. Mobile Engineer Flutter, Backend Engineer, Full-stack, Data/Automation Engineer). Pilih maksimal dua. | Mobile Developer, Flutter Developer |
+| 1.4 | Industri yang ingin dituju (atau "tidak spesifik"). | tetap IT dengan aspek yang luas berdasarkan kemampuan gabungan dari seluruh pengalaman, termasuk terkait pengetahuan di leasing, multifinance, dan bahkan sebelum-sebelumnya sejak pengalaman dari tahun kuliah |
+| 1.5 | Preferensi kerja: onsite / hybrid / remote; lokasi; terbuka untuk luar negeri? | On Site (Indonesia) / Remote untuk dimana saja |
+| 1.6 | Apakah ingin menampilkan badge "Open to work" di situs? | Tidak |
+| 1.7 | Audiens utama: perekrut lokal, internasional, klien freelance, atau campuran? | Untuk saat ini masih perekrut lokal, namun ingin menjadi professional hingga bisa campuran |
+| 1.8 | Bahasa situs: Inggris / Indonesia / keduanya? | Keduanya |
 
 ## 2. Riwayat pekerjaan
 
 Untuk **setiap** pekerjaan (PT Suzuki Finance Indonesia, PT Indonesia Satu Tujuh, dan pekerjaan lain yang belum tercantum):
 
-| Field | Keterangan |
-|---|---|
-| Nama perusahaan | Sesuai dokumen resmi |
-| Jabatan resmi | Situs saat ini menulis "IT Asset Management" untuk Suzuki Finance, sedangkan headline menulis "IT Specialist & Software Engineer". Mana yang benar? |
-| Jenis | Full-time / Contract / Internship / Freelance |
-| Tanggal mulai – selesai | Bulan dan tahun. Suzuki Finance saat ini tertulis "Dec 2024 — Present" dan perlu tanggal selesai. |
-| Lokasi | Kota, atau Remote |
-| Tanggung jawab utama | 3–5 poin, ditulis sendiri |
-| Pencapaian terukur | Angka hanya jika bisa dipertanggungjawabkan **dan** boleh dipublikasikan |
-| Teknologi yang benar-benar dipakai | |
-| Batasan kerahasiaan | Apa yang **tidak boleh** disebut (nama sistem, klien, angka, screenshot)? |
+| Field                   | Keterangan                                                                                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nama perusahaan         | Sesuai dokumen resmi                                                                                                                                                    |
+| Jabatan resmi           | Situs saat ini menulis "IT Asset Management" untuk Suzuki Finance, sedangkan headline menulis "IT Specialist & Software Engineer". Mana yang benar? IT Asset Management |
+| Jenis                   | Freelance 3 bulan lalu - Contract                                                                                                                                       |
+| Tanggal mulai – selesai | Bulan dan tahun. Suzuki Finance saat ini tertulis "Dec 2024 — Present" dan perlu tanggal selesai selesai September 2026                                                 |
+| Lokasi                  | Pulogadung, Jakarta Timur                                                                                                                                               |
+| Tanggung jawab utama    | Mengembangkan Aplikasi, Mengembangkan Website, dan Membangun Automasi, semuanya sesuai deskripsi yang bisa diklaim di bawah                                             |
+| Pencapaian terukur      | Sesuai deskripsi                                                                                                                                                        |
 
-Klaim saat ini yang perlu dikonfirmasi satu per satu (benar / salah / ubah / jangan dipublikasikan):
+Klaim saat ini yang perlu dikonfirmasi satu per satu (benar / salah / ubah / jangan dipublikasikan). Dikonfirmasi pemilik 28 November 2026 ("sudah sesuai"); informasi tidak dirahasiakan:
 
-- [ ] Resurvey ALDA — "architected", "real-time dynamic agent assignment", tahun 2026
-- [ ] Simulasi Angsuran Mobil Bekas — "architected", integrasi Rapindo, tahun 2026
-- [ ] Automated Outlook Reporting — Collections dan Sales & Marketing, dashboard
-- [ ] Automated WhatsApp Reporting — "1,300+ field agents", "200+ partners", penugasan geospasial
-- [ ] Mobile Collection Web Platform — "intelligent reassignment logic"
-- [ ] SQL Server — tabel, view, job, stored procedure, query tuning
-- [ ] MViCall — Flutter, Futures/Streams, Dio dengan caching/retry/fallback
-- [ ] MILOV — Clean Architecture, BLoC, Firebase real-time sync, logging dan analytics
+- [x] Resurvey ALDA — "architected", "real-time dynamic agent assignment", tahun 2026 (dibangun dengan PHP; Flutter sebagai pembungkus mobile)
+- [x] Simulasi Angsuran Mobil Bekas — "architected", integrasi Rapindo, tahun 2026 (dibangun dengan PHP; Flutter sebagai pembungkus mobile)
+- [x] Automated Outlook Reporting — Collections dan Sales & Marketing, dashboard
+- [x] Automated WhatsApp Reporting — "1,300+ field agents", "200+ partners", penugasan geospasial
+- [x] Mobile Collection Web Platform — "intelligent reassignment logic"
+- [x] SQL Server — tabel, view, job, stored procedure, query tuning
+- [x] MViCall — Flutter, Futures/Streams, Dio dengan caching/retry/fallback
+- [x] MILOV — Clean Architecture, BLoC, Firebase real-time sync, logging dan analytics
 
 ## 3. Project
 
 Isi untuk setiap project yang **ingin ditampilkan**. Project tanpa bukti tetap bisa ditampilkan, tetapi diberi label internal dan tidak diberi tautan.
 
-| Field | Keterangan |
-|---|---|
-| Nama project | |
-| Tahun | |
-| Konteks | Kerja / pribadi / akademik (skripsi, penelitian) / program pelatihan |
-| Status | Produksi / purwarupa / diarsipkan / konsep |
-| Peran pribadi | Apa yang dikerjakan sendiri vs oleh tim; ukuran tim |
-| Masalah yang diselesaikan | 1–2 kalimat |
-| Solusi dan keputusan teknis penting | |
-| Hasil | Terverifikasi, boleh kualitatif |
-| Stack | |
-| Tautan live / demo | URL atau "tidak ada" |
-| Tautan repository | URL, publik atau privat |
-| Tautan store | Play Store / App Store, jika ada |
-| Visual yang tersedia | Screenshot / mockup / diagram; sudah disamarkan? |
-| Izin publikasi | Ya / terbatas / tidak |
+| Field                               | Keterangan                                                           |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| Nama project                        |                                                                      |
+| Tahun                               |                                                                      |
+| Konteks                             | Kerja / pribadi / akademik (skripsi, penelitian) / program pelatihan |
+| Status                              | Produksi / purwarupa / diarsipkan / konsep                           |
+| Peran pribadi                       | Apa yang dikerjakan sendiri vs oleh tim; ukuran tim                  |
+| Masalah yang diselesaikan           | 1–2 kalimat                                                          |
+| Solusi dan keputusan teknis penting |                                                                      |
+| Hasil                               | Terverifikasi, boleh kualitatif                                      |
+| Stack                               |                                                                      |
+| Tautan live / demo                  | URL atau "tidak ada"                                                 |
+| Tautan repository                   | URL, publik atau privat                                              |
+| Tautan store                        | Play Store / App Store, jika ada                                     |
+| Visual yang tersedia                | Screenshot / mockup / diagram; sudah disamarkan?                     |
+| Izin publikasi                      | Ya / terbatas / tidak                                                |
 
 Kandidat yang saat ini hanya ada di tabel arsip dan perlu dicek ketersediaan buktinya:
 
-- [ ] BantuLokal Website (Skripsi, 2024)
-- [ ] SimpleBiz Website (Dicoding Indonesia, 2023)
-- [ ] Pak Adin's Grocery Store Website (Penelitian ilmiah, 2023)
-- [ ] ProductivityPilot Application (Bangkit Academy, 2023)
-- [ ] Project lain yang belum tercantum (repository pribadi, eksperimen, kontribusi open source)
+- [ ] BantuLokal Website (Skripsi, 2024) Tersedia
+- [ ] SimpleBiz Website (Dicoding Indonesia, 2023) Tersedia
+- [ ] Pak Adin's Grocery Store Website (Penelitian ilmiah, 2023) Tersedia
+- [ ] ProductivityPilot Application (Bangkit Academy, 2023) Tidak Tersedia Link
+- [ ] Project lain yang belum tercantum (repository pribadi, eksperimen, kontribusi open source) Tidak Tersedia Link
 
 ## 4. Pendidikan, pelatihan, dan aktivitas
 
-| # | Pertanyaan | Jawaban |
-|---|---|---|
-| 4.1 | Gelar, kampus, tahun, IPK — apakah IPK ingin ditampilkan? | |
-| 4.2 | MSIB Dicoding (Aug 2023 – Jan 2024): cakupan sebenarnya (materi, capstone, tim), tautan sertifikat | |
-| 4.3 | MSIB Bangkit (Feb – Jul 2023): learning path, capstone, tautan sertifikat | |
-| 4.4 | Sertifikasi lain (cloud, bahasa, dll.) beserta tautan verifikasi | |
-| 4.5 | Karate: jabatan, periode, prestasi yang ingin ditampilkan (cukup di satu section) | |
+| #   | Pertanyaan                                                                                         | Jawaban |
+| --- | -------------------------------------------------------------------------------------------------- | ------- |
+| 4.1 | Gelar, kampus, tahun, IPK — apakah IPK ingin ditampilkan?                                          | Ya      |
+| 4.2 | MSIB Dicoding (Aug 2023 – Jan 2024): cakupan sebenarnya (materi, capstone, tim), tautan sertifikat | Ya      |
+| 4.3 | MSIB Bangkit (Feb – Jul 2023): learning path, capstone, tautan sertifikat                          | Ya      |
+| 4.4 | Sertifikasi lain (cloud, bahasa, dll.) beserta tautan verifikasi                                   | Ya      |
+| 4.5 | Karate: jabatan, periode, prestasi yang ingin ditampilkan (cukup di satu section)                  | Ya      |
 
 ## 5. Skills
 
 Tuliskan maksimal 20 skill teknis yang **siap dibahas dalam wawancara teknis**, dikelompokkan, dan sebutkan bukti (pekerjaan atau project) untuk masing-masing. Skill yang tidak punya bukti sebaiknya tidak ditampilkan.
 
 | Skill | Kelompok | Bukti (pekerjaan/project) |
-|---|---|---|
-| | | |
+| ----- | -------- | ------------------------- |
+|       |          |                           |
 
 ## 6. Profil dan tautan
 
-| # | Item | Jawaban |
-|---|---|---|
-| 6.1 | Username GitHub dan URL domain final situs | |
-| 6.2 | URL LinkedIn (saat ini `linkedin.com/in/rahielhfz`) — masih benar? | |
-| 6.3 | Email publik untuk situs (boleh berbeda dari email pribadi) | |
-| 6.4 | CV PDF terbaru tersedia? (tanpa alamat rumah dan nomor identitas) | |
-| 6.5 | Tautan lain yang relevan (Dicoding, Credly, Medium, dll.) | |
+| #   | Item                                                               | Jawaban             |
+| --- | ------------------------------------------------------------------ | ------------------- |
+| 6.1 | Username GitHub dan URL domain final situs                         |                     |
+| 6.2 | URL LinkedIn (saat ini `linkedin.com/in/rahielhfz`) — masih benar? | Ya                  |
+| 6.3 | Email publik untuk situs (boleh berbeda dari email pribadi)        | rahielhfz@gmail.com |
+| 6.4 | CV PDF terbaru tersedia? (tanpa alamat rumah dan nomor identitas)  | Tidak perlu         |
+| 6.5 | Tautan lain yang relevan (Dicoding, Credly, Medium, dll.)          | Tidak perlu         |
 
 ## 7. Foto dan visual
 
-| # | Item | Status |
-|---|---|---|
-| 7.1 | Foto profil asli | |
-| 7.2 | Visual untuk setiap project unggulan | |
-| 7.3 | Preferensi monogram/logo | |
+| #   | Item                                 | Status |
+| --- | ------------------------------------ | ------ |
+| 7.1 | Foto profil asli                     | Nanti  |
+| 7.2 | Visual untuk setiap project unggulan | Nanti  |
+| 7.3 | Preferensi monogram/logo             | Nanti  |
 
 ---
 

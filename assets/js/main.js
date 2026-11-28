@@ -2,6 +2,8 @@
 (function () {
   'use strict';
 
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   /* ---------- Cursor spotlight (hanya perangkat dengan mouse) ---------- */
   var spotlight = document.querySelector('.spotlight');
   var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -25,12 +27,24 @@
     .map(function (link) { return document.querySelector(link.getAttribute('href')); })
     .filter(Boolean);
 
+  var navList = document.querySelector('.nav ul');
+  var activeId = null;
+
   function setActive(id) {
+    if (id === activeId) return;
+    activeId = id;
     links.forEach(function (link) {
       var isActive = link.getAttribute('href') === '#' + id;
       link.classList.toggle('active', isActive);
-      if (isActive) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
+      if (isActive) {
+        link.setAttribute('aria-current', 'location');
+        // Bar navigasi mobile: geser horizontal agar tautan aktif selalu terlihat
+        if (navList && navList.scrollWidth > navList.clientWidth) {
+          navList.scrollTo({ left: link.parentNode.offsetLeft - 16, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
+      } else {
+        link.removeAttribute('aria-current');
+      }
     });
   }
 
@@ -57,7 +71,6 @@
   updateActive();
 
   /* ---------- Smooth scroll + update URL hash ---------- */
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
     anchor.addEventListener('click', function (e) {
       var id = anchor.getAttribute('href');

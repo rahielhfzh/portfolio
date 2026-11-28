@@ -5,29 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- ===================== SEO METADATA =====================
-       Ganti "USERNAME" dengan username GitHub Anda (lihat README.md). -->
-  <title>Rahiel Hafizh — IT Specialist &amp; Software Engineer</title>
-  <meta name="description" content="Rahiel Hafizh is an IT Specialist and Software Engineer focused on the multifinance and leasing sectors, building enterprise applications, process automation, and backend infrastructure for Collections and Sales &amp; Marketing operations.">
+       SITE_URL = https://rahielhfzh.github.io/rahielhfz/
+       Jika alamat situs berubah, ganti di canonical, og:url, og:image, twitter:image,
+       JSON-LD "url", dan <base href> di 404.html (lihat README.md). -->
+  <title>Rahiel Hafizh — Mobile &amp; Web Developer</title>
+  <meta name="description" content="Rahiel Hafizh is a developer in Jakarta focused on mobile development with Flutter, with hands-on experience building PHP web apps, SQL Server backends, and process automation.">
   <meta name="author" content="Rahiel Hafizh">
-  <meta name="keywords" content="Rahiel Hafizh, IT Specialist, Software Engineer, Flutter, Mobile Developer, SQL Server, Multifinance, Leasing, Jakarta">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#0f172a">
-  <link rel="canonical" href="https://USERNAME.github.io/">
+  <link rel="canonical" href="https://rahielhfzh.github.io/rahielhfz/">
 
   <!-- Open Graph / social preview (og:image harus URL absolut) -->
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Rahiel Hafizh">
-  <meta property="og:title" content="Rahiel Hafizh — IT Specialist &amp; Software Engineer">
-  <meta property="og:description" content="Enterprise applications, process automation, and backend infrastructure for the multifinance and leasing sectors.">
-  <meta property="og:url" content="https://USERNAME.github.io/">
+  <meta property="og:title" content="Rahiel Hafizh — Mobile &amp; Web Developer">
+  <meta property="og:description" content="Mobile and web apps for everyday business operations, with a focus on Flutter.">
+  <meta property="og:url" content="https://rahielhfzh.github.io/rahielhfz/">
   <!-- IMAGE: og-image -->
-  <meta property="og:image" content="https://USERNAME.github.io/assets/images/landscape.png">
+  <meta property="og:image" content="https://rahielhfzh.github.io/rahielhfz/assets/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rahiel Hafizh — Mobile &amp; Web Developer">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Rahiel Hafizh — IT Specialist &amp; Software Engineer">
-  <meta name="twitter:description" content="Enterprise applications, process automation, and backend infrastructure for the multifinance and leasing sectors.">
-  <meta name="twitter:image" content="https://USERNAME.github.io/assets/images/landscape.png">
+  <meta name="twitter:title" content="Rahiel Hafizh — Mobile &amp; Web Developer">
+  <meta name="twitter:description" content="Mobile and web apps for everyday business operations, with a focus on Flutter.">
+  <meta name="twitter:image" content="https://rahielhfzh.github.io/rahielhfz/assets/images/og-image.png">
 
   <!-- IMAGE: favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
 
@@ -41,10 +47,14 @@
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Rahiel Hafizh",
-    "jobTitle": "IT Specialist & Software Engineer",
+    "url": "https://rahielhfzh.github.io/rahielhfz/",
+    "jobTitle": "Developer",
+    "worksFor": { "@type": "Organization", "name": "Benemica" },
+    "email": "mailto:rahielhfz@gmail.com",
     "address": { "@type": "PostalAddress", "addressLocality": "Jakarta", "addressCountry": "ID" },
-    "alumniOf": "Universitas Gunadarma",
-    "sameAs": ["https://www.linkedin.com/in/rahielhfz"]
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Universitas Gunadarma" },
+    "knowsAbout": ["Flutter", "Dart", "Mobile App Development", "PHP", "SQL Server", "Process Automation"],
+    "sameAs": ["https://www.linkedin.com/in/rahielhfz", "https://github.com/rahielhafizh"]
   }
   </script>
 </head>
@@ -58,12 +68,12 @@
       <!-- ===================== SIDEBAR (sticky di desktop) ===================== -->
       <header class="sidebar">
         <div>
-          <!-- IMAGE: profile -->
-          <img class="avatar" src="assets/images/landscape.png" alt="Profile photo of Rahiel Hafizh" width="96" height="96">
+          <!-- IMAGE: profile — foto profil ditambahkan setelah foto asli tersedia (lihat docs/03-kebutuhan-konten.md) -->
           <h1 class="name"><a href="./">Rahiel Hafizh</a></h1>
-          <h2 class="role">IT Specialist &amp; Software Engineer</h2>
-          <p class="tagline">I build enterprise applications and automation for multifinance and leasing operations.</p>
+          <p class="role">Mobile &amp; Web Developer</p>
+          <p class="tagline">I build mobile and web apps for everyday business operations, with a focus on Flutter.</p>
 
+          <!-- Desktop: daftar vertikal di sidebar. < 1024px: bar horizontal yang menempel di atas layar. -->
           <nav class="nav" aria-label="In-page navigation">
             <ul>
               <li><a class="nav-link" href="#about"><span class="nav-indicator"></span><span class="nav-text">About</span></a></li>
@@ -78,12 +88,17 @@
 
         <ul class="socials" aria-label="Social media">
           <li>
+            <a href="https://github.com/rahielhafizh" target="_blank" rel="noreferrer noopener" aria-label="GitHub (opens in a new tab)" title="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"/></svg>
+            </a>
+          </li>
+          <li>
             <a href="https://www.linkedin.com/in/rahielhfz" target="_blank" rel="noreferrer noopener" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
             </a>
           </li>
           <li>
-            <a href="mailto:rahielsykes@gmail.com" aria-label="Email" title="Email">
+            <a href="mailto:rahielhfz@gmail.com" aria-label="Email" title="Email">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
             </a>
           </li>
@@ -94,49 +109,54 @@
       <main id="content" class="content">
 
         <!-- ABOUT -->
-        <section id="about" class="section" aria-label="About me">
-          <div class="section-heading"><h2>About</h2></div>
+        <section id="about" class="section" aria-labelledby="about-title">
+          <div class="section-heading"><h2 id="about-title">About</h2></div>
           <div class="prose">
-            <p>I'm an <strong>IT Specialist and Software Engineer</strong> focused on the <strong>multifinance and leasing sectors</strong>, driving digital transformation across <strong>Collections</strong> and <strong>Sales &amp; Marketing</strong> operations. My work sits where technical architecture meets field execution: designing enterprise applications, automating complex operational workflows, and engineering reliable backend infrastructure that supports asset recovery, debt, installment, and fine management, as well as relationships with dealer partners.</p>
-            <p>At <strong>PT Suzuki Finance Indonesia</strong>, I architected the <em>Resurvey ALDA</em> cross-platform mobile application to coordinate field agent assignments in real time, and the <em>Simulasi Angsuran Mobil Bekas</em> app, which integrates with Rapindo to standardize financial calculations such as fiduciary fees and insurance costs. I also engineered automated reporting workflows via Outlook and WhatsApp, developed the <em>Mobile Collection</em> web platform, and optimized SQL Server databases for data integrity and low-latency reporting.</p>
-            <p>My foundation spans full-stack engineering, cloud-native computing on Google Cloud Platform, clean architecture, microservices, and CI/CD practices. I'm committed to delivering high-availability, data-driven IT solutions that empower financial decision-making and accelerate response times.</p>
-            <p>Outside of engineering, I hold a martial arts black belt and served as Vice Chairman of the karate club at Universitas Gunadarma.</p>
+            <p>I'm a <strong>developer at Benemica</strong>, a cloud-based HR and payroll platform, where I've worked since October 2026. My focus is <strong>mobile development with Flutter</strong>, backed by hands-on experience in <strong>PHP web development</strong>, <strong>SQL Server</strong>, and <strong>process automation</strong>.</p>
+            <p>Before that, I spent almost two years at <strong>PT Suzuki Finance Indonesia</strong> building tools for collections and sales teams: cross-platform mobile apps for field agents, automated reporting through Outlook and WhatsApp, a web platform for nationwide collection oversight, and the SQL Server backends behind them. That work also gave me solid domain knowledge of multifinance operations.</p>
+            <p>Earlier, I built Flutter apps with Clean Architecture, BLoC, and Firebase at PT Indonesia Satu Tujuh, and completed two MSIB programs (full-stack development at Dicoding and cloud computing at Bangkit Academy) alongside my Informatics degree at Universitas Gunadarma.</p>
           </div>
         </section>
 
         <!-- EXPERIENCE -->
-        <section id="experience" class="section" aria-label="Work experience">
-          <div class="section-heading"><h2>Experience</h2></div>
+        <section id="experience" class="section" aria-labelledby="experience-title">
+          <div class="section-heading"><h2 id="experience-title">Experience</h2></div>
           <ol class="card-list">
             <li class="card">
               <div class="card-bg" aria-hidden="true"></div>
-              <header class="card-meta">Dec 2024 — Present</header>
+              <p class="card-meta">Oct 2026 — Present</p>
+              <div class="card-body">
+                <h3 class="card-title">Developer · <span>Benemica</span></h3>
+                <p class="card-sub">Cloud-based HR and payroll platform</p>
+              </div>
+            </li>
+            <li class="card">
+              <div class="card-bg" aria-hidden="true"></div>
+              <p class="card-meta">Dec 2024 — Sep 2026</p>
               <div class="card-body">
                 <h3 class="card-title">IT Asset Management · <span>PT Suzuki Finance Indonesia</span></h3>
-                <p class="card-sub">Jakarta, Indonesia</p>
+                <p class="card-sub">Jakarta, Indonesia · Freelance, then contract</p>
                 <ul class="bullets">
-                  <li>Architected the <em>Resurvey ALDA</em> cross-platform mobile app with real-time dynamic agent assignment, giving field teams scalable visit-management tools for nationwide coordination.</li>
-                  <li>Architected the <em>Simulasi Angsuran Mobil Bekas</em> app with vehicle chassis validation via Rapindo integration, supporting standardized loan, insurance, and fiduciary calculations.</li>
-                  <li>Engineered automated Outlook reporting pipelines for Collections (installments, penalties, asset recovery) and Sales &amp; Marketing (PPD and active orders), with dynamic dashboards for managers.</li>
-                  <li>Engineered automated WhatsApp reporting featuring geospatial task assignment for 1,300+ field agents and dealer data distribution across 200+ partners.</li>
-                  <li>Developed the <em>Mobile Collection</em> web platform with dynamic dashboards and intelligent reassignment logic for nationwide operational oversight.</li>
-                  <li>Developed SQL Server backend infrastructure (tables, views, jobs, stored procedures) with strict transaction controls, and optimized batch processing through advanced indexing and query tuning.</li>
+                  <li>Architected two cross-platform mobile apps for field operations and sales, <em>Resurvey ALDA</em> and <em>Simulasi Angsuran Mobil Bekas</em>, built in PHP and delivered to mobile through Flutter.</li>
+                  <li>Automated Outlook reporting for Collections (installments, penalties, asset recovery) and Sales &amp; Marketing (PPD and active orders), with dashboards for managers.</li>
+                  <li>Automated WhatsApp reporting with location-based task assignment for 1,300+ field agents and dealer data distribution to 200+ partners.</li>
+                  <li>Developed the <em>Mobile Collection</em> web platform with dashboards and reassignment logic for nationwide operational oversight.</li>
+                  <li>Built SQL Server backends (tables, views, jobs, stored procedures) with strict transaction control, and tuned indexes and queries for batch processing.</li>
                 </ul>
-                <ul class="tags" aria-label="Focus areas">
-                  <li>Mobile Apps</li><li>Rapindo Integration</li><li>Process Automation</li><li>Outlook</li><li>WhatsApp</li><li>SQL Server</li><li>Query Tuning</li><li>Dashboards</li>
+                <ul class="tags" aria-label="Technologies and focus areas">
+                  <li>PHP</li><li>Flutter</li><li>JavaScript</li><li>SQL Server</li><li>Process Automation</li><li>Rapindo Integration</li><li>Dashboards</li>
                 </ul>
               </div>
             </li>
             <li class="card">
               <div class="card-bg" aria-hidden="true"></div>
-              <header class="card-meta">Jan — Mar 2024</header>
+              <p class="card-meta">Jan — Mar 2024</p>
               <div class="card-body">
                 <h3 class="card-title">Mobile Developer · <span>PT Indonesia Satu Tujuh</span></h3>
                 <p class="card-sub">Jakarta, Indonesia</p>
                 <ul class="bullets">
-                  <li>Engineered the <em>MViCall</em> Flutter interface using Dart Futures and Streams for adaptive UI and asynchronous workflows, and developed its REST API workflows with Dio, including caching, retries, and automated fallback strategies.</li>
-                  <li>Engineered the <em>MILOV</em> mobile app using Clean Architecture and the BLoC pattern, with reusable components for a scalable, stable structure.</li>
-                  <li>Implemented real-time synchronization in <em>MILOV</em> via Firebase, with instant content updates and input validation.</li>
+                  <li>Built the <em>MViCall</em> Flutter interface with Dart Futures and Streams, and its REST networking layer with Dio, including caching, retries, and fallbacks.</li>
+                  <li>Built the <em>MILOV</em> app on Clean Architecture and BLoC with reusable components and real-time Firebase sync.</li>
                   <li>Improved <em>MILOV</em> runtime stability with null safety, error-handling layers, structured logging, and analytics.</li>
                 </ul>
                 <ul class="tags" aria-label="Technologies used">
@@ -147,86 +167,65 @@
           </ol>
         </section>
 
-        <!-- PROJECTS -->
-        <section id="projects" class="section" aria-label="Selected projects">
-          <div class="section-heading"><h2>Projects</h2></div>
+        <!-- PROJECTS
+             Kartu dengan tautan memakai class "card--link"; seluruh kartu bisa diklik.
+             Kartu tanpa tautan publik diberi label "Internal · no public link" dan tidak diberi efek hover. -->
+        <section id="projects" class="section" aria-labelledby="projects-title">
+          <div class="section-heading"><h2 id="projects-title">Projects</h2></div>
           <ul class="card-list">
-            <li class="card card--project">
+            <li class="card card--link">
               <div class="card-bg" aria-hidden="true"></div>
+              <p class="card-meta">2026</p>
               <div class="card-body">
-                <h3 class="card-title">Resurvey ALDA</h3>
-                <p class="card-sub">2026 · PT Suzuki Finance Indonesia</p>
-                <p>Cross-platform mobile application with real-time dynamic agent assignment, equipping field teams with scalable visit-management tools and enabling efficient nationwide operational coordination.</p>
-                <ul class="tags"><li>Cross-Platform Mobile</li><li>Real-Time Assignment</li><li>Field Operations</li></ul>
+                <h3 class="card-title">
+                  <a class="card-link" href="https://github.com/rahielhafizh/resurvey-alda-app" target="_blank" rel="noreferrer noopener">Resurvey ALDA <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> (repository, opens in a new tab)</span></a>
+                </h3>
+                <p class="card-sub">PT Suzuki Finance Indonesia · Repository</p>
+                <p>Field-visit app for resurvey agents. Assignments are distributed in real time, and agents track new, in-progress, and completed tasks and upload their results. Built as a PHP web app and delivered as a cross-platform mobile app through a Flutter wrapper.</p>
+                <ul class="tags"><li>PHP</li><li>Flutter</li><li>Real-Time Assignment</li><li>Field Operations</li></ul>
               </div>
-              <!-- IMAGE: project-resurvey-alda -->
-              <img class="thumb" src="assets/images/landscape.png" alt="Resurvey ALDA project thumbnail" loading="lazy" width="200" height="120">
             </li>
-            <li class="card card--project">
+            <li class="card card--link">
               <div class="card-bg" aria-hidden="true"></div>
+              <p class="card-meta">2026</p>
               <div class="card-body">
-                <h3 class="card-title">Simulasi Angsuran Mobil Bekas</h3>
-                <p class="card-sub">2026 · PT Suzuki Finance Indonesia</p>
-                <p>Used-car installment simulation app with vehicle chassis validation via Rapindo integration, supporting accurate, standardized loan, insurance, and fiduciary calculations.</p>
-                <ul class="tags"><li>Rapindo Integration</li><li>Loan Calculation</li><li>Insurance &amp; Fiduciary</li></ul>
+                <h3 class="card-title">
+                  <a class="card-link" href="https://github.com/rahielhafizh/Simulasi-Angsuran-Mokas" target="_blank" rel="noreferrer noopener">Simulasi Angsuran Mobil Bekas <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> (repository, opens in a new tab)</span></a>
+                </h3>
+                <p class="card-sub">PT Suzuki Finance Indonesia · Repository</p>
+                <p>Used-car installment simulator. It validates the vehicle chassis number through Rapindo, then calculates loan, insurance, and fiduciary costs in a standardized way. PHP and JavaScript web app, delivered to mobile through Flutter.</p>
+                <ul class="tags"><li>PHP</li><li>JavaScript</li><li>Flutter</li><li>Rapindo Integration</li></ul>
               </div>
-              <!-- IMAGE: project-simulasi-angsuran -->
-              <img class="thumb" src="assets/images/landscape.png" alt="Simulasi Angsuran Mobil Bekas project thumbnail" loading="lazy" width="200" height="120">
             </li>
-            <li class="card card--project">
+            <li class="card">
               <div class="card-bg" aria-hidden="true"></div>
+              <p class="card-meta">2025</p>
               <div class="card-body">
-                <h3 class="card-title">Automated Outlook Reporting System</h3>
-                <p class="card-sub">2025 · PT Suzuki Finance Indonesia</p>
-                <p>Automated reporting pipelines for the Collections division (installments, penalties, asset recovery) and the Sales &amp; Marketing division (PPD and active orders), with dynamic dashboards for better oversight and performance monitoring.</p>
-                <ul class="tags"><li>Outlook</li><li>Collections</li><li>Sales &amp; Marketing</li><li>Dashboards</li></ul>
+                <h3 class="card-title">Automated WhatsApp Reporting</h3>
+                <p class="card-sub">PT Suzuki Finance Indonesia · Internal, no public link</p>
+                <p>Automated WhatsApp reports that assign field tasks by location to 1,300+ collection agents and distribute dealer data to 200+ sales partners, so field updates and outreach happen without manual compilation.</p>
+                <ul class="tags"><li>WhatsApp</li><li>Process Automation</li><li>Geospatial Assignment</li></ul>
               </div>
-              <!-- IMAGE: project-outlook-reporting -->
-              <img class="thumb" src="assets/images/landscape.png" alt="Automated Outlook Reporting System project thumbnail" loading="lazy" width="200" height="120">
             </li>
-            <li class="card card--project">
+            <li class="card">
               <div class="card-bg" aria-hidden="true"></div>
-              <div class="card-body">
-                <h3 class="card-title">Automated WhatsApp Reporting System</h3>
-                <p class="card-sub">2025 · PT Suzuki Finance Indonesia</p>
-                <p>Automated WhatsApp reporting featuring geospatial task assignment for 1,300+ Collections field agents and dealer data distribution across 200+ Sales &amp; Marketing partners, enabling rapid field updates and timely outreach.</p>
-                <ul class="tags"><li>WhatsApp</li><li>Geospatial Assignment</li><li>Dealer Distribution</li></ul>
-              </div>
-              <!-- IMAGE: project-whatsapp-reporting -->
-              <img class="thumb" src="assets/images/landscape.png" alt="Automated WhatsApp Reporting System project thumbnail" loading="lazy" width="200" height="120">
-            </li>
-            <li class="card card--project">
-              <div class="card-bg" aria-hidden="true"></div>
-              <div class="card-body">
-                <h3 class="card-title">Mobile Collection Web Platform</h3>
-                <p class="card-sub">2025 · PT Suzuki Finance Indonesia</p>
-                <p>Corporate web platform with dynamic dashboards and intelligent reassignment logic, equipping administrators with workflow optimization tools for nationwide operational oversight.</p>
-                <ul class="tags"><li>Web Platform</li><li>Dashboards</li><li>Reassignment Logic</li></ul>
-              </div>
-              <!-- IMAGE: project-mobile-collection -->
-              <img class="thumb" src="assets/images/landscape.png" alt="Mobile Collection Web Platform project thumbnail" loading="lazy" width="200" height="120">
-            </li>
-            <li class="card card--project">
-              <div class="card-bg" aria-hidden="true"></div>
-              <div class="card-body">
-                <h3 class="card-title">MViCall</h3>
-                <p class="card-sub">2024 · PT Indonesia Satu Tujuh</p>
-                <p>Flutter application built with Dart Futures and Streams for adaptive UI and asynchronous workflows, backed by REST API workflows using Dio with caching, retries, and automated fallback strategies.</p>
-                <ul class="tags"><li>Flutter</li><li>Dart</li><li>Dio</li><li>REST API</li></ul>
-              </div>
-              <!-- IMAGE: project-mvicall -->
-              <img class="thumb" src="assets/images/landscape.png" alt="MViCall project thumbnail" loading="lazy" width="200" height="120">
-            </li>
-            <li class="card card--project">
-              <div class="card-bg" aria-hidden="true"></div>
+              <p class="card-meta">2024</p>
               <div class="card-body">
                 <h3 class="card-title">MILOV</h3>
-                <p class="card-sub">2024 · PT Indonesia Satu Tujuh</p>
-                <p>Mobile application built on Clean Architecture and the BLoC pattern, with real-time Firebase synchronization, input validation, null safety, error-handling layers, structured logging, and analytics.</p>
+                <p class="card-sub">PT Indonesia Satu Tujuh · Internal, no public link</p>
+                <p>Flutter app structured with Clean Architecture and BLoC, with Firebase for real-time content sync. My work focused on stability: null safety, error-handling layers, structured logging, and analytics.</p>
                 <ul class="tags"><li>Flutter</li><li>BLoC</li><li>Clean Architecture</li><li>Firebase</li></ul>
               </div>
-              <!-- IMAGE: project-milov -->
-              <img class="thumb" src="assets/images/landscape.png" alt="MILOV project thumbnail" loading="lazy" width="200" height="120">
+            </li>
+            <li class="card">
+              <div class="card-bg" aria-hidden="true"></div>
+              <p class="card-meta">2024</p>
+              <div class="card-body">
+                <h3 class="card-title">MViCall</h3>
+                <p class="card-sub">PT Indonesia Satu Tujuh · Internal, no public link</p>
+                <p>Flutter app using Dart Futures and Streams for an adaptive, asynchronous UI. Its networking layer uses Dio with caching, retries, and automatic fallbacks.</p>
+                <ul class="tags"><li>Flutter</li><li>Dart</li><li>Dio</li><li>REST API</li></ul>
+              </div>
             </li>
           </ul>
 
@@ -234,77 +233,71 @@
           <div class="table-wrap">
             <table class="archive">
               <thead>
-                <tr><th scope="col">Year</th><th scope="col">Project</th><th scope="col">Context</th></tr>
+                <tr><th scope="col">Year</th><th scope="col">Project</th><th scope="col" class="col-context">Made at</th><th scope="col">Link</th></tr>
               </thead>
               <tbody>
-                <tr><td>2026</td><td>Resurvey ALDA Cross-Platform Mobile Application</td><td>PT Suzuki Finance Indonesia</td></tr>
-                <tr><td>2026</td><td>Simulasi Angsuran Mobil Bekas Application</td><td>PT Suzuki Finance Indonesia</td></tr>
-                <tr><td>2025</td><td>Automated Outlook Reporting System</td><td>PT Suzuki Finance Indonesia</td></tr>
-                <tr><td>2025</td><td>Automated WhatsApp Reporting System</td><td>PT Suzuki Finance Indonesia</td></tr>
-                <tr><td>2025</td><td>Mobile Collection Web Platform</td><td>PT Suzuki Finance Indonesia</td></tr>
-                <tr><td>2024</td><td>MViCall Application</td><td>PT Indonesia Satu Tujuh</td></tr>
-                <tr><td>2024</td><td>MILOV Application</td><td>PT Indonesia Satu Tujuh</td></tr>
-                <tr><td>2024</td><td>BantuLokal Website</td><td>Thesis Project</td></tr>
-                <tr><td>2023</td><td>SimpleBiz Website</td><td>Dicoding Indonesia</td></tr>
-                <tr><td>2023</td><td>Pak Adin's Grocery Store Website</td><td>Scientific Research Project</td></tr>
-                <tr><td>2023</td><td>ProductivityPilot Application</td><td>Bangkit Academy led by Google, Tokopedia, Gojek &amp; Traveloka</td></tr>
+                <tr><td>2026</td><td>Resurvey ALDA</td><td class="col-context">PT Suzuki Finance Indonesia</td><td><a class="table-link" href="https://github.com/rahielhafizh/resurvey-alda-app" target="_blank" rel="noreferrer noopener">GitHub<span class="sr-only"> repository for Resurvey ALDA (opens in a new tab)</span> <span aria-hidden="true">↗</span></a></td></tr>
+                <tr><td>2026</td><td>Simulasi Angsuran Mobil Bekas</td><td class="col-context">PT Suzuki Finance Indonesia</td><td><a class="table-link" href="https://github.com/rahielhafizh/Simulasi-Angsuran-Mokas" target="_blank" rel="noreferrer noopener">GitHub<span class="sr-only"> repository for Simulasi Angsuran Mobil Bekas (opens in a new tab)</span> <span aria-hidden="true">↗</span></a></td></tr>
+                <tr><td>2025</td><td>Automated Outlook Reporting</td><td class="col-context">PT Suzuki Finance Indonesia</td><td>—</td></tr>
+                <tr><td>2025</td><td>Automated WhatsApp Reporting</td><td class="col-context">PT Suzuki Finance Indonesia</td><td>—</td></tr>
+                <tr><td>2025</td><td>Mobile Collection Web Platform</td><td class="col-context">PT Suzuki Finance Indonesia</td><td>—</td></tr>
+                <tr><td>2024</td><td>MViCall</td><td class="col-context">PT Indonesia Satu Tujuh</td><td>—</td></tr>
+                <tr><td>2024</td><td>MILOV</td><td class="col-context">PT Indonesia Satu Tujuh</td><td>—</td></tr>
+                <tr><td>2024</td><td>BantuLokal Website</td><td class="col-context">Thesis project</td><td>—</td></tr>
+                <tr><td>2023</td><td>SimpleBiz Website</td><td class="col-context">Dicoding Indonesia</td><td><a class="table-link" href="https://github.com/rahielhafizh/SimpleBiz" target="_blank" rel="noreferrer noopener">GitHub<span class="sr-only"> repository for SimpleBiz (opens in a new tab)</span> <span aria-hidden="true">↗</span></a></td></tr>
+                <tr><td>2023</td><td>Pak Adin's Grocery Store Website</td><td class="col-context">Scientific research project</td><td>—</td></tr>
+                <tr><td>2023</td><td>ProductivityPilot</td><td class="col-context">Bangkit Academy capstone</td><td>—</td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        <!-- SKILLS -->
-        <section id="skills" class="section" aria-label="Skills">
-          <div class="section-heading"><h2>Skills</h2></div>
+        <!-- SKILLS — hanya skill yang dibuktikan oleh pengalaman atau project di halaman ini -->
+        <section id="skills" class="section" aria-labelledby="skills-title">
+          <div class="section-heading"><h2 id="skills-title">Skills</h2></div>
           <div class="skill-groups">
             <div class="skill-group">
-              <h3>Finance &amp; Business Domain</h3>
-              <ul class="tags"><li>Collection &amp; Delinquency Management</li><li>Financial IT Systems</li><li>Finance Calculation Algorithms</li><li>Asset Management Technologies</li><li>Sales &amp; Marketing Digitalization</li><li>Process Automation</li></ul>
+              <h3>Mobile</h3>
+              <ul class="tags"><li>Flutter</li><li>Dart</li><li>BLoC</li><li>Clean Architecture</li><li>Dio</li><li>Firebase</li></ul>
             </div>
             <div class="skill-group">
-              <h3>Programming Languages</h3>
-              <ul class="tags"><li>Dart</li><li>JavaScript</li><li>Python</li><li>Java</li><li>PHP</li><li>Swift</li><li>C</li><li>Haskell</li><li>VB.NET</li><li>Visual Basic</li></ul>
+              <h3>Web &amp; Backend</h3>
+              <ul class="tags"><li>PHP</li><li>JavaScript</li><li>REST APIs</li><li>Node.js</li><li>Express.js</li><li>React</li></ul>
             </div>
             <div class="skill-group">
-              <h3>Mobile &amp; Web</h3>
-              <ul class="tags"><li>Flutter</li><li>React Native</li><li>ReactJS</li><li>NodeJS</li><li>REST APIs</li><li>Microservices</li><li>Full-Stack Development</li><li>Mobile App Development</li><li>Mobile App Design</li><li>Web Development</li><li>Web Design</li><li>Software Development</li></ul>
+              <h3>Data</h3>
+              <ul class="tags"><li>SQL Server</li><li>Stored Procedures</li><li>Query Tuning</li><li>MySQL</li></ul>
             </div>
             <div class="skill-group">
-              <h3>Data &amp; Databases</h3>
-              <ul class="tags"><li>SQL Server</li><li>MySQL</li><li>NoSQL</li><li>Firebase</li><li>Cloud Firestore</li><li>Database Management System</li><li>Data Visualization</li><li>Microsoft Excel</li></ul>
-            </div>
-            <div class="skill-group">
-              <h3>Cloud, DevOps &amp; Infrastructure</h3>
-              <ul class="tags"><li>Google Cloud Platform</li><li>Amazon Web Services</li><li>Cloud Computing</li><li>Cloud Applications</li><li>Cloud Storage</li><li>Docker</li><li>Kubernetes</li><li>Jenkins</li><li>CI/CD</li><li>DevOps</li><li>GitHub</li><li>Grafana</li><li>Prometheus</li><li>IT Infrastructure</li><li>IT Operations</li><li>Computer Networking</li></ul>
-            </div>
-            <div class="skill-group">
-              <h3>Other</h3>
-              <ul class="tags"><li>Artificial Intelligence</li><li>Project Management</li><li>Microsoft Office</li></ul>
-            </div>
-            <div class="skill-group">
-              <h3>Soft Skills</h3>
-              <ul class="tags tags--muted"><li>Analytical Thinking</li><li>Problem Solving</li><li>Attention to Detail</li><li>Adaptability</li><li>Collaboration</li><li>Cross-Functional Coordination</li><li>Stakeholder Management</li><li>Relationship Management</li><li>Negotiation</li><li>Public Speaking</li><li>Strategic Planning</li><li>Goal Orientation</li><li>Time Management</li><li>Organizational Leadership</li><li>Organizational Development</li><li>Team Building</li><li>Team Coordination</li><li>Team Management</li><li>Team Organization</li><li>Logistics Management</li><li>Martial Arts Black Belt</li></ul>
+              <h3>Tools, Cloud &amp; Automation</h3>
+              <ul class="tags"><li>Git &amp; GitHub</li><li>Docker</li><li>Google Cloud Platform</li><li>CI/CD</li><li>Process Automation</li></ul>
             </div>
           </div>
         </section>
 
-        <!-- EDUCATION -->
-        <section id="education" class="section" aria-label="Education">
-          <div class="section-heading"><h2>Education</h2></div>
+        <!-- EDUCATION: gelar, program pelatihan, dan kepemimpinan -->
+        <section id="education" class="section" aria-labelledby="education-title">
+          <div class="section-heading"><h2 id="education-title">Education</h2></div>
+
+          <h3 class="subheading subheading--first">Degree</h3>
           <ol class="card-list">
             <li class="card">
               <div class="card-bg" aria-hidden="true"></div>
-              <header class="card-meta">2020 — 2024</header>
+              <p class="card-meta">2020 — 2024</p>
               <div class="card-body">
-                <h3 class="card-title">Bachelor of Informatics · <span>Universitas Gunadarma</span></h3>
+                <h4 class="card-title">Bachelor of Informatics · <span>Universitas Gunadarma</span></h4>
                 <p class="card-sub">Depok, Indonesia · GPA 3.57 / 4.00</p>
               </div>
             </li>
+          </ol>
+
+          <h3 class="subheading">Training Programs</h3>
+          <ol class="card-list">
             <li class="card">
               <div class="card-bg" aria-hidden="true"></div>
-              <header class="card-meta">Aug 2023 — Jan 2024</header>
+              <p class="card-meta">Aug 2023 — Jan 2024</p>
               <div class="card-body">
-                <h3 class="card-title">Fullstack Developer · <span>Dicoding Indonesia (MSIB)</span></h3>
+                <h4 class="card-title">Fullstack Developer · <span>Dicoding Indonesia (MSIB)</span></h4>
                 <ul class="bullets">
                   <li>Designed a scalable Node.js and Express.js backend with caching and payload load balancing.</li>
                   <li>Designed CI/CD pipelines using Jenkins and Docker orchestration with seamless rollbacks.</li>
@@ -317,9 +310,9 @@
             </li>
             <li class="card">
               <div class="card-bg" aria-hidden="true"></div>
-              <header class="card-meta">Feb — Jul 2023</header>
+              <p class="card-meta">Feb — Jul 2023</p>
               <div class="card-body">
-                <h3 class="card-title">Cloud Computing · <span>Bangkit Academy (MSIB)</span></h3>
+                <h4 class="card-title">Cloud Computing · <span>Bangkit Academy (MSIB)</span></h4>
                 <p class="card-sub">Led by Google, Tokopedia, Gojek &amp; Traveloka</p>
                 <ul class="bullets">
                   <li>Automated cloud infrastructure provisioning with Terraform for repeatable, version-controlled environments.</li>
@@ -331,11 +324,16 @@
                 <ul class="tags"><li>Terraform</li><li>Cloud Build</li><li>GitHub Actions</li><li>Cloud Functions</li><li>Cloud Run</li><li>BigQuery</li><li>Cloud SQL</li><li>IAM</li></ul>
               </div>
             </li>
+          </ol>
+
+          <h3 class="subheading">Leadership &amp; Activities</h3>
+          <ol class="card-list">
             <li class="card">
               <div class="card-bg" aria-hidden="true"></div>
-              <header class="card-meta">2021 — 2023</header>
+              <p class="card-meta">2021 — 2023</p>
               <div class="card-body">
-                <h3 class="card-title">Vice Chairman · <span>Karate Club (UKM Beladiri Karate), Universitas Gunadarma</span></h3>
+                <h4 class="card-title">Vice Chairman · <span>Karate Club (UKM Beladiri Karate), Universitas Gunadarma</span></h4>
+                <p class="card-sub">Martial arts black belt</p>
                 <ul class="bullets">
                   <li>Directed merit-based athlete recruitment and selection with performance evaluations.</li>
                   <li>Established collaborative training alliances with other universities and formulated long-term strategic plans.</li>
@@ -348,14 +346,15 @@
         </section>
 
         <!-- CONTACT -->
-        <section id="contact" class="section" aria-label="Contact">
-          <div class="section-heading"><h2>Contact</h2></div>
+        <section id="contact" class="section" aria-labelledby="contact-title">
+          <div class="section-heading"><h2 id="contact-title">Contact</h2></div>
           <div class="prose">
-            <p>I'm based in <strong>Jakarta, Indonesia</strong>. For opportunities or collaboration on enterprise applications, mobile development, and IT solutions for the finance sector, feel free to reach out by email or connect with me on LinkedIn.</p>
+            <p>I'm based in <strong>Jakarta, Indonesia</strong>. If you'd like to talk about mobile or web development, email is the best way to reach me. You can also find me on LinkedIn and GitHub.</p>
           </div>
           <div class="contact-actions">
-            <a class="btn" href="mailto:rahielsykes@gmail.com">Say Hello</a>
-            <a class="link-arrow" href="https://www.linkedin.com/in/rahielhfz" target="_blank" rel="noreferrer noopener">linkedin.com/in/rahielhfz <span aria-hidden="true">↗</span></a>
+            <a class="btn" href="mailto:rahielhfz@gmail.com">Say Hello</a>
+            <a class="link-arrow" href="https://www.linkedin.com/in/rahielhfz" target="_blank" rel="noreferrer noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+            <a class="link-arrow" href="https://github.com/rahielhafizh" target="_blank" rel="noreferrer noopener">GitHub<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
           </div>
         </section>
 

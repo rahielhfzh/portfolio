@@ -1,12 +1,15 @@
 # Dokumentasi Pengembangan
 
-Folder ini mencatat hasil evaluasi website portofolio dan rencana pengembangannya. Dokumen di sini bersifat **perencanaan**; implementasi belum diubah.
+Folder ini mencatat hasil evaluasi website portofolio dan rencana pengembangannya.
+
+**Status (28 November 2026):** Fase 0 selesai; Fase 1 sudah diimplementasikan dan belum di-deploy. Rinciannya ada di bagian *Status Fase 1* di [02-roadmap-pengembangan.md](02-roadmap-pengembangan.md). Temuan di dokumen 01 menggambarkan kondisi **sebelum** Fase 1.
 
 | Dokumen | Isi |
 |---|---|
 | [01-evaluasi-project.md](01-evaluasi-project.md) | Audit kondisi saat ini: struktur, konten, UI/UX, navigasi, responsivitas, aksesibilitas, performa, SEO, keamanan, deployment. Setiap temuan merujuk ke file dan baris terkait. |
 | [02-roadmap-pengembangan.md](02-roadmap-pengembangan.md) | Roadmap bertahap (Fase 0–5) dengan tujuan, ruang lingkup, kebutuhan, hasil yang diharapkan, serta klasifikasi **Wajib / Direkomendasikan / Opsional**. Termasuk keputusan arsitektur dan model data konten. |
 | [03-kebutuhan-konten.md](03-kebutuhan-konten.md) | Daftar data yang harus dikonfirmasi pemilik portofolio sebelum konten ditulis ulang, plus pedoman foto, visual, dan tautan. Tidak ada informasi yang dikarang. |
+| [04-analisis-keputusan-konten.md](04-analisis-keputusan-konten.md) | Analisis jawaban kuesioner: arti tiap keputusan, konflik dan celah yang tersisa (C1–C9), usulan kurasi project dan skills, serta dampaknya ke roadmap. |
 
 ## Ringkasan singkat
 
