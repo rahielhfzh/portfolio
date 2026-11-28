@@ -2,7 +2,7 @@
 
 Website portfolio pribadi bergaya *split layout* (sidebar kiri yang menempel, konten kanan yang di-scroll) dengan tema gelap. Desainnya terinspirasi dari [brittanychiang.com](https://brittanychiang.com).
 
-- **Alamat:** https://rahielhfzh.github.io/ (repository `rahielhfzh/rahielhfzh.github.io`)
+- **Alamat:** https://rahielhfzh.github.io/portfolio/ (repository `rahielhfzh/portfolio`)
 - **Teknologi:** [Astro](https://astro.build) untuk membangun halaman statis dari file konten YAML. Hasil akhirnya HTML, CSS, dan sedikit JavaScript, tanpa server atau database.
 - **Hosting:** GitHub Pages, deploy otomatis lewat GitHub Actions setiap push ke `main`.
 
@@ -110,7 +110,7 @@ Butuh [Node.js](https://nodejs.org) versi 22.23 atau lebih baru (cek dengan `nod
 
 ```bash
 npm install      # sekali saja, setelah clone atau jika package.json berubah
-npm run dev      # buka http://localhost:4321/
+npm run dev      # buka http://localhost:4321/portfolio/
 ```
 
 Selama `npm run dev` berjalan, setiap perubahan di `content/` langsung terlihat di browser tanpa refresh manual.

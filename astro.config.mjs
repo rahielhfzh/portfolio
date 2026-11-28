@@ -3,12 +3,11 @@ import { defineConfig } from 'astro/config';
 import yaml from '@rollup/plugin-yaml';
 
 export default defineConfig({
-  // Alamat situs: https://rahielhfzh.github.io/
-  // Syarat: repository GitHub bernama persis "rahielhfzh.github.io".
-  // Jika repository bernama lain (mis. "portfolio"), situs tayang di
-  // https://rahielhfzh.github.io/portfolio/ dan base harus diubah menjadi '/portfolio'.
+  // Alamat situs: https://rahielhfzh.github.io/portfolio/ (repository "rahielhfzh/portfolio").
+  // base harus sama dengan nama repository. Untuk alamat root https://rahielhfzh.github.io/,
+  // repository harus bernama "rahielhfzh.github.io" dan base diubah menjadi '/'.
   site: 'https://rahielhfzh.github.io',
-  base: '/',
+  base: '/portfolio',
 
   trailingSlash: 'ignore',
   build: { format: 'directory' },

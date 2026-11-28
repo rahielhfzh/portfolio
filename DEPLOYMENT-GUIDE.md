@@ -2,8 +2,8 @@
 
 Situs dibangun oleh GitHub Actions dari folder `content/` dan `src/`, lalu dipublikasikan ke GitHub Pages. Tidak ada file yang perlu diunggah manual.
 
-- Repository: `rahielhfzh/rahielhfzh.github.io`
-- Alamat: `https://rahielhfzh.github.io/`
+- Repository: `rahielhfzh/portfolio`
+- Alamat: `https://rahielhfzh.github.io/portfolio/`
 - Workflow: `.github/workflows/deploy.yml`
 
 ---
@@ -26,7 +26,7 @@ Push ke `main` dan workflow akan berjalan otomatis. Jika build gagal (misalnya a
 - [ ] Di desktop, sidebar tetap diam saat konten di-scroll dan menu menandai section aktif.
 - [ ] Di HP, bar navigasi menempel di atas dan bisa digeser.
 - [ ] Kartu project bertautan bisa diklik dan membuka tab baru.
-- [ ] `https://rahielhfzh.github.io/halaman-tidak-ada` menampilkan halaman 404 yang ber-styling, dan tombol **Back to home** kembali ke beranda.
+- [ ] `https://rahielhfzh.github.io/portfolio/halaman-tidak-ada` menampilkan halaman 404 yang ber-styling, dan tombol **Back to home** kembali ke beranda.
 - [ ] Pratinjau tautan di [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) menampilkan og-image.
 
 Jika perubahan belum terlihat, lakukan *hard refresh* (Ctrl+Shift+R).
@@ -39,8 +39,8 @@ Alamat diatur di `astro.config.mjs`:
 
 | Alamat yang diinginkan | `site` | `base` | Langkah tambahan |
 |---|---|---|---|
-| `https://rahielhfzh.github.io/` (saat ini) | `https://rahielhfzh.github.io` | `/` | Repository bernama persis `rahielhfzh.github.io` |
-| `https://rahielhfzh.github.io/nama-repo/` | `https://rahielhfzh.github.io` | `/nama-repo` | Untuk repository dengan nama lain |
+| `https://rahielhfzh.github.io/portfolio/` (saat ini) | `https://rahielhfzh.github.io` | `/portfolio` | Repository `rahielhfzh/portfolio` |
+| `https://rahielhfzh.github.io/` | `https://rahielhfzh.github.io` | `/` | Ganti nama repository menjadi persis `rahielhfzh.github.io` |
 | Domain sendiri, mis. `https://rahielhfz.is-a.dev/` | `https://rahielhfz.is-a.dev` | `/` | Lihat bagian di bawah |
 
 og-image dan semua metadata otomatis mengikuti alamat baru.
