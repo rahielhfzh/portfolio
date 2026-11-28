@@ -1,0 +1,42 @@
+---
+/**
+ * Kartu untuk Experience dan Education: periode di kiri, judul · organisasi, deskripsi,
+ * poin-poin, tag, dan tautan sertifikat (jika ada).
+ */
+import { inline } from '../lib/format';
+import Tags from './Tags.astro';
+
+interface Props {
+  title: string;
+  organization: string;
+  period: string;
+  description?: string;
+  highlights?: string[];
+  tags?: string[];
+  certificate?: string;
+  headingLevel?: 'h3' | 'h4';
+}
+const {
+  title, organization, period, description, highlights = [], tags = [], certificate, headingLevel = 'h3',
+} = Astro.props;
+const Heading = headingLevel;
+---
+<li class="card">
+  <div class="card-bg" aria-hidden="true"></div>
+  <p class="card-meta">{period}</p>
+  <div class="card-body">
+    <Heading class="card-title">{title} · <span>{organization}</span></Heading>
+    {description && <p class="card-sub" set:html={inline(description)} />}
+    {highlights.length > 0 && (
+      <ul class="bullets">
+        {highlights.map((h) => <li set:html={inline(h)} />)}
+      </ul>
+    )}
+    <Tags items={tags} />
+    {certificate && (
+      <a class="link-arrow card-cert" href={certificate} target="_blank" rel="noreferrer noopener">
+        View certificate<span class="sr-only"> for {title} (opens in a new tab)</span> <span aria-hidden="true">↗</span>
+      </a>
+    )}
+  </div>
+</li>

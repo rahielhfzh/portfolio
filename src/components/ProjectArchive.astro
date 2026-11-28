@@ -1,0 +1,40 @@
+---
+/** Tabel "All Projects": semua project dari content/projects.yaml beserta tautannya. */
+import { projects } from '../lib/content';
+
+const linkLabels = { live: 'Live', store: 'Store', repo: 'GitHub' } as const;
+---
+<h3 class="subheading">All Projects</h3>
+<div class="table-wrap">
+  <table class="archive">
+    <thead>
+      <tr>
+        <th scope="col">Year</th>
+        <th scope="col">Project</th>
+        <th scope="col" class="col-context">Made at</th>
+        <th scope="col">Link</th>
+      </tr>
+    </thead>
+    <tbody>
+      {projects.map((p) => {
+        const links = (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).filter((k) => p.links[k]);
+        return (
+          <tr>
+            <td>{p.year}</td>
+            <td>{p.title}</td>
+            <td class="col-context">{p.madeAt}</td>
+            <td>
+              {links.length === 0
+                ? '—'
+                : links.map((k) => (
+                    <a class="table-link" href={p.links[k]} target="_blank" rel="noreferrer noopener">
+                      {linkLabels[k]}<span class="sr-only"> for {p.title} (opens in a new tab)</span> <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>

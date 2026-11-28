@@ -1,0 +1,22 @@
+---
+/** Halaman "not found". GitHub Pages menampilkannya untuk alamat yang tidak ada. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../lib/content';
+import { withBase } from '../lib/format';
+---
+<BaseLayout title={`404 — Page Not Found · ${profile.name}`} noindex>
+  <main class="notfound">
+    <span class="code">Error 404</span>
+    <h1>Page not found</h1>
+    <p>The page you're looking for doesn't exist or has been moved.</p>
+    <a class="btn" href={withBase('/')}>← Back to home</a>
+  </main>
+</BaseLayout>
+
+<style>
+  .notfound { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; max-width: 40rem; margin: 0 auto; padding: 3rem 1.5rem; }
+  .code { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  h1 { margin-top: 0.75rem; font-size: 2.5rem; line-height: 1.15; font-weight: 700; color: var(--text-strong); letter-spacing: -0.025em; }
+  p { margin-top: 1rem; }
+  .btn { margin-top: 2rem; }
+</style>

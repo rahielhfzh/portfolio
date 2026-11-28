@@ -1,0 +1,72 @@
+# =====================================================================
+#  EDUCATION — gelar, program pelatihan, sertifikasi, kepemimpinan
+# ---------------------------------------------------------------------
+#  Empat kelompok di bawah tampil sebagai sub-bagian section Education.
+#  Kelompok yang kosong ( [] ) otomatis disembunyikan.
+#
+#  Field yang dipakai:
+#    title         gelar, nama program, atau jabatan          (wajib)
+#    organization  kampus / penyelenggara / organisasi        (wajib)
+#    period        teks bebas, mis. "Aug 2023 — Jan 2024"     (wajib)
+#    description   satu baris di bawah judul
+#    certificate   URL sertifikat → muncul tombol "View certificate"
+#    highlights    poin-poin; boleh dihapus
+#    tags          daftar dalam kurung siku; boleh dihapus
+#
+#  Format teks: **tebal** dan *miring*.
+# =====================================================================
+
+degrees:
+  - title: Bachelor of Informatics
+    organization: Universitas Gunadarma
+    period: 2020 — 2024
+    description: Depok, Indonesia · GPA 3.57 / 4.00
+
+training:
+  - title: Fullstack Developer
+    organization: Dicoding Indonesia (MSIB)
+    period: Aug 2023 — Jan 2024
+    # certificate: https://www.dicoding.com/certificates/...
+    highlights:
+      - Designed a scalable Node.js and Express.js backend with caching and payload load balancing.
+      - Designed CI/CD pipelines using Jenkins and Docker orchestration with seamless rollbacks.
+      - Developed secure authentication gateways using JWT and OAuth with role management.
+      - Decomposed monolithic structures into modular microservices for independent deployments.
+      - Optimized React.js and Redux frontend interfaces for efficient state management and reusability.
+    tags: [Node.js, Express.js, Jenkins, Docker, JWT, OAuth, React.js, Redux]
+
+  - title: Cloud Computing
+    organization: Bangkit Academy (MSIB)
+    period: Feb — Jul 2023
+    description: Led by Google, Tokopedia, Gojek & Traveloka
+    # certificate: https://...
+    highlights:
+      - Automated cloud infrastructure provisioning with Terraform for repeatable, version-controlled environments.
+      - Designed CI/CD pipelines via Cloud Build and GitHub Actions.
+      - Engineered serverless architectures with Cloud Functions and Cloud Run.
+      - Optimized data storage operations using BigQuery and Cloud SQL.
+      - Secured microservices with Cloud Endpoints and IAM policies, including role-based access and rate limiting.
+    tags: [Terraform, Cloud Build, GitHub Actions, Cloud Functions, Cloud Run, BigQuery, Cloud SQL, IAM]
+
+# Sertifikasi lain. Contoh (hapus tanda # untuk mengaktifkan):
+#  - title: Associate Cloud Engineer
+#    organization: Google Cloud
+#    period: "2025"
+#    certificate: https://www.credly.com/badges/...
+certifications: []
+
+leadership:
+  - title: Vice Chairman
+    organization: Karate Club (UKM Beladiri Karate), Universitas Gunadarma
+    period: 2021 — 2023
+    description: Martial arts black belt
+    highlights:
+      - Directed merit-based athlete recruitment and selection with performance evaluations.
+      - Established collaborative training alliances with other universities and formulated long-term strategic plans.
+      - Managed tournament logistics and secured institutional funding and sponsorships.
+      - >-
+        Secured top rankings in tournaments including UNJ Jakarta Open Karate
+        Festival (2022), Bogor Open-IX National Karate Championship (2022),
+        POMPROV DKI Jakarta (2023), Piala Esa Unggul 4 International Karate
+        Championship (2023), and Kemenpora Cup National Open Karate
+        Championship (2023).

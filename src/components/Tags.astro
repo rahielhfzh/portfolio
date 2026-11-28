@@ -1,0 +1,14 @@
+---
+/** Daftar label kecil (teknologi, skill). Tidak dirender jika kosong. */
+interface Props {
+  items: string[];
+  label?: string;
+  muted?: boolean;
+}
+const { items, label, muted = false } = Astro.props;
+---
+{items.length > 0 && (
+  <ul class:list={['tags', { 'tags--muted': muted }]} aria-label={label}>
+    {items.map((t) => <li>{t}</li>)}
+  </ul>
+)}

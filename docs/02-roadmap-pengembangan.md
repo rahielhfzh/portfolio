@@ -334,6 +334,23 @@ Satu fase dianggap selesai bila:
 - Tidak ada tautan rusak dan tidak ada placeholder di halaman yang di-deploy.
 - `README.md` dan dokumen di `docs/` diperbarui sesuai perubahan.
 
+## Status Fase 2 (28 November 2026) — dikerjakan lebih awal atas permintaan pemilik
+
+Alasan: setelah Fase 1, konten masih bercampur dengan markup dan metadata di `index.html`, sehingga mengubah deskripsi SEO tidak memengaruhi Summary yang tampil dan tidak jelas di mana bagian resume diperbarui.
+
+| Item | Status | Catatan |
+|---|---|---|
+| Konten sebagai data | Selesai | Semua teks di `content/*.yaml` (profile, experience, projects, skills, education). Tidak ada teks resume di `src/`. |
+| Sumber tunggal metadata | Selesai | `<title>`, description, OG, Twitter, JSON-LD dibuat dari `content/profile.yaml` (`name`, `headline`, `tagline`, `currentRole`). |
+| Validasi konten | Selesai | `src/lib/content.ts` (zod); build berhenti dengan pesan per file dan field. |
+| Astro + komponen | Selesai | Astro 7; YAML di-import lewat `@rollup/plugin-yaml` (tanpa content collections agar tidak bergantung pada API yang sering berubah). Tampilan identik dengan Fase 1. |
+| Tempat sertifikat | Selesai | Field `certificate` pada item `education.yaml` → tautan "View certificate"; kelompok `certifications` muncul otomatis jika berisi. |
+| Deploy via GitHub Actions | Siap | `.github/workflows/deploy.yml`; perlu Source = GitHub Actions di Settings → Pages. |
+| Dependabot, link check di CI | Belum | Dipindah ke Fase 4. |
+| Dwibahasa (i18n) | Belum | Struktur `content/` siap dipecah per bahasa (mis. `content/en/`, `content/id/`). |
+
+Perubahan positioning atas keputusan pemilik: headline menjadi **Fullstack Developer**; tagline dan About mencakup web, mobile, backend, otomasi, dan cloud; daftar skill teknis dan soft skill lengkap dari versi awal dikembalikan di `content/skills.yaml`. Rekomendasi kurasi skill di dokumen 01 tetap berlaku sebagai saran, tetapi isinya sepenuhnya keputusan pemilik.
+
 ## Status Fase 1 (28 November 2026)
 
 Dikerjakan di stack vanilla, belum di-deploy.

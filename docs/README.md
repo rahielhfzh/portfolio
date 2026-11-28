@@ -2,7 +2,7 @@
 
 Folder ini mencatat hasil evaluasi website portofolio dan rencana pengembangannya.
 
-**Status (28 November 2026):** Fase 0 selesai; Fase 1 sudah diimplementasikan dan belum di-deploy. Rinciannya ada di bagian *Status Fase 1* di [02-roadmap-pengembangan.md](02-roadmap-pengembangan.md). Temuan di dokumen 01 menggambarkan kondisi **sebelum** Fase 1.
+**Status (28 November 2026):** Fase 0, 1, dan 2 selesai; belum di-deploy. Konten situs sekarang ada di folder `content/` (lihat README utama). Rinciannya ada di bagian *Status Fase 2* dan *Status Fase 1* di [02-roadmap-pengembangan.md](02-roadmap-pengembangan.md). Temuan di dokumen 01 menggambarkan kondisi **sebelum** Fase 1, termasuk rujukan baris `index.html` yang kini sudah tidak ada.
 
 | Dokumen | Isi |
 |---|---|

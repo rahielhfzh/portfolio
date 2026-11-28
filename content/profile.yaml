@@ -1,0 +1,59 @@
+# =====================================================================
+#  PROFIL — nama, headline, ringkasan, kontak
+# ---------------------------------------------------------------------
+#  Teks di file ini juga dipakai OTOMATIS di tempat lain, jadi cukup
+#  diubah di sini saja:
+#    name + headline  → judul tab browser, judul di Google, LinkedIn, WhatsApp
+#    tagline          → kalimat di bawah nama, deskripsi di Google,
+#                       dan deskripsi pratinjau tautan (LinkedIn, WhatsApp)
+#    about            → section About
+#    contact          → paragraf di section Contact
+#    currentRole      → data terstruktur untuk mesin pencari (tidak tampil)
+#
+#  Format teks: **tebal** dan *miring*. Tidak perlu menulis HTML.
+#  Teks panjang: tulis setelah ">-" di baris berikutnya, menjorok 2 spasi.
+# =====================================================================
+
+name: Rahiel Hafizh
+headline: Fullstack Developer
+
+tagline: >-
+  I build web, mobile, and backend systems for everyday business
+  operations, from field apps and dashboards to databases and automation.
+
+location: Jakarta, Indonesia
+email: rahielhfz@gmail.com
+
+currentRole:
+  title: Developer
+  company: Benemica
+
+links:
+  github: https://github.com/rahielhafizh
+  linkedin: https://www.linkedin.com/in/rahielhfz
+
+# Setiap item "- >-" adalah satu paragraf.
+about:
+  - >-
+    I'm a **developer at Benemica**, a cloud-based HR and payroll platform,
+    where I've worked since October 2026. My experience spans the stack:
+    **web applications**, **mobile apps with Flutter**, **SQL Server
+    backends**, **process automation**, and **cloud infrastructure**.
+  - >-
+    Before that, I spent almost two years at **PT Suzuki Finance
+    Indonesia** building tools for collections and sales teams:
+    cross-platform mobile apps for field agents, automated reporting
+    through Outlook and WhatsApp, a web platform for nationwide collection
+    oversight, and the SQL Server backends behind them. That work also gave
+    me solid domain knowledge of multifinance operations.
+  - >-
+    Earlier, I built Flutter apps with Clean Architecture, BLoC, and
+    Firebase at PT Indonesia Satu Tujuh, and completed two MSIB programs
+    alongside my Informatics degree at Universitas Gunadarma: full-stack
+    development at Dicoding (Node.js, React, Docker, CI/CD) and cloud
+    computing at Bangkit Academy (Google Cloud, Terraform).
+
+contact: >-
+  I'm based in **Jakarta, Indonesia**. If you'd like to talk about web,
+  mobile, or backend development, email is the best way to reach me. You
+  can also find me on LinkedIn and GitHub.

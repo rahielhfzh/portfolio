@@ -1,0 +1,33 @@
+---
+/**
+ * Kartu project unggulan. Jika project punya tautan, seluruh kartu bisa diklik (class card--link).
+ * Jika tidak, kartu diberi label "Internal, no public link" dan tanpa efek hover.
+ */
+import { primaryLink, type Project } from '../lib/content';
+import { inline } from '../lib/format';
+import Tags from './Tags.astro';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const link = primaryLink(project);
+---
+<li class:list={['card', { 'card--link': link }]}>
+  <div class="card-bg" aria-hidden="true"></div>
+  <p class="card-meta">{project.year}</p>
+  <div class="card-body">
+    <h3 class="card-title">
+      {link ? (
+        <a class="card-link" href={link.href} target="_blank" rel="noreferrer noopener">
+          {project.title} <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> ({link.label.toLowerCase()}, opens in a new tab)</span>
+        </a>
+      ) : (
+        project.title
+      )}
+    </h3>
+    <p class="card-sub">{project.madeAt} · {link ? link.label : 'Internal, no public link'}</p>
+    {project.description && <p set:html={inline(project.description)} />}
+    <Tags items={project.tags} />
+  </div>
+</li>

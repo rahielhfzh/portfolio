@@ -1,0 +1,34 @@
+---
+/** Sidebar kiri: nama, headline, tagline, navigasi, dan ikon sosial. Teks dari content/profile.yaml. */
+import { profile } from '../lib/content';
+import { inline, withBase } from '../lib/format';
+import SocialLinks from './SocialLinks.astro';
+
+interface Props {
+  sections: { id: string; label: string }[];
+}
+const { sections } = Astro.props;
+---
+<header class="sidebar">
+  <div>
+    <!-- Foto profil: tambahkan <img class="avatar" ...> di sini setelah foto asli tersedia (lihat README) -->
+    <h1 class="name"><a href={withBase('/')}>{profile.name}</a></h1>
+    <p class="role">{profile.headline}</p>
+    <p class="tagline" set:html={inline(profile.tagline)} />
+
+    <!-- Desktop: daftar vertikal. < 1024px: bar horizontal yang menempel di atas layar. -->
+    <nav class="nav" aria-label="In-page navigation">
+      <ul>
+        {sections.map((s) => (
+          <li>
+            <a class="nav-link" href={`#${s.id}`}>
+              <span class="nav-indicator"></span><span class="nav-text">{s.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+
+  <SocialLinks />
+</header>

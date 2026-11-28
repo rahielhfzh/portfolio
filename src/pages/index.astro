@@ -1,0 +1,121 @@
+---
+/**
+ * Halaman utama. File ini hanya menyusun urutan section.
+ * Semua teks ada di folder content/ — lihat README.md bagian "Mengubah konten".
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Section from '../components/Section.astro';
+import EntryCard from '../components/EntryCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ProjectArchive from '../components/ProjectArchive.astro';
+import Tags from '../components/Tags.astro';
+import { profile, experience, projects, skills, education } from '../lib/content';
+import { inline } from '../lib/format';
+
+const featured = projects.filter((p) => p.featured);
+
+// Sub-bagian Education; yang kosong di content/education.yaml tidak ditampilkan
+const educationGroups = [
+  { title: 'Degree', items: education.degrees },
+  { title: 'Training Programs', items: education.training },
+  { title: 'Certifications', items: education.certifications },
+  { title: 'Leadership & Activities', items: education.leadership },
+].filter((g) => g.items.length > 0);
+
+const sections = [
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'education', label: 'Education' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+<BaseLayout>
+  <a class="skip-link" href="#content">Skip to Content</a>
+  <div class="container">
+    <div class="layout">
+      <Sidebar sections={sections} />
+
+      <main id="content" class="content">
+        <Section id="about" title="About">
+          <div class="prose">
+            {profile.about.map((p) => <p set:html={inline(p)} />)}
+          </div>
+        </Section>
+
+        <Section id="experience" title="Experience">
+          <ol class="card-list">
+            {experience.map((job) => (
+              <EntryCard
+                title={job.role}
+                organization={job.company}
+                period={job.period}
+                description={job.description}
+                highlights={job.highlights}
+                tags={job.tags}
+              />
+            ))}
+          </ol>
+        </Section>
+
+        <Section id="projects" title="Projects">
+          <ul class="card-list">
+            {featured.map((project) => <ProjectCard project={project} />)}
+          </ul>
+          <ProjectArchive />
+        </Section>
+
+        <Section id="skills" title="Skills">
+          <div class="skill-groups">
+            {skills.map((g) => (
+              <div class="skill-group">
+                <h3>{g.group}</h3>
+                <Tags items={g.items} muted={g.style === 'muted'} />
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="education" title="Education">
+          {educationGroups.map((group, i) => (
+            <>
+              <h3 class:list={['subheading', { 'subheading--first': i === 0 }]}>{group.title}</h3>
+              <ol class="card-list">
+                {group.items.map((item) => <EntryCard {...item} headingLevel="h4" />)}
+              </ol>
+            </>
+          ))}
+        </Section>
+
+        <Section id="contact" title="Contact">
+          <div class="prose">
+            <p set:html={inline(profile.contact)} />
+          </div>
+          <div class="contact-actions">
+            <a class="btn" href={`mailto:${profile.email}`}>Say Hello</a>
+            {profile.links.linkedin && (
+              <a class="link-arrow" href={profile.links.linkedin} target="_blank" rel="noreferrer noopener">
+                LinkedIn<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {profile.links.github && (
+              <a class="link-arrow" href={profile.links.github} target="_blank" rel="noreferrer noopener">
+                GitHub<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+        </Section>
+
+        <footer class="footer">
+          <p>
+            Design inspired by <a href="https://brittanychiang.com" target="_blank" rel="noreferrer noopener">Brittany Chiang</a>.
+            Built with Astro and hosted on GitHub Pages. Text set in the Inter typeface.
+          </p>
+          <p>© <span id="year">{new Date().getFullYear()}</span> {profile.name}</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+</BaseLayout>

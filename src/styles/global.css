@@ -255,6 +255,8 @@ h1, h2, h3, p { margin: 0; }
 .archive tbody tr:hover { background: rgba(30, 41, 59, 0.4); }
 .archive td:last-child { white-space: nowrap; }
 .table-link { color: var(--text); font-weight: 500; }
+.table-link + .table-link { margin-left: 0.75rem; }
+.card-cert { display: inline-block; margin-top: 0.75rem; }
 .table-link:hover, .table-link:focus-visible { color: var(--accent); }
 @media (max-width: 639px) { .archive .col-context { display: none; } }
 
