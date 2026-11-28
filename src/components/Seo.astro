@@ -3,7 +3,7 @@
  * Semua metadata <head>: judul, deskripsi, canonical, Open Graph, Twitter, JSON-LD.
  * Isinya diambil dari content/profile.yaml — jangan mengubah teks di sini.
  */
-import { profile } from '../lib/content';
+import { profile, currentJob } from '../lib/content';
 import { plain, withBase } from '../lib/format';
 
 interface Props {
@@ -15,15 +15,15 @@ const { title, noindex = false } = Astro.props;
 const pageTitle = title ?? `${profile.name} — ${profile.headline}`;
 const description = plain(profile.tagline);
 const canonical = new URL(withBase('/'), Astro.site).href;
-const ogImage = new URL(withBase('images/og-image.png'), Astro.site).href;
+const ogImage = new URL(withBase('og-image.png'), Astro.site).href; // dibuat oleh src/pages/og-image.png.ts
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name,
   url: canonical,
-  jobTitle: profile.currentRole?.title ?? profile.headline,
-  ...(profile.currentRole && { worksFor: { '@type': 'Organization', name: profile.currentRole.company } }),
+  jobTitle: currentJob?.role ?? profile.headline,
+  ...(currentJob && { worksFor: { '@type': 'Organization', name: currentJob.company } }),
   email: `mailto:${profile.email}`,
   address: { '@type': 'PostalAddress', addressLocality: profile.location.split(',')[0].trim() },
   sameAs: Object.values(profile.links).filter(Boolean),

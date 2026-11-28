@@ -22,7 +22,6 @@ const profileSchema = z.strictObject({
   tagline: text,
   location: text,
   email: z.email(),
-  currentRole: z.strictObject({ title: text, company: text }).optional(),
   links: z.strictObject({ github: url.optional(), linkedin: url.optional() }),
   about: z.array(text).min(1),
   contact: text,
@@ -98,6 +97,12 @@ export const projects = z.array(z.unknown()).parse(projectsRaw).map((p, i) =>
 );
 export const skills = load('skills.yaml', skillsSchema, skillsRaw);
 export const education = load('education.yaml', educationSchema, educationRaw);
+
+/**
+ * Pekerjaan saat ini = entri pertama di experience.yaml yang period-nya berisi "Present".
+ * Dipakai untuk data mesin pencari, jadi jabatan cukup ditulis sekali di experience.yaml.
+ */
+export const currentJob = experience.find((job) => /present/i.test(job.period));
 
 export type Project = (typeof projects)[number];
 export type EducationItem = z.infer<typeof educationItem>;

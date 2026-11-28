@@ -2,7 +2,7 @@
 
 Website portfolio pribadi bergaya *split layout* (sidebar kiri yang menempel, konten kanan yang di-scroll) dengan tema gelap. Desainnya terinspirasi dari [brittanychiang.com](https://brittanychiang.com).
 
-- **Alamat:** https://rahielhfzh.github.io/rahielhfz/
+- **Alamat:** https://rahielhfzh.github.io/ (repository `rahielhfzh/rahielhfzh.github.io`)
 - **Teknologi:** [Astro](https://astro.build) untuk membangun halaman statis dari file konten YAML. Hasil akhirnya HTML, CSS, dan sedikit JavaScript, tanpa server atau database.
 - **Hosting:** GitHub Pages, deploy otomatis lewat GitHub Actions setiap push ke `main`.
 
@@ -34,11 +34,12 @@ Setiap file diawali komentar (baris berawalan `#`) yang menjelaskan semua field 
 | Kalimat di bawah jabatan | `profile.yaml` | `tagline` |
 | Judul tab browser dan judul di Google/LinkedIn | *otomatis* | dari `name` + `headline` |
 | Deskripsi di Google dan pratinjau tautan LinkedIn/WhatsApp | *otomatis* | dari `tagline` |
+| Gambar pratinjau tautan (og-image) | *otomatis* | dibuat saat build dari `name`, `headline`, `tagline` |
 | Paragraf About | `profile.yaml` | `about` (satu item = satu paragraf) |
 | Paragraf Contact | `profile.yaml` | `contact` |
 | Email, GitHub, LinkedIn | `profile.yaml` | `email`, `links` |
-| Pekerjaan saat ini (data untuk mesin pencari, tidak tampil) | `profile.yaml` | `currentRole` |
 | Riwayat kerja | `experience.yaml` | satu blok per pekerjaan |
+| Pekerjaan saat ini untuk mesin pencari | *otomatis* | entri `experience.yaml` yang `period`-nya berisi "Present" |
 | Kartu project dan tabel All Projects | `projects.yaml` | `featured: true` = kartu besar |
 | Tautan repository / demo / Play Store | `projects.yaml` | `links` → `repo`, `live`, `store` |
 | Skills | `skills.yaml` | `group`, `items` |
@@ -48,7 +49,7 @@ Setiap file diawali komentar (baris berawalan `#`) yang menjelaskan semua field 
 | Sertifikasi lain | `education.yaml` | `certifications` |
 | Organisasi / karate | `education.yaml` | `leadership` |
 
-Tidak ada teks resume di dalam `src/`. Metadata SEO, Open Graph, dan data terstruktur (JSON-LD) dibuat otomatis dari `profile.yaml`, jadi tidak ada lagi deskripsi terpisah yang bisa berbeda dengan isi halaman.
+Tidak ada teks resume di dalam `src/`, dan **setiap informasi hanya ditulis di satu tempat**. Metadata SEO, Open Graph, og-image, dan data terstruktur (JSON-LD) dibuat otomatis dari `profile.yaml` dan `experience.yaml`, jadi tidak ada salinan yang perlu disamakan secara manual.
 
 ### Format penulisan
 
@@ -109,7 +110,7 @@ Butuh [Node.js](https://nodejs.org) versi 22.23 atau lebih baru (cek dengan `nod
 
 ```bash
 npm install      # sekali saja, setelah clone atau jika package.json berubah
-npm run dev      # buka http://localhost:4321/rahielhfz/
+npm run dev      # buka http://localhost:4321/
 ```
 
 Selama `npm run dev` berjalan, setiap perubahan di `content/` langsung terlihat di browser tanpa refresh manual.
@@ -137,18 +138,18 @@ Pengaturan awal (sekali): **Settings → Pages → Build and deployment → Sour
 portfolio-website/
 ├── content/                ← ISI SITUS — satu-satunya folder untuk memperbarui resume
 ├── public/                 ← file yang disalin apa adanya ke situs
-│   ├── images/             ← og-image, favicon, (nanti) foto profil & gambar project
+│   ├── images/             ← favicon, (nanti) foto profil & gambar project
 │   ├── robots.txt
 │   └── .nojekyll
 ├── src/                    ← tampilan dan kode (tidak berisi teks resume)
-│   ├── pages/              ← index.astro (urutan section), 404.astro
+│   ├── pages/              ← index.astro (urutan section), 404.astro, og-image.png.ts
 │   ├── components/         ← potongan tampilan: Sidebar, kartu, tabel, metadata SEO
 │   ├── layouts/            ← kerangka halaman (<head>, font, script)
 │   ├── lib/content.ts      ← membaca & memeriksa file di content/
 │   ├── lib/format.ts       ← format **tebal** / *miring*, path situs
 │   ├── styles/global.css   ← warna, font, layout; ubah warna di blok :root
 │   └── scripts/main.js     ← spotlight, navigasi aktif, smooth scroll
-├── design/                 ← sumber HTML untuk og-image dan ikon
+├── design/                 ← sumber HTML untuk ikon (favicon)
 ├── docs/                   ← evaluasi, roadmap, kebutuhan konten
 ├── .github/workflows/      ← deploy otomatis ke GitHub Pages
 ├── astro.config.mjs        ← alamat situs (site + base)
@@ -161,8 +162,9 @@ portfolio-website/
 |---|---|
 | Mengubah warna atau font | `src/styles/global.css`, blok `:root` di bagian atas |
 | Mengubah urutan atau nama section, atau menu navigasi | `src/pages/index.astro`, daftar `sections` |
-| Mengganti alamat situs (nama repository atau domain) | `astro.config.mjs` (`site`, `base`), lalu render ulang og-image (`design/README.md`) |
-| Mengganti gambar pratinjau tautan atau favicon | `design/` lalu render ke `public/images/` |
+| Mengganti alamat situs (nama repository atau domain) | `astro.config.mjs` (`site`, `base`) |
+| Mengubah tampilan og-image | `src/pages/og-image.png.ts` (teksnya tetap dari `profile.yaml`) |
+| Mengganti favicon | `design/icon.html` lalu render ke `public/images/` |
 
 ## Gambar
 

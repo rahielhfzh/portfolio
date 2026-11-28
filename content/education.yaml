@@ -38,7 +38,7 @@ training:
   - title: Cloud Computing
     organization: Bangkit Academy (MSIB)
     period: Feb — Jul 2023
-    description: Led by Google, Tokopedia, Gojek & Traveloka
+    description: Led by Google, Tokopedia & Traveloka
     # certificate: https://...
     highlights:
       - Automated cloud infrastructure provisioning with Terraform for repeatable, version-controlled environments.
@@ -46,7 +46,7 @@ training:
       - Engineered serverless architectures with Cloud Functions and Cloud Run.
       - Optimized data storage operations using BigQuery and Cloud SQL.
       - Secured microservices with Cloud Endpoints and IAM policies, including role-based access and rate limiting.
-    tags: [Terraform, Cloud Build, GitHub Actions, Cloud Functions, Cloud Run, BigQuery, Cloud SQL, IAM]
+    tags: [AWS, Terraform, Cloud Build, GitHub Actions, Cloud Functions, Cloud Run, BigQuery, Cloud SQL, IAM]
 
 # Sertifikasi lain. Contoh (hapus tanda # untuk mengaktifkan):
 #  - title: Associate Cloud Engineer

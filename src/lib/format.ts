@@ -18,7 +18,7 @@ export function plain(text: string): string {
   return text.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1');
 }
 
-/** Path di dalam situs yang memperhitungkan base (/rahielhfz/). */
+/** Path di dalam situs yang memperhitungkan base di astro.config.mjs. */
 export function withBase(path: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   return `${base}/${path.replace(/^\//, '')}`;
