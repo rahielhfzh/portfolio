@@ -167,6 +167,17 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .prose p { margin-bottom: 1rem; }
+
+/* Teks panjang rata kanan-kiri (justify). Hyphenation mencegah celah lebar antarkata di layar sempit. */
+.tagline,
+.prose p,
+.bullets li,
+.card-body > p:not(.card-sub) {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
 .prose strong { color: var(--text-strong); font-weight: 500; }
 .prose em, .bullets em { color: var(--text-strong); font-style: normal; }
 

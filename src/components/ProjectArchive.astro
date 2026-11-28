@@ -1,6 +1,6 @@
 ---
 /** Tabel "All Projects": semua project dari content/projects.yaml beserta tautannya. */
-import { projects } from '../lib/content';
+import { projects, storeLabel } from '../lib/content';
 
 const linkLabels = { live: 'Live', store: 'Store', repo: 'GitHub' } as const;
 ---
@@ -28,7 +28,7 @@ const linkLabels = { live: 'Live', store: 'Store', repo: 'GitHub' } as const;
                 ? '—'
                 : links.map((k) => (
                     <a class="table-link" href={p.links[k]} target="_blank" rel="noreferrer noopener">
-                      {linkLabels[k]}<span class="sr-only"> for {p.title} (opens in a new tab)</span> <span aria-hidden="true">↗</span>
+                      {k === 'store' ? storeLabel(p.links.store!) : linkLabels[k]}<span class="sr-only"> for {p.title} (opens in a new tab)</span> <span aria-hidden="true">↗</span>
                     </a>
                   ))}
             </td>

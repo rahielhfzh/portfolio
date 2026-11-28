@@ -1,49 +1,22 @@
-# =====================================================================
-#  PROJECTS — semua project dalam satu daftar
-# ---------------------------------------------------------------------
-#  Urutan di file = urutan di situs. Salin satu blok untuk menambah.
-#
-#  title        nama project                                   (wajib)
-#  year         tahun, mis. 2026                               (wajib)
-#  madeAt       perusahaan, kampus, atau program               (wajib)
-#  featured     true  → tampil sebagai kartu besar di section Projects
-#               false → hanya tampil di tabel "All Projects"
-#  description  wajib untuk project featured
-#  tags         teknologi; boleh dihapus
-#  links        isi hanya tautan yang benar-benar ada (hapus baris yang kosong):
-#                 live  → website / demo
-#                 store → Play Store / App Store
-#                 repo  → repository GitHub
-#               Project tanpa tautan otomatis diberi label "Internal, no public link".
-#
-#  Semua project selalu tampil di tabel "All Projects".
-# =====================================================================
+#  PROJECTS
 
 - title: Resurvey ALDA
   year: 2026
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: >-
-    Field-visit app for resurvey agents. Assignments are distributed in real
-    time, and agents track new, in-progress, and completed tasks and upload
-    their results. Built as a PHP web app and delivered as a cross-platform
-    mobile app through a Flutter wrapper.
+    Field-visit app for resurvey agents. Assignments are distributed in real time, and agents track new, in-progress, and completed tasks and upload their results. Built as a PHP web app and delivered as a cross-platform mobile app through a Flutter wrapper.
   tags: [PHP, Flutter, Real-Time Assignment, Field Operations]
-  links:
-    repo: https://github.com/rahielhafizh/resurvey-alda-app
 
 - title: Simulasi Angsuran Mobil Bekas
   year: 2026
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: >-
-    Used-car installment simulator. It validates the vehicle chassis number
-    through Rapindo, then calculates loan, insurance, and fiduciary costs in
-    a standardized way. PHP and JavaScript web app, delivered to mobile
-    through Flutter.
+    Used-car installment simulator. It validates the vehicle chassis number through Rapindo, then calculates loan, insurance, and fiduciary costs in a standardized way. PHP and JavaScript web app, delivered to mobile through Flutter.
   tags: [PHP, JavaScript, Flutter, Rapindo Integration]
   links:
-    repo: https://github.com/rahielhafizh/Simulasi-Angsuran-Mokas
+    store: https://play.google.com/store/apps/details?id=id.co.suzukifinance.simulasi
 
 - title: Automated Outlook Reporting
   year: 2025
@@ -55,9 +28,7 @@
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: >-
-    Automated WhatsApp reports that assign field tasks by location to 1,300+
-    collection agents and distribute dealer data to 200+ sales partners, so
-    field updates and outreach happen without manual compilation.
+    Automated WhatsApp reports that assign field tasks by location to 1,300+ collection agents and distribute dealer data to 200+ sales partners, so field updates and outreach happen without manual compilation.
   tags: [WhatsApp, Process Automation, Geospatial Assignment]
 
 - title: Mobile Collection Web Platform
@@ -70,20 +41,20 @@
   madeAt: PT Indonesia Satu Tujuh
   featured: true
   description: >-
-    Flutter app structured with Clean Architecture and BLoC, with Firebase
-    for real-time content sync. My work focused on stability: null safety,
-    error-handling layers, structured logging, and analytics.
+    Flutter app structured with Clean Architecture and BLoC, with Firebase for real-time content sync. My work focused on stability: null safety, error-handling layers, structured logging, and analytics.
   tags: [Flutter, BLoC, Clean Architecture, Firebase]
+  links:
+    store: https://play.google.com/store/apps/details?id=com.aman.milov
 
 - title: MViCall
   year: 2024
   madeAt: PT Indonesia Satu Tujuh
   featured: true
   description: >-
-    Flutter app using Dart Futures and Streams for an adaptive, asynchronous
-    UI. Its networking layer uses Dio with caching, retries, and automatic
-    fallbacks.
+    Flutter app using Dart Futures and Streams for an adaptive, asynchronous UI. Its networking layer uses Dio with caching, retries, and automatic fallbacks.
   tags: [Flutter, Dart, Dio, REST API]
+  links:
+    store: https://play.google.com/store/apps/details?id=com.sbimv.mvicalls
 
 - title: BantuLokal Website
   year: 2024

@@ -102,10 +102,17 @@ export const education = load('education.yaml', educationSchema, educationRaw);
 export type Project = (typeof projects)[number];
 export type EducationItem = z.infer<typeof educationItem>;
 
+/** Nama toko aplikasi berdasarkan alamat tautannya. */
+export function storeLabel(href: string): string {
+  if (href.includes('play.google.com')) return 'Google Play';
+  if (href.includes('apps.apple.com')) return 'App Store';
+  return 'Store';
+}
+
 /** Tautan utama sebuah project (prioritas: live → store → repo). */
 export function primaryLink(p: Project): { href: string; label: string } | undefined {
   if (p.links.live) return { href: p.links.live, label: 'Live' };
-  if (p.links.store) return { href: p.links.store, label: 'Store' };
+  if (p.links.store) return { href: p.links.store, label: storeLabel(p.links.store) };
   if (p.links.repo) return { href: p.links.repo, label: 'Repository' };
   return undefined;
 }

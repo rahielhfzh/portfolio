@@ -57,10 +57,9 @@ Tidak ada teks resume di dalam `src/`. Metadata SEO, Open Graph, dan data terstr
 headline: Fullstack Developer
 
 # Teks panjang: ">-" lalu teks di baris berikutnya, menjorok 2 spasi.
-# Baris baru di dalam teks digabung menjadi satu paragraf.
+# Cukup tulis dalam SATU baris sepanjang apa pun; situs merapikannya (rata kanan-kiri).
 tagline: >-
-  I build web, mobile, and backend systems for everyday business
-  operations.
+  I build website, mobile app, and developing systems for everyday business operations.
 
 # Daftar pendek: kurung siku, dipisah koma
 tags: [PHP, Flutter, SQL Server]
