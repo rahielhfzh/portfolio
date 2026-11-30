@@ -31,7 +31,7 @@
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: >-
-    Automated Outlook reporting pipelines for two divisions: Collections, tracking installments, penalties, and asset recovery; and Sales & Marketing, tracking PPD and active orders. Each pipeline feeds dynamic dashboards for management oversight and performance monitoring.
+    Automated Outlook reporting pipelines for two divisions: Collections (installments, penalties, asset recovery) and Sales & Marketing (PPD and active orders), each with dynamic dashboards for team oversight and managers' performance monitoring.
   tags: [Outlook, Process Automation, Dashboards]
 
 - title: Automated WhatsApp Reporting
@@ -55,7 +55,7 @@
   madeAt: PT Indonesia Satu Tujuh
   featured: true
   description: >-
-    Flutter app built on Clean Architecture and BLoC with reusable components and real-time Firebase sync for instant content updates, input validation, and bidirectional state. My work also hardened runtime stability with null safety, error-handling layers, structured logging, and analytics.
+    Flutter app built on Clean Architecture and BLoC with reusable components and real-time Firebase sync for instant content updates, input validation, and bidirectional state. My work also optimized runtime stability with null safety, error-handling layers, structured logging, and analytics.
   tags: [Flutter, BLoC, Clean Architecture, Firebase]
   links:
     store: https://play.google.com/store/apps/details?id=com.aman.milov

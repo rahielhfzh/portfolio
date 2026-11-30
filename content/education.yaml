@@ -31,7 +31,7 @@ training:
       - >-
         Designed a scalable Node.js and Express.js backend with caching and payload load balancing for low-latency, highly available operations.
       - >-
-        Built CI/CD pipelines with Jenkins and Docker orchestration, enabling container management, seamless rollbacks, and consistent releases.
+        Designed CI/CD pipelines with Jenkins and Docker orchestration for container management, seamless rollbacks, and consistent deployments.
       - >-
         Developed JWT and OAuth authentication gateways with strict endpoint validation, threat mitigation, and role-based user management.
       - >-
@@ -47,7 +47,7 @@ training:
     # certificate: https://...
     highlights:
       - >-
-        Automated infrastructure provisioning with Terraform, producing repeatable, version-controlled environments with multi-region scaling.
+        Automated cloud infrastructure provisioning with Terraform for repeatable, version-controlled environments and multi-region scaling.
       - >-
         Designed CI/CD pipelines with Cloud Build and GitHub Actions for automated testing and orchestration, shortening release cycles.
       - >-
@@ -72,9 +72,9 @@ leadership:
     description: Martial arts black belt
     highlights:
       - >-
-        Directed transparent, merit-based athlete recruitment and selection backed by performance evaluations to strengthen championship squads.
+        Directed transparent, merit-based athlete recruitment and selection with performance evaluations for stronger championship representation.
       - >-
-        Established training alliances with other universities for high-intensity joint sessions and cross-institutional technical exchange.
+        Established collaborative alliances with other universities for high-intensity training and cross-institutional technical exchanges.
       - >-
         Formulated long-term strategic plans with structured athlete development pathways and optimized training modules for competitive growth.
       - >-
@@ -82,4 +82,4 @@ leadership:
       - >-
         Secured institutional funding and sponsorships, directing resources to upgraded training facilities and long-term club sustainability.
       - >-
-        Won top placements at UNJ Jakarta Open Karate Festival and Bogor Open-IX National Karate Championship (2022); UNJ 58th and 59th Anniversary, POMPROV DKI Jakarta, Piala Esa Unggul 4 International, Kemenpora Cup OKC, and Pancasila University National Karate Championship (2023).
+        Secured top rankings in prestigious tournaments, including UNJ Jakarta Open Karate Festival (2022), Bogor Open-IX National Karate Championship (2022), UNJ 58th Anniversary (2023), DKI Jakarta Provincial Student Sports Week / POMPROV (2023), UNJ 59th Anniversary (2023), Piala Esa Unggul 4 International Karate Championship (2023), Kemenpora Cup National Open Karate Championship / OKC (2023), and Pancasila University National Karate Championship (2023).

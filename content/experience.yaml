@@ -36,17 +36,17 @@
   description: Jakarta, Indonesia · Contract
   highlights:
     - >-
-      Architected *Resurvey ALDA*, a PHP field-visit app wrapped in Flutter, with real-time agent assignment for nationwide coordination.
+      Architected *Resurvey ALDA*, a cross-platform field-visit app with real-time dynamic agent assignment for nationwide coordination.
     - >-
-      Architected *Simulasi Angsuran Mobil Bekas*, validating chassis numbers via Rapindo and standardizing loan, insurance, and fiduciary costs.
+      Architected *Simulasi Angsuran Mobil Bekas* with Rapindo chassis validation and standardized loan, insurance, and fiduciary calculations.
     - >-
-      Automated Outlook reporting for Collections, tracking installments, penalties, and asset recovery through dynamic dashboards for managers.
+      Automated Outlook reporting for Collections on installments, penalties, and asset recovery, with dynamic dashboards for team oversight.
     - >-
       Automated Outlook reporting for Sales & Marketing, tracking PPD and active orders through dashboards for managers' performance monitoring.
     - >-
       Automated WhatsApp reporting for Collections with geospatial task assignment to 1,300+ field agents, accelerating field updates.
     - >-
-      Automated WhatsApp dealer-data distribution to 200+ Sales & Marketing partners, enabling timely outreach and stronger relationships.
+      Automated WhatsApp dealer-data distribution to 200+ Sales & Marketing partners for timely outreach and stronger relationship management.
     - >-
       Built SQL Server backends (tables, views, jobs, stored procedures) with strict transaction control to safeguard enterprise data integrity.
     - >-
@@ -74,11 +74,11 @@
     - >-
       Engineered the *MViCall* Flutter interface with Dart Futures and Streams, delivering adaptive layouts and asynchronous workflows.
     - >-
-      Architected *MILOV* on Clean Architecture and BLoC, establishing a scalable structure of reusable components for stable releases.
+      Engineered *MILOV* on Clean Architecture and BLoC, establishing a scalable structure with reusable components for stable releases.
     - >-
-      Built the *MViCall* REST layer with Dio, implementing caching, retries, and automated fallback strategies to minimize network latency.
+      Developed the *MViCall* REST API and backend workflows with Dio, adding caching, retries, and automated fallbacks to minimize latency.
     - >-
       Implemented real-time Firebase sync in *MILOV* with instant content updates, input validation, and bidirectional state management.
     - >-
-      Hardened *MILOV* stability with null safety, error-handling layers, structured logging, and analytics, accelerating issue resolution.
+      Optimized *MILOV* runtime stability with null safety, error-handling layers, structured logging, and analytics for faster issue resolution.
   tags: [Flutter, Dart, BLoC, Clean Architecture, Dio, REST API, Firebase]
