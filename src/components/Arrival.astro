@@ -1,7 +1,8 @@
 ---
 /**
  * Langit kedatangan (GSM v1.6): di dasar halaman, di belakang Contact dan footer.
- * Ikut bergulir bersama halaman, sehingga langit terasa memadat saat pembaca tiba di akhir.
+ * Ikut bergulir bersama halaman dan memudar landai dari atas, sehingga langit memadat perlahan
+ * saat pembaca tiba di akhir, tanpa garis pemisah antarsection.
  */
 import { makeLayer } from "../lib/sky";
 
@@ -17,6 +18,10 @@ const stars = makeLayer(20261203, { count: 70, r: [0.4, 0.9], o: [0.15, 0.35] },
     {stars.map((s) => <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} />)}
   </svg>
   <div class="arrival-horizon"></div>
-  <!-- Galaksi spiral: digambar main.js hanya saat terlihat, tema gelap, dan tanpa reduced motion -->
-  <canvas class="arrival-spiral"></canvas>
+</div>
+
+<!-- Galaksi spiral: main.js memasang wadah ini mulai ±700px di atas section Contact sampai dasar
+     halaman (tepi atas memudar), dan menggambar hanya saat terlihat, tema gelap, tanpa reduced motion. -->
+<div class="contact-sky" aria-hidden="true" hidden>
+  <canvas class="contact-spiral"></canvas>
 </div>

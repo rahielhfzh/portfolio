@@ -12,7 +12,7 @@
  * 10. Padanan sentuh: sorotan entri yang sedang dibaca, umpan balik saat ditekan,
  *     dan konstelasi versi ponsel di garis progres bar section.
  * 11. Observatory+ (GSM v1.6): peredam galaksi per kolom, senter kursor, bintang jatuh,
- *     intro konstelasi nama, peta keahlian, dan galaksi spiral di Contact.
+ *     intro konstelasi nama, peta keahlian, dan galaksi spiral di sekitar Contact.
  */
 (function () {
   'use strict';
@@ -558,24 +558,43 @@
     if (ev.target.closest && ev.target.closest('.more-toggle, .archive summary')) redrawMap();
   });
 
-  // 11f. Galaksi spiral di langit kedatangan
-  var arrivalEl = document.querySelector('.arrival');
-  var spiral = arrivalEl && arrivalEl.querySelector('.arrival-spiral');
-  if (spiral && !reduceMotion) {
+  // 11f. Galaksi spiral: berpusat di sekitar Contact, boleh meluas ke section di atasnya (memudar landai)
+  var contactSec = document.getElementById('contact');
+  var zone = document.querySelector('.contact-sky');
+  var spiral = zone && zone.querySelector('.contact-spiral');
+  if (spiral && contactSec && !reduceMotion) {
     var sctx = spiral.getContext('2d');
     var parts = [], sw = 0, sh = 0, scx = 0, scy = 0, sR = 0, sDesk = false;
     var sVisible = false, sRaf = 0, sLast = 0, sStart = performance.now();
     var TILT = 0.42, ROT = -20 * Math.PI / 180, cosR = Math.cos(ROT), sinR = Math.sin(ROT);
+    // Setengah tinggi spiral setelah dimiringkan 20° ≈ 0.74 × radius
+    var HALF = Math.abs(sinR) + TILT * Math.abs(cosR);
+    var lastKey = '';
     var setupSpiral = function () {
+      // Wadah: ±700px di atas section Contact → dasar halaman, selebar halaman
+      var secTop = Math.round(contactSec.getBoundingClientRect().top + window.scrollY);
+      var secH = contactSec.offsetHeight;
+      var top = Math.max(secTop - 700, 0);
+      var height = Math.max(document.documentElement.scrollHeight - top, 0);
+      var width = document.documentElement.clientWidth;
+      var key = top + 'x' + height + 'x' + width;
+      if (key === lastKey) return;
+      lastKey = key;
+      zone.style.top = top + 'px';
+      zone.style.height = height + 'px';
+      zone.hidden = false;
+
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      sw = arrivalEl.clientWidth; sh = arrivalEl.clientHeight;
-      spiral.width = sw * dpr; spiral.height = sh * dpr;
+      sw = width; sh = height;
+      spiral.width = Math.round(sw * dpr); spiral.height = Math.round(sh * dpr);
       sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       sDesk = desktopMQ.matches;
-      sR = sDesk ? Math.min(330, sw * 0.24) : sw * 0.42;
+      // Pusat di tengah section Contact; radius hanya dibatasi dasar halaman (bagian bawah tidak terpotong)
+      scy = secTop - top + secH / 2;
+      var fit = Math.max((sh - scy - 24) / HALF, 0);
+      sR = Math.min(sDesk ? Math.min(330, sw * 0.24) : sw * 0.42, fit);
       scx = sDesk && layout.ar && layout.ml ? (layout.ar + layout.ml) / 2 : sw / 2;
-      scy = sh * 0.5;
-      var n = sDesk ? 1400 : 600;
+      var n = sDesk ? 1300 : 560;
       var r0 = sR * 0.06;
       parts = [];
       for (var i = 0; i < n; i++) {
@@ -587,7 +606,7 @@
           r: r, th: th,
           w: 0.05 * Math.sqrt(sR / (r + sR * 0.1)), // rotasi diferensial: dalam lebih cepat
           s: 0.5 + Math.random() * 0.9,
-          a: (0.18 + Math.random() * 0.42) * (1 - 0.55 * u),
+          a: (0.16 + Math.random() * 0.38) * (1 - 0.55 * u),
           core: r < sR * 0.22,
         });
       }
@@ -619,12 +638,15 @@
     };
     var startSpiral = function () { if (sVisible && !sRaf) sRaf = window.requestAnimationFrame(drawSpiral); };
     setupSpiral();
-    window.addEventListener('resize', function () { setupSpiral(); });
+    // Ukur ulang setiap kali tinggi halaman atau lebar layar berubah (resize, Show more, arsip)
+    if ('ResizeObserver' in window) new ResizeObserver(function () { setupSpiral(); }).observe(document.body);
+    window.addEventListener('resize', setupSpiral);
+    window.addEventListener('load', setupSpiral);
     new IntersectionObserver(function (entries) {
       sVisible = entries[0].isIntersecting && isDark();
       if (!sVisible) sctx.clearRect(0, 0, sw, sh);
       startSpiral();
-    }).observe(arrivalEl);
+    }).observe(zone);
     document.addEventListener('visibilitychange', startSpiral);
   }
 

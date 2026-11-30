@@ -271,10 +271,15 @@ Semua posisi deterministik (seed tetap, dihitung saat build). Di desktop, langit
 | Senter | Desktop dengan pointer presisi. Lingkaran 440px mengikuti kursor dan memperlihatkan 520 bintang redup yang tidak tampak di tempat lain. Tepi lembut (mask radial). Hilang saat kursor keluar jendela. |
 | Bintang jatuh | Garis 160px warna `atmos-star`, melesat ke kiri-bawah 460px dalam 900ms. Muncul acak setiap 15–40 detik (25–60 detik di < 1024px), di separuh atas layar. |
 | Intro konstelasi nama | Sekali per sesi browser, tema gelap. 15 bintang dari posisi acak berkumpul membentuk monogram "RH" (lebar 300px desktop, ≤ 240px ponsel) di kolom kosong tengah, garis tergambar, lalu bintang menyebar dan memudar. Total 3.6 detik. |
-| Galaksi spiral | Di langit kedatangan. 1.400 partikel (600 di ponsel) pada dua lengan spiral logaritmik, miring 20°, rotasi diferensial (bagian dalam lebih cepat), ±30 fps. Inti bercahaya `ink` .035 hanya di desktop (di kolom kosong). Hanya digambar saat terlihat. |
+| Galaksi spiral | Berpusat di tengah section Contact (desktop: di kolom kosong tengah). 1.300 partikel (560 di ponsel) pada dua lengan spiral logaritmik, miring 20°, rotasi diferensial (bagian dalam lebih cepat), ±30 fps. Wadahnya dimulai ±700px di atas Contact dan memudar landai (transparan → penuh pada 45% tinggi), sehingga spiral boleh meluas ke section di atasnya tanpa garis potong; radius hanya dibatasi dasar halaman. Inti bercahaya `ink` .035 hanya di desktop. Diukur ulang saat tinggi halaman atau lebar layar berubah. Hanya digambar saat terlihat. |
 | Peta keahlian | Saat sorotan teknologi aktif: garis vertikal `accent` (opasitas .55) di kiri kolom konten (desktop) atau 8px dari tepi layar (ponsel), dengan titik dan tanda di setiap entri dan baris skill yang cocok. Garis tergambar 900ms, titik muncul berurutan. Hilang saat sorotan dibatalkan. |
 
 Semua elemen ini tidak tampil di tema terang dan dengan `prefers-reduced-motion` (galaksi tetap tampil sebagai gambar diam).
+
+### Kesinambungan antarsection (v1.6)
+
+- Tidak ada lapisan latar yang berakhir dengan tepi tegas di tengah halaman. Setiap lapisan yang ikut bergulir (langit kedatangan, wadah spiral) memudar landai di tepi atasnya.
+- Sebaran cahaya: cahaya verdigris memakai elips 95vw × 90vh dengan peluruhan bertahap (100% → 55% → 20% → 0), sehingga tidak membentuk lingkaran terang yang tegas. Puncaknya tetap `atmos-light`.
 
 ### Konstelasi karier
 
@@ -285,7 +290,7 @@ Semua elemen ini tidak tampil di tema terang dan dengan `prefers-reduced-motion`
 
 ### Langit kedatangan (Contact)
 
-- Di dasar halaman, setinggi ±900px di belakang Contact dan footer: ±50 bintang tambahan (lebih rapat ke bawah) dan cahaya cakrawala verdigris (`atmos-arrival`) yang naik dari tepi bawah.
+- Di dasar halaman, setinggi ±1.100px, memudar landai dari atas (transparan → penuh pada 60% tinggi) sehingga tidak membentuk batas horizontal: ±50 bintang tambahan (lebih rapat ke bawah) dan cahaya cakrawala verdigris (`atmos-arrival`) yang naik dari tepi bawah.
 - Ikut bergulir bersama halaman (bukan menempel di viewport), sehingga langit terasa memadat ketika pembaca tiba di akhir.
 
 ### Aturan
