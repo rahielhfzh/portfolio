@@ -1,34 +1,136 @@
-# =====================================================================
-#  SKILLS — dikelompokkan; urutan di file = urutan di situs
-# ---------------------------------------------------------------------
-#  group  nama kelompok
-#  items  daftar skill dalam kurung siku, dipisah koma
-#  style  "muted" untuk tampilan abu-abu (mis. soft skills); boleh dihapus
-#
-#  Tambah kelompok baru: salin satu blok "- group:".
-# =====================================================================
-
-- group: Programming Languages
-  items: [Dart, JavaScript, PHP, Python, Java, Swift, C, Haskell, VB.NET, Visual Basic]
-
-- group: Mobile
-  items: [Flutter, BLoC, Clean Architecture, Dio, React Native, Mobile App Design]
-
-- group: Web & Backend
-  items: [ReactJS, Redux, Node.js, Express.js, REST APIs, Microservices, JWT, OAuth, Web Design]
-
-- group: Data & Databases
-  items: [SQL Server, Stored Procedures, Query Tuning, MySQL, NoSQL, Firebase, Cloud Firestore, BigQuery, Data Visualization, Microsoft Excel]
+- group: Business & Operations
+  items:
+    [
+      Asset Management Technologies,
+      Collection & Delinquency Management,
+      Computer Networking,
+      Finance Calculation Algorithms,
+      Financial IT Systems,
+      IT Infrastructure,
+      IT Operations,
+      Process Automation,
+      Sales & Marketing Digitalization,
+    ]
 
 - group: Cloud & DevOps
-  items: [Google Cloud Platform, Cloud Run, Cloud Functions, Cloud SQL, Terraform, Amazon Web Services, Docker, Kubernetes, Jenkins, GitHub Actions, CI/CD, Git & GitHub, Grafana, Prometheus]
+  items:
+    [
+      Amazon Rekognition,
+      Amazon S3,
+      Amazon Web Services,
+      AWS Lambda,
+      CI/CD,
+      Cloud Applications,
+      Cloud Computing,
+      Cloud Functions,
+      Cloud Run,
+      Cloud SQL,
+      Cloud Storage,
+      DevOps,
+      Docker,
+      DynamoDB,
+      Git & GitHub,
+      GitHub Actions,
+      Google Cloud Platform,
+      Grafana,
+      Jenkins,
+      Kubernetes,
+      Prometheus,
+      Terraform,
+    ]
 
-- group: Business & Operations
-  items: [Process Automation, Collection & Delinquency Management, Financial IT Systems, Finance Calculation Algorithms, Asset Management Technologies, Sales & Marketing Digitalization, IT Infrastructure, IT Operations, Computer Networking]
+- group: Data & Databases
+  items:
+    [
+      BigQuery,
+      Cloud Firestore,
+      Data Visualization,
+      Database Management System,
+      Firebase,
+      Microsoft Excel,
+      MySQL,
+      NoSQL,
+      Query Tuning,
+      SQL Server,
+      Stored Procedures,
+    ]
+
+- group: Mobile
+  items:
+    [
+      .NET MAUI,
+      BLoC,
+      Clean Architecture,
+      Cubit,
+      Dio,
+      Flutter,
+      Mobile App Design,
+      Mobile App Development,
+      React Native,
+    ]
 
 - group: Other
-  items: [Artificial Intelligence, Project Management, Microsoft Office]
+  items:
+    [
+      Artificial Intelligence,
+      Microsoft Office,
+      Project Management,
+      Software Development,
+    ]
+
+- group: Programming Languages
+  items:
+    [
+      C,
+      Dart,
+      Haskell,
+      Java,
+      JavaScript,
+      PHP,
+      Python,
+      Swift,
+      VB.NET,
+      Visual Basic,
+    ]
+
+- group: Web & Backend
+  items:
+    [
+      Express.js,
+      Full-Stack Development,
+      JWT,
+      Microservices,
+      Node.js,
+      OAuth,
+      ReactJS,
+      REST APIs,
+      Redux,
+      Web Design,
+      Web Development,
+    ]
 
 - group: Soft Skills
   style: muted
-  items: [Analytical Thinking, Problem Solving, Attention to Detail, Adaptability, Collaboration, Cross-Functional Coordination, Stakeholder Management, Relationship Management, Negotiation, Public Speaking, Strategic Planning, Time Management, Team Building, Team Management, Organizational Leadership]
+  items:
+    [
+      Adaptability,
+      Analytical Thinking,
+      Attention to Detail,
+      Collaboration,
+      Cross-Functional Coordination,
+      Goal Orientation,
+      Logistics Management,
+      Negotiation,
+      Organizational Development,
+      Organizational Leadership,
+      Problem Solving,
+      Public Speaking,
+      Relationship Management,
+      Stakeholder Management,
+      Strategic Planning,
+      Team Building,
+      Team Coordination,
+      Team Management,
+      Team Organization,
+      Time Management,
+    ]

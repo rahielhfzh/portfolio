@@ -28,24 +28,34 @@ training:
     period: Aug 2023 — Jan 2024
     # certificate: https://www.dicoding.com/certificates/...
     highlights:
-      - Designed a scalable Node.js and Express.js backend with caching and payload load balancing.
-      - Designed CI/CD pipelines using Jenkins and Docker orchestration with seamless rollbacks.
-      - Developed secure authentication gateways using JWT and OAuth with role management.
-      - Decomposed monolithic structures into modular microservices for independent deployments.
-      - Optimized React.js and Redux frontend interfaces for efficient state management and reusability.
+      - >-
+        Designed a scalable Node.js and Express.js backend with caching and payload load balancing for low-latency, highly available operations.
+      - >-
+        Built CI/CD pipelines with Jenkins and Docker orchestration, enabling container management, seamless rollbacks, and consistent releases.
+      - >-
+        Developed JWT and OAuth authentication gateways with strict endpoint validation, threat mitigation, and role-based user management.
+      - >-
+        Decomposed a monolith into modular microservices for independent deployments, stronger fault isolation, and simpler maintenance.
+      - >-
+        Optimized React.js and Redux frontends for efficient state management and component reusability, minimizing unnecessary re-renders.
     tags: [Node.js, Express.js, Jenkins, Docker, JWT, OAuth, React.js, Redux]
 
   - title: Cloud Computing
     organization: Bangkit Academy (MSIB)
     period: Feb — Jul 2023
-    description: Led by Google, Tokopedia & Traveloka
+    description: Led by Google, Tokopedia, Gojek, & Traveloka
     # certificate: https://...
     highlights:
-      - Automated cloud infrastructure provisioning with Terraform for repeatable, version-controlled environments.
-      - Designed CI/CD pipelines via Cloud Build and GitHub Actions.
-      - Engineered serverless architectures with Cloud Functions and Cloud Run.
-      - Optimized data storage operations using BigQuery and Cloud SQL.
-      - Secured microservices with Cloud Endpoints and IAM policies, including role-based access and rate limiting.
+      - >-
+        Automated infrastructure provisioning with Terraform, producing repeatable, version-controlled environments with multi-region scaling.
+      - >-
+        Designed CI/CD pipelines with Cloud Build and GitHub Actions for automated testing and orchestration, shortening release cycles.
+      - >-
+        Engineered event-driven serverless architectures on Cloud Functions and Cloud Run with scaling logic for cost-efficient traffic handling.
+      - >-
+        Optimized BigQuery and Cloud SQL storage for high-performance queries, real-time analytics, and efficient large-scale data retrieval.
+      - >-
+        Secured microservices with Cloud Endpoints and IAM policies, enforcing granular role-based access control and rate limiting across APIs.
     tags: [AWS, Terraform, Cloud Build, GitHub Actions, Cloud Functions, Cloud Run, BigQuery, Cloud SQL, IAM]
 
 # Sertifikasi lain. Contoh (hapus tanda # untuk mengaktifkan):
@@ -61,8 +71,15 @@ leadership:
     period: 2021 — 2023
     description: Martial arts black belt
     highlights:
-      - Directed merit-based athlete recruitment and selection with performance evaluations.
-      - Established collaborative training alliances with other universities and formulated long-term strategic plans.
-      - Managed tournament logistics and secured institutional funding and sponsorships.
       - >-
-        Secured top rankings in tournaments including UNJ Jakarta Open Karate Festival (2022), Bogor Open-IX National Karate Championship (2022), POMPROV DKI Jakarta (2023), Piala Esa Unggul 4 International Karate Championship (2023), and Kemenpora Cup National Open Karate Championship (2023).
+        Directed transparent, merit-based athlete recruitment and selection backed by performance evaluations to strengthen championship squads.
+      - >-
+        Established training alliances with other universities for high-intensity joint sessions and cross-institutional technical exchange.
+      - >-
+        Formulated long-term strategic plans with structured athlete development pathways and optimized training modules for competitive growth.
+      - >-
+        Managed tournament logistics, from registration to travel scheduling, ensuring the contingent's preparation and readiness for every event.
+      - >-
+        Secured institutional funding and sponsorships, directing resources to upgraded training facilities and long-term club sustainability.
+      - >-
+        Won top placements at UNJ Jakarta Open Karate Festival and Bogor Open-IX National Karate Championship (2022); UNJ 58th and 59th Anniversary, POMPROV DKI Jakarta, Piala Esa Unggul 4 International, Kemenpora Cup OKC, and Pancasila University National Karate Championship (2023).

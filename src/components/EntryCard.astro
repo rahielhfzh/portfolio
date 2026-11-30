@@ -1,10 +1,13 @@
 ---
 /**
- * Kartu untuk Experience dan Education: periode di kiri, judul · organisasi, deskripsi,
- * poin-poin, tag, dan tautan sertifikat (jika ada).
+ * Entry untuk Experience dan Education (GSM: tanpa kartu/latar).
+ * Kolom tanggal 132px + konten: "Jabatan · Organisasi" → meta → poin → tag → sertifikat.
+ * Posisi yang masih berjalan (period berisi "Present") diberi badge "Current".
  */
-import { inline } from '../lib/format';
-import Tags from './Tags.astro';
+import { inline, slug } from "../lib/format";
+import Tags from "./Tags.astro";
+import ExternalLink from "./ExternalLink.astro";
+import Icon from "./Icon.astro";
 
 interface Props {
   title: string;
@@ -14,29 +17,51 @@ interface Props {
   highlights?: string[];
   tags?: string[];
   certificate?: string;
-  headingLevel?: 'h3' | 'h4';
 }
 const {
-  title, organization, period, description, highlights = [], tags = [], certificate, headingLevel = 'h3',
+  title,
+  organization,
+  period,
+  description,
+  highlights = [],
+  tags = [],
+  certificate,
 } = Astro.props;
-const Heading = headingLevel;
+const current = /present/i.test(period);
+const id = `entry-${slug(`${title} ${organization}`)}`;
+// Entri dengan lebih dari 5 poin: 4 poin pertama tampil, sisanya di balik "Show more"
+const VISIBLE = 4;
+const collapse = highlights.length > VISIBLE + 1;
+const shown = collapse ? highlights.slice(0, VISIBLE) : highlights;
+const hidden = collapse ? highlights.slice(VISIBLE) : [];
 ---
-<li class="card">
-  <div class="card-bg" aria-hidden="true"></div>
-  <p class="card-meta">{period}</p>
-  <div class="card-body">
-    <Heading class="card-title">{title} · <span>{organization}</span></Heading>
-    {description && <p class="card-sub" set:html={inline(description)} />}
+
+<li class="entry reveal" id={id}>
+  <p class="when">{period}</p>
+  <div>
+    <h3 class="ttl">
+      <span>{title} <span class="at">· {organization}</span></span>
+      {current && <span class="badge">Current</span>}
+    </h3>
+    {description && <p class="meta" set:html={inline(description)} />}
     {highlights.length > 0 && (
-      <ul class="bullets">
-        {highlights.map((h) => <li set:html={inline(h)} />)}
+      <ul class="pts">
+        {shown.map((h) => <li set:html={inline(h)} />)}
       </ul>
     )}
-    <Tags items={tags} />
-    {certificate && (
-      <a class="link-arrow card-cert" href={certificate} target="_blank" rel="noreferrer noopener">
-        View certificate<span class="sr-only"> for {title} (opens in a new tab)</span> <span aria-hidden="true">↗</span>
-      </a>
+    {collapse && (
+      <>
+        <!-- Tanpa JavaScript semua poin tampil; main.js menyembunyikan sisanya di balik tombol -->
+        <ul class="pts pts-more" id={`${id}-more`}>
+          {hidden.map((h) => <li set:html={inline(h)} />)}
+        </ul>
+        <button type="button" class="more-toggle" aria-controls={`${id}-more`} aria-expanded="true" data-count={hidden.length} hidden>
+          <span class="more-label">Show less</span>
+          <Icon name="plus" />
+        </button>
+      </>
     )}
+    <Tags items={tags} />
+    {certificate && <ExternalLink href={certificate}>View certificate</ExternalLink>}
   </div>
 </li>

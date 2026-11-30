@@ -1,6 +1,6 @@
 # Portfolio Website — Rahiel Hafizh
 
-Website portfolio pribadi bergaya *split layout* (sidebar kiri yang menempel, konten kanan yang di-scroll) dengan tema gelap. Desainnya terinspirasi dari [brittanychiang.com](https://brittanychiang.com).
+Website portfolio pribadi bergaya *split layout* (sidebar kiri yang menempel, konten kanan yang di-scroll) dengan tema gelap dan terang (mengikuti sistem). Seluruh tampilan mengikuti spesifikasi desain di [docs/GSM — Portfolio Rahiel Hafizh.md](docs/GSM%20—%20Portfolio%20Rahiel%20Hafizh.md).
 
 - **Alamat:** https://rahielhfzh.github.io/portfolio/ (repository `rahielhfzh/portfolio`)
 - **Teknologi:** [Astro](https://astro.build) untuk membangun halaman statis dari file konten YAML. Hasil akhirnya HTML, CSS, dan sedikit JavaScript, tanpa server atau database.
@@ -58,9 +58,9 @@ Tidak ada teks resume di dalam `src/`, dan **setiap informasi hanya ditulis di s
 headline: Fullstack Developer
 
 # Teks panjang: ">-" lalu teks di baris berikutnya, menjorok 2 spasi.
-# Cukup tulis dalam SATU baris sepanjang apa pun; situs merapikannya (rata kanan-kiri).
+# Cukup tulis dalam SATU baris sepanjang apa pun; situs merapikannya (rata kanan-kiri di tablet/desktop, rata kiri di ponsel, tanpa pemenggalan kata).
 tagline: >-
-  I build website, mobile app, and developing systems for everyday business operations.
+  I build websites, mobile apps, and business systems.
 
 # Daftar pendek: kurung siku, dipisah koma
 tags: [PHP, Flutter, SQL Server]
@@ -76,6 +76,21 @@ Aturan penting YAML:
 - **Indentasi memakai spasi, bukan Tab**, dan harus konsisten (2 spasi per tingkat).
 - Teks yang mengandung `: ` (titik dua + spasi) atau diawali `*`, `[`, `{`, `#` harus diberi tanda kutip, misalnya `description: "Role: Developer"`.
 - Baris berawalan `#` adalah komentar dan tidak tampil di situs. Hapus `#` untuk mengaktifkan contoh yang disediakan.
+
+### Standar panjang teks
+
+Agar setiap entri tampak seimbang, setiap jenis teks punya rentang panjang (dihitung tanpa tanda `*`). Rentang ini diukur pada kolom konten desktop (±584px). Pada tablet dan mobile, jumlah barisnya ikut seragam.
+
+| Jenis teks | File / field | Panjang | Hasil di desktop |
+|---|---|---|---|
+| Poin (bullet) | `highlights` di experience & education | 120–138 karakter | tepat 2 baris |
+| Deskripsi proyek | `description` di projects | 245–290 karakter | tepat 4 baris |
+| Tagline | `tagline` di profile | 110–130 karakter | 3 baris di kolom kiri |
+| Paragraf pembuka About | `about` butir pertama | 200–260 karakter | 4 baris |
+| Paragraf About lainnya | `about` butir berikutnya | 300–390 karakter | 5–6 baris |
+| Contact | `contact` di profile | 140–180 karakter | 3 baris |
+
+Gaya penulisan poin: diawali kata kerja lampau (Built, Architected, Automated), menyebut teknologi dan hasilnya, tanpa kata pengisi. Satu pengecualian yang disengaja: poin daftar turnamen karate, karena semua nama kejuaraan dipertahankan.
 
 ### Contoh: menambah URL sertifikat
 
@@ -143,12 +158,12 @@ portfolio-website/
 │   └── .nojekyll
 ├── src/                    ← tampilan dan kode (tidak berisi teks resume)
 │   ├── pages/              ← index.astro (urutan section), 404.astro, og-image.png.ts
-│   ├── components/         ← potongan tampilan: Sidebar, kartu, tabel, metadata SEO
+│   ├── components/         ← potongan tampilan: Sidebar, entri, tabel arsip, ikon, metadata SEO
 │   ├── layouts/            ← kerangka halaman (<head>, font, script)
 │   ├── lib/content.ts      ← membaca & memeriksa file di content/
 │   ├── lib/format.ts       ← format **tebal** / *miring*, path situs
-│   ├── styles/global.css   ← warna, font, layout; ubah warna di blok :root
-│   └── scripts/main.js     ← spotlight, navigasi aktif, smooth scroll
+│   ├── styles/global.css   ← token GSM: warna, font, spacing, layout (blok :root)
+│   └── scripts/main.js     ← penanda section aktif (nav samping & bar section)
 ├── design/                 ← sumber HTML untuk ikon (favicon)
 ├── docs/                   ← evaluasi, roadmap, kebutuhan konten
 ├── .github/workflows/      ← deploy otomatis ke GitHub Pages
@@ -168,12 +183,16 @@ portfolio-website/
 
 ## Gambar
 
-Foto profil dan gambar project sengaja belum dipasang sampai versi asli tersedia (pedoman ukuran dan format ada di `docs/03-kebutuhan-konten.md`). Simpan file di `public/images/`. Untuk foto profil, tambahkan baris berikut di `src/components/Sidebar.astro`, tepat di atas `<h1 class="name">`:
+**Foto profil** ada di `src/assets/img/profile.jpeg` dan dipasang lewat `src/components/Portrait.astro`:
 
-```astro
-<img class="avatar" src={withBase('images/profile.webp')} alt="Portrait of Rahiel Hafizh" width="96" height="96" />
-```
+- Desktop (≥ 1024px): potret 160px di kanan judul About.
+- Tablet & ponsel: potret 120px / 104px di atas nama.
+- Bingkai 4:5 dengan hairline dan sudut 8px; area wajah–bahu dipilih lewat CSS (`.portrait img` di `global.css`), file aslinya tidak diubah. Saat build, Astro membuat versi WebP 480/720/1080px.
+
+Untuk mengganti foto, timpa `profile.jpeg` dengan nama yang sama. Jika komposisi fotonya berbeda, sesuaikan angka `left`, `top`, dan `width` pada `.portrait img`.
+
+Gambar project belum dipasang sampai versi asli tersedia (pedoman ukuran dan format ada di `docs/03-kebutuhan-konten.md`).
 
 ## Kredit
 
-Pola layout dan interaksi terinspirasi dari portfolio [Brittany Chiang](https://brittanychiang.com). Kredit dicantumkan di footer website.
+Desain mengikuti GSM di folder docs/. Huruf: Instrument Serif dan Inter (Google Fonts).

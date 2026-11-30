@@ -1,0 +1,17 @@
+---
+/** Text link eksternal (GSM): label + panah, membuka tab baru. */
+import Icon from "./Icon.astro";
+
+interface Props {
+  href: string;
+  newTab?: boolean;
+  class?: string;
+}
+const { href, newTab = true, class: className = "link" } = Astro.props;
+---
+
+<a
+  class={className}
+  href={href}
+  {...(newTab && { target: "_blank", rel: "noopener" })}
+><slot /><Icon name="arrow" /></a>

@@ -1,7 +1,7 @@
 ---
-/** Kerangka halaman: <head>, font, CSS global, spotlight, dan script interaksi. */
-import Seo from '../components/Seo.astro';
-import '../styles/global.css';
+import Seo from "../components/Seo.astro";
+import Atmosphere from "../components/Atmosphere.astro";
+import "../styles/global.css";
 
 interface Props {
   title?: string;
@@ -9,18 +9,24 @@ interface Props {
 }
 const { title, noindex } = Astro.props;
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Tandai bahwa JavaScript aktif sebelum halaman digambar (dipakai efek reveal) -->
+    <script is:inline>document.documentElement.classList.add("js");</script>
     <Seo title={title} noindex={noindex} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+    />
   </head>
   <body>
-    <div class="spotlight" aria-hidden="true"></div>
+    <Atmosphere />
     <slot />
     <script src="../scripts/main.js"></script>
   </body>

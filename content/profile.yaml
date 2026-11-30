@@ -4,7 +4,7 @@ name: Rahiel Hafizh
 headline: Fullstack Developer
 
 tagline: >-
-  I build website, mobile app, and developing systems for everyday business operations, from field apps and dashboards to databases and automation.
+  I engineer digital solutions that turn complex business operations into seamless, intelligent systems. From websites and mobile applications to backend infrastructure, databases, and automation, I focus on building technology that works with precision, solves real problems, and delivers measurable impact.
 
 location: Jakarta, Indonesia
 email: rahielhfz@gmail.com
@@ -13,14 +13,23 @@ links:
   github: https://github.com/rahielhafizh
   linkedin: https://www.linkedin.com/in/rahielhfz
 
-# Setiap item "- >-" adalah satu paragraf.
 about:
   - >-
-    I'm a **Mobile Developer at Benemica**, a cloud-based HR and payroll platform. My experience spans the stack: **web applications**, **mobile apps with Flutter**, **SQL Server backends**, **process automation**, and **cloud infrastructure**.
+    I'm a **Mobile Developer at Benemica**, a cloud-based HR and payroll platform. I approach every problem by first identifying what's actually driving it beneath the surface, then executing with deliberate precision. My experience spans the stack: **Website & Mobile Application**, **Frontend & Backend Development**, **Bussiness Process Automation**, and **Cloud Infrastructure**.
   - >-
-    Before that, I spent almost two years at **PT Suzuki Finance Indonesia** building tools for collections and sales teams: cross-platform mobile apps for field agents, automated reporting through Outlook and WhatsApp, a web platform for nationwide collection oversight, and the SQL Server backends behind them. That work also gave me solid domain knowledge of multifinance operations.
+    Before that, I'm an IT Asset Management at **PT Suzuki Finance Indonesia**, developing tools for collections and sales teams: cross-platform mobile apps for field agents, automated reporting through Outlook and WhatsApp, a web platform for nationwide collection oversight, and the SQL Server development behind them. That work also gave me solid domain knowledge of multifinance operations and a clear sense of which moving parts actually mattered.
   - >-
-    Earlier, I built Flutter apps with Clean Architecture, BLoC, and Firebase at PT Indonesia Satu Tujuh, and completed two MSIB programs alongside my Informatics degree at Universitas Gunadarma: Fullstack Development at Dicoding Indonesia (Node.js, React, Docker, CI/CD) and Cloud Computing at Bangkit Academy led by Google, Tokopedia, and Traveloka (AWS, Google Cloud, Terraform).
+    During my Informatics degree at Universitas Gunadarma, I sharpened that same discipline through practical industry experience: an internship at PT Indonesia Satu Tujuh, building Flutter applications with Clean Architecture, BLoC, and Firebase, while completing two MSIB programs — Fullstack Development at Dicoding Indonesia (Node.js, React, Docker, CI/CD) and Cloud Computing at Bangkit Academy, led by Google, Tokopedia, Gojek, and Traveloka (AWS, Google Cloud, Terraform).
 
 contact: >-
   I'm based in **Jakarta, Indonesia**. If you'd like to talk about web, mobile, or system development, email is the best way to reach me. You can also find me on LinkedIn and GitHub.
+
+# Angka dampak di bawah About. Hanya angka yang sudah tercatat di experience.yaml.
+# Hapus seluruh blok ini untuk menyembunyikannya.
+figures:
+  - value: "1,300+"
+    label: Field agents receiving automated task assignment
+  - value: "200+"
+    label: Dealer partners receiving automated data distribution
+  - value: "140+"
+    label: Automated test files in the Benemica mobile app

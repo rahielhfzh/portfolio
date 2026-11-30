@@ -1,12 +1,14 @@
 ---
-/** Pembungkus satu section dengan judul (judul disembunyikan secara visual di desktop). */
+/** Satu section dengan judul serif (H2) yang selalu tampil. */
 interface Props {
   id: string;
   title: string;
+  class?: string;
 }
-const { id, title } = Astro.props;
+const { id, title, class: className } = Astro.props;
 ---
-<section id={id} class="section" aria-labelledby={`${id}-title`}>
-  <div class="section-heading"><h2 id={`${id}-title`}>{title}</h2></div>
+
+<section id={id} class:list={["section", className]} aria-labelledby={`${id}-title`}>
+  <h2 class="h2" id={`${id}-title`}>{title}</h2>
   <slot />
 </section>

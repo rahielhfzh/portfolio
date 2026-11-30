@@ -1,39 +1,70 @@
-# =====================================================================
-#  EXPERIENCE — riwayat kerja, urut dari yang terbaru
-# ---------------------------------------------------------------------
-#  Setiap pekerjaan diawali "- role:". Salin satu blok untuk menambah.
-#
-#  role        jabatan resmi                         (wajib)
-#  company     nama perusahaan                       (wajib)
-#  period      teks bebas, mis. "Oct 2026 — Present" (wajib)
-#  description satu baris di bawah judul, mis. lokasi atau jenis kerja
-#  highlights  poin pencapaian; boleh dikosongkan / dihapus
-#  tags        teknologi atau area kerja; boleh dikosongkan / dihapus
-#
-#  Format teks: **tebal** dan *miring*.
-# =====================================================================
-
 - role: Mobile Developer
   company: Benemica
   period: Oct 2026 — Present
   description: Cloud-based HR and payroll platform
+  highlights:
+    - >-
+      Rebuilt the *Employee Self Service* app in Flutter from scratch for Android, iOS, and web, migrating from .NET MAUI with no backend changes.
+    - >-
+      Structured the codebase with feature-first Clean Architecture and Cubit, enforcing one-way dependencies through automated rule checks.
+    - >-
+      Delivered MFA login, dashboard, encrypted payslips, leave, overtime, claims, out of office, shift schedules, and supervisor approvals.
+    - >-
+      Built geolocated attendance with face registration, face recognition, and offline caching, backed by AWS S3, Rekognition, and DynamoDB.
+    - >-
+      Integrated Firebase Cloud Messaging with topic subscriptions, approval alerts sent via AWS Lambda, and a retry queue for pending pushes.
+    - >-
+      Ported the legacy .NET encryption layer to Dart, keeping passwords, sessions, and payslips fully compatible with the existing backend.
+    - >-
+      Set up SIT and production flavors, GitHub Actions CI, EN/ID localization generated from MAUI resources, and 140+ automated test files.
+  tags:
+    [
+      Flutter,
+      Dart,
+      Clean Architecture,
+      Cubit,
+      Firebase,
+      AWS Lambda,
+      Amazon S3,
+      Amazon Rekognition,
+      GitHub Actions,
+    ]
 
 - role: IT Asset Management
   company: PT Suzuki Finance Indonesia
   period: Dec 2024 — Sep 2026
-  description: Jakarta, Indonesia · Freelance, then contract
+  description: Jakarta, Indonesia · Contract
   highlights:
     - >-
-      Architected two cross-platform mobile apps for field operations and sales, *Resurvey ALDA* and *Simulasi Angsuran Mobil Bekas*, built in PHP and delivered to mobile through Flutter.
+      Architected *Resurvey ALDA*, a PHP field-visit app wrapped in Flutter, with real-time agent assignment for nationwide coordination.
     - >-
-      Automated Outlook reporting for Collections (installments, penalties, asset recovery) and Sales & Marketing (PPD and active orders), with dashboards for managers.
+      Architected *Simulasi Angsuran Mobil Bekas*, validating chassis numbers via Rapindo and standardizing loan, insurance, and fiduciary costs.
     - >-
-      Automated WhatsApp reporting with location-based task assignment for 1,300+ field agents and dealer data distribution to 200+ partners.
+      Automated Outlook reporting for Collections, tracking installments, penalties, and asset recovery through dynamic dashboards for managers.
     - >-
-      Developed the *Mobile Collection* web platform with dashboards and reassignment logic for nationwide operational oversight.
+      Automated Outlook reporting for Sales & Marketing, tracking PPD and active orders through dashboards for managers' performance monitoring.
     - >-
-      Built SQL Server backends (tables, views, jobs, stored procedures) with strict transaction control, and tuned indexes and queries for batch processing.
-  tags: [PHP, Flutter, JavaScript, SQL Server, Process Automation, Rapindo Integration, Dashboards]
+      Automated WhatsApp reporting for Collections with geospatial task assignment to 1,300+ field agents, accelerating field updates.
+    - >-
+      Automated WhatsApp dealer-data distribution to 200+ Sales & Marketing partners, enabling timely outreach and stronger relationships.
+    - >-
+      Built SQL Server backends (tables, views, jobs, stored procedures) with strict transaction control to safeguard enterprise data integrity.
+    - >-
+      Developed the *Mobile Collection* web platform with dynamic dashboards and intelligent reassignment logic for nationwide oversight.
+    - >-
+      Tuned indexes and queries for high-volume SQL batch processing of transactional data, reducing query latency for enterprise reporting.
+  tags:
+    [
+      PHP,
+      Flutter,
+      JavaScript,
+      SQL Server,
+      Process Automation,
+      Rapindo Integration,
+      Outlook,
+      WhatsApp,
+      Dashboards,
+    ]
 
 - role: Mobile Developer
   company: PT Indonesia Satu Tujuh
@@ -41,9 +72,13 @@
   description: Jakarta, Indonesia
   highlights:
     - >-
-      Built the *MViCall* Flutter interface with Dart Futures and Streams, and its REST networking layer with Dio, including caching, retries, and fallbacks.
+      Engineered the *MViCall* Flutter interface with Dart Futures and Streams, delivering adaptive layouts and asynchronous workflows.
     - >-
-      Built the *MILOV* app on Clean Architecture and BLoC with reusable components and real-time Firebase sync.
+      Architected *MILOV* on Clean Architecture and BLoC, establishing a scalable structure of reusable components for stable releases.
     - >-
-      Improved *MILOV* runtime stability with null safety, error-handling layers, structured logging, and analytics.
+      Built the *MViCall* REST layer with Dio, implementing caching, retries, and automated fallback strategies to minimize network latency.
+    - >-
+      Implemented real-time Firebase sync in *MILOV* with instant content updates, input validation, and bidirectional state management.
+    - >-
+      Hardened *MILOV* stability with null safety, error-handling layers, structured logging, and analytics, accelerating issue resolution.
   tags: [Flutter, Dart, BLoC, Clean Architecture, Dio, REST API, Firebase]

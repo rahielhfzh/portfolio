@@ -1,0 +1,20 @@
+---
+/**
+ * Langit kedatangan (GSM v1.2): di dasar halaman, di belakang Contact dan footer.
+ * Ikut bergulir bersama halaman, sehingga langit terasa memadat saat pembaca tiba di akhir.
+ */
+import { makeLayer } from "../lib/sky";
+
+const W = 1600;
+const H = 900;
+const stars = makeLayer(20261203, { count: 70, r: [0.4, 0.9], o: [0.15, 0.35] }, W, H)
+  // Lebih rapat ke arah bawah: buang sebagian bintang di sepertiga atas
+  .filter((s, i) => s.y > H / 3 || i % 3 === 0);
+---
+
+<div class="arrival" aria-hidden="true">
+  <svg class="arrival-stars" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" focusable="false">
+    {stars.map((s) => <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} />)}
+  </svg>
+  <div class="arrival-horizon"></div>
+</div>

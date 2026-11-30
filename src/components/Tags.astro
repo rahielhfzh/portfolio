@@ -1,14 +1,23 @@
 ---
-/** Daftar label kecil (teknologi, skill). Tidak dirender jika kosong. */
+/**
+ * Daftar tag teknologi. Setiap tag adalah tombol: menekannya menyorot semua entri dan
+ * baris skill yang memakai teknologi yang sama (lihat main.js, bagian "Sorotan teknologi").
+ * Tidak dirender jika kosong.
+ */
+import { techKey } from "../lib/format";
+
 interface Props {
   items: string[];
-  label?: string;
-  muted?: boolean;
 }
-const { items, label, muted = false } = Astro.props;
+const { items } = Astro.props;
 ---
+
 {items.length > 0 && (
-  <ul class:list={['tags', { 'tags--muted': muted }]} aria-label={label}>
-    {items.map((t) => <li>{t}</li>)}
+  <ul class="tags" aria-label="Technologies">
+    {items.map((t) => (
+      <li>
+        <button type="button" class="tag" data-tech={techKey(t)} aria-pressed="false">{t}</button>
+      </li>
+    ))}
   </ul>
 )}

@@ -2,6 +2,7 @@
 /**
  * Halaman utama. File ini hanya menyusun urutan section.
  * Semua teks ada di folder content/ — lihat README.md bagian "Mengubah konten".
+ * Tampilan mengikuti docs/GSM — Portfolio Rahiel Hafizh.md.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Sidebar from '../components/Sidebar.astro';
@@ -9,18 +10,23 @@ import Section from '../components/Section.astro';
 import EntryCard from '../components/EntryCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ProjectArchive from '../components/ProjectArchive.astro';
-import Tags from '../components/Tags.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import Icon from '../components/Icon.astro';
+import Portrait from '../components/Portrait.astro';
+import Constellation from '../components/Constellation.astro';
+import Arrival from '../components/Arrival.astro';
 import { profile, experience, projects, skills, education } from '../lib/content';
-import { inline } from '../lib/format';
+import { inline, techKey } from '../lib/format';
+import CommandPalette from '../components/CommandPalette.astro';
 
 const featured = projects.filter((p) => p.featured);
 
 // Sub-bagian Education; yang kosong di content/education.yaml tidak ditampilkan
 const educationGroups = [
   { title: 'Degree', items: education.degrees },
-  { title: 'Training Programs', items: education.training },
+  { title: 'Training programs', items: education.training },
   { title: 'Certifications', items: education.certifications },
-  { title: 'Leadership & Activities', items: education.leadership },
+  { title: 'Leadership & activities', items: education.leadership },
 ].filter((g) => g.items.length > 0);
 
 const sections = [
@@ -33,89 +39,106 @@ const sections = [
 ];
 ---
 <BaseLayout>
-  <a class="skip-link" href="#content">Skip to Content</a>
-  <div class="container">
-    <div class="layout">
-      <Sidebar sections={sections} />
+  <a class="skip" href="#content">Skip to content</a>
 
-      <main id="content" class="content">
-        <Section id="about" title="About">
-          <div class="prose">
-            {profile.about.map((p) => <p set:html={inline(p)} />)}
-          </div>
-        </Section>
+  <!-- Tablet & mobile: bar section yang menempel di atas -->
+  <div class="bar">
+    <nav aria-label="Sections">
+      {sections.map((s) => <a href={`#${s.id}`} data-section={s.id}>{s.label}</a>)}
+    </nav>
+  </div>
 
-        <Section id="experience" title="Experience">
-          <ol class="card-list">
-            {experience.map((job) => (
-              <EntryCard
-                title={job.role}
-                organization={job.company}
-                period={job.period}
-                description={job.description}
-                highlights={job.highlights}
-                tags={job.tags}
-              />
-            ))}
-          </ol>
-        </Section>
+  <div class="wrap">
+    <Sidebar sections={sections} />
+    <Constellation />
 
-        <Section id="projects" title="Projects">
-          <ul class="card-list">
-            {featured.map((project) => <ProjectCard project={project} />)}
-          </ul>
-          <ProjectArchive />
-        </Section>
-
-        <Section id="skills" title="Skills">
-          <div class="skill-groups">
-            {skills.map((g) => (
-              <div class="skill-group">
-                <h3>{g.group}</h3>
-                <Tags items={g.items} muted={g.style === 'muted'} />
+    <main id="content" class="main">
+      <Section id="about" title="About">
+        <Portrait class="portrait--about" />
+        {profile.about.map((p, i) => <p class:list={{ lead: i === 0 }} set:html={inline(p)} />)}
+        {profile.figures.length > 0 && (
+          <dl class="figures">
+            {profile.figures.map((f) => (
+              <div>
+                <dt>{f.value}</dt>
+                <dd>{f.label}</dd>
               </div>
             ))}
-          </div>
-        </Section>
+          </dl>
+        )}
+      </Section>
 
-        <Section id="education" title="Education">
-          {educationGroups.map((group, i) => (
-            <>
-              <h3 class:list={['subheading', { 'subheading--first': i === 0 }]}>{group.title}</h3>
-              <ol class="card-list">
-                {group.items.map((item) => <EntryCard {...item} headingLevel="h4" />)}
-              </ol>
-            </>
+      <Section id="experience" title="Experience">
+        <ol class="entries">
+          {experience.map((job) => (
+            <EntryCard
+              title={job.role}
+              organization={job.company}
+              period={job.period}
+              description={job.description}
+              highlights={job.highlights}
+              tags={job.tags}
+            />
           ))}
-        </Section>
+        </ol>
+      </Section>
 
-        <Section id="contact" title="Contact">
-          <div class="prose">
-            <p set:html={inline(profile.contact)} />
-          </div>
-          <div class="contact-actions">
-            <a class="btn" href={`mailto:${profile.email}`}>Say Hello</a>
-            {profile.links.linkedin && (
-              <a class="link-arrow" href={profile.links.linkedin} target="_blank" rel="noreferrer noopener">
-                LinkedIn<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span>
-              </a>
-            )}
-            {profile.links.github && (
-              <a class="link-arrow" href={profile.links.github} target="_blank" rel="noreferrer noopener">
-                GitHub<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span>
-              </a>
-            )}
-          </div>
-        </Section>
+      <Section id="projects" title="Selected projects">
+        <ol class="entries">
+          {featured.map((project) => <ProjectCard project={project} />)}
+        </ol>
+        <ProjectArchive />
+      </Section>
 
-        <footer class="footer">
-          <p>
-            Design inspired by <a href="https://brittanychiang.com" target="_blank" rel="noreferrer noopener">Brittany Chiang</a>.
-            Built with Astro and hosted on GitHub Pages. Text set in the Inter typeface.
-          </p>
-          <p>© <span id="year">{new Date().getFullYear()}</span> {profile.name}</p>
-        </footer>
-      </main>
-    </div>
+      <Section id="skills" title="Skills">
+        <dl class="skills">
+          {skills.map((g) => (
+            <div class:list={["skill", "reveal", { "skill--muted": g.style === "muted" }]}>
+              <dt>{g.group}</dt>
+              <dd>{g.items.map((item) => <><span data-tech={techKey(item)}>{item}</span>{' '}</>)}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section id="education" title="Education">
+        {educationGroups.map((group) => (
+          <>
+            <h3 class="h3">{group.title}</h3>
+            <ol class="entries">
+              {group.items.map((item) => <EntryCard {...item} />)}
+            </ol>
+          </>
+        ))}
+      </Section>
+
+      <Section id="contact" title="Contact">
+        <p class="lead" set:html={inline(profile.contact)} />
+        <div class="actions">
+          <a class="btn" href={`mailto:${profile.email}`}><Icon name="mail" />Send an email</a>
+          {profile.links.linkedin && <ExternalLink href={profile.links.linkedin}>LinkedIn</ExternalLink>}
+          {profile.links.github && <ExternalLink href={profile.links.github}>GitHub</ExternalLink>}
+        </div>
+        <p class="mail">
+          <span>{profile.email}</span>
+          <button type="button" class="copy" data-copy={profile.email}>Copy</button>
+        </p>
+      </Section>
+
+      <footer class="foot">
+        <p>Built with Astro and hosted on GitHub Pages. Set in Instrument Serif and Inter.</p>
+        <p><button type="button" class="palette-open">Jump to a section <kbd>/</kbd></button></p>
+        <p>© {new Date().getFullYear()} {profile.name}</p>
+      </footer>
+    </main>
   </div>
+  <Arrival />
+  <CommandPalette sections={sections} />
+
+  <!-- Bilah sorotan teknologi dan notifikasi singkat (diisi main.js) -->
+  <div class="tech-bar" role="status" aria-live="polite" hidden>
+    <span class="tech-bar-text"></span>
+    <button type="button" class="tech-bar-clear">Clear</button>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
 </BaseLayout>

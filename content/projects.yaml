@@ -1,11 +1,19 @@
 #  PROJECTS
 
+- title: Benemica Employee Self Service
+  year: 2026
+  madeAt: Benemica
+  featured: true
+  description: >-
+    Flutter rebuild of the Employee Self Service app for Android, iOS, and web, migrated from .NET MAUI on the same backend. Covers face-recognition attendance, payslips, leave, overtime, claims, shifts, and approvals, with Firebase push via AWS Lambda and AWS S3, Rekognition, and DynamoDB.
+  tags: [Flutter, Dart, Cubit, Firebase, AWS Lambda, Amazon S3]
+
 - title: Resurvey ALDA
   year: 2026
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: >-
-    Field-visit app for resurvey agents. Assignments are distributed in real time, and agents track new, in-progress, and completed tasks and upload their results. Built as a PHP web app and delivered as a cross-platform mobile app through a Flutter wrapper.
+    Field-visit app for resurvey agents with real-time dynamic assignment. Agents track new, in-progress, and completed tasks and upload results, supporting scalable visit management and nationwide coordination. Built as a PHP web app and delivered to mobile through a Flutter wrapper.
   tags: [PHP, Flutter, Real-Time Assignment, Field Operations]
 
 - title: Simulasi Angsuran Mobil Bekas
@@ -13,7 +21,7 @@
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: >-
-    Used-car installment simulator. It validates the vehicle chassis number through Rapindo, then calculates loan, insurance, and fiduciary costs in a standardized way. PHP and JavaScript web app, delivered to mobile through Flutter.
+    Used-car installment simulator that validates chassis numbers through Rapindo, then calculates loan, insurance, fiduciary, and other financing costs to a single standard across every simulation. Built as a PHP and JavaScript web app and delivered to mobile through Flutter.
   tags: [PHP, JavaScript, Flutter, Rapindo Integration]
   links:
     store: https://play.google.com/store/apps/details?id=id.co.suzukifinance.simulasi
@@ -21,27 +29,33 @@
 - title: Automated Outlook Reporting
   year: 2025
   madeAt: PT Suzuki Finance Indonesia
-  featured: false
+  featured: true
+  description: >-
+    Automated Outlook reporting pipelines for two divisions: Collections, tracking installments, penalties, and asset recovery; and Sales & Marketing, tracking PPD and active orders. Each pipeline feeds dynamic dashboards for management oversight and performance monitoring.
+  tags: [Outlook, Process Automation, Dashboards]
 
 - title: Automated WhatsApp Reporting
   year: 2025
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: >-
-    Automated WhatsApp reports that assign field tasks by location to 1,300+ collection agents and distribute dealer data to 200+ sales partners, so field updates and outreach happen without manual compilation.
+    Automated WhatsApp reporting for two divisions: geospatial task assignment to 1,300+ Collections field agents for rapid field updates, and dealer-data distribution to 200+ Sales & Marketing partners for timely outreach, all without manual report compilation.
   tags: [WhatsApp, Process Automation, Geospatial Assignment]
 
 - title: Mobile Collection Web Platform
   year: 2025
   madeAt: PT Suzuki Finance Indonesia
-  featured: false
+  featured: true
+  description: >-
+    Web platform for collection operations. Dynamic dashboards let administrators monitor collection activity, while intelligent reassignment logic reallocates collection tasks, optimizing team workflows and strengthening nationwide operational oversight.
+  tags: [Web Platform, Dashboards, Reassignment Logic]
 
 - title: MILOV
   year: 2024
   madeAt: PT Indonesia Satu Tujuh
   featured: true
   description: >-
-    Flutter app structured with Clean Architecture and BLoC, with Firebase for real-time content sync. My work focused on stability: null safety, error-handling layers, structured logging, and analytics.
+    Flutter app built on Clean Architecture and BLoC with reusable components and real-time Firebase sync for instant content updates, input validation, and bidirectional state. My work also hardened runtime stability with null safety, error-handling layers, structured logging, and analytics.
   tags: [Flutter, BLoC, Clean Architecture, Firebase]
   links:
     store: https://play.google.com/store/apps/details?id=com.aman.milov
@@ -51,29 +65,24 @@
   madeAt: PT Indonesia Satu Tujuh
   featured: true
   description: >-
-    Flutter app using Dart Futures and Streams for an adaptive, asynchronous UI. Its networking layer uses Dio with caching, retries, and automatic fallbacks.
+    Flutter app whose interface uses Dart Futures and Streams for adaptive, asynchronous behavior and responsive layouts. Its REST networking layer, built on Dio, implements caching, retries, and automated fallback strategies to minimize network latency.
   tags: [Flutter, Dart, Dio, REST API]
   links:
     store: https://play.google.com/store/apps/details?id=com.sbimv.mvicalls
 
-- title: BantuLokal Website
-  year: 2024
-  madeAt: Thesis project
-  featured: false
-  # links:
-  #   live: https://...
+# - title: BantuLokal Website
+#   year: 2024
+#   madeAt: Thesis project
+#   featured: false
+#   # links:
+#   #   live: https://...
 
 - title: SimpleBiz Website
   year: 2023
   madeAt: Dicoding Indonesia
   featured: false
   links:
-    repo: https://github.com/rahielhafizh/SimpleBiz
-
-- title: Pak Adin's Grocery Store Website
-  year: 2023
-  madeAt: Scientific research project
-  featured: false
+    live: https://simplebiz.netlify.app/
 
 - title: ProductivityPilot
   year: 2023

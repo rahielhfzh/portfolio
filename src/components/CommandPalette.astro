@@ -1,0 +1,53 @@
+---
+/**
+ * Palet perintah (GSM v1.4): tekan "/" atau Ctrl/⌘+K untuk lompat ke section atau membuka tautan.
+ * Daftar dibuat dari section halaman dan content/profile.yaml. Perilaku ada di main.js.
+ */
+import { profile } from "../lib/content";
+
+interface Props {
+  sections: { id: string; label: string }[];
+}
+const { sections } = Astro.props;
+
+const items = [
+  ...sections.map((s) => ({ group: "Sections", label: s.label, action: "goto", value: `#${s.id}` })),
+  ...(profile.links.github ? [{ group: "Links", label: "GitHub", action: "open", value: profile.links.github }] : []),
+  ...(profile.links.linkedin ? [{ group: "Links", label: "LinkedIn", action: "open", value: profile.links.linkedin }] : []),
+  { group: "Links", label: "Send an email", action: "mail", value: `mailto:${profile.email}` },
+  { group: "Links", label: "Copy email address", action: "copy", value: profile.email },
+];
+---
+
+<dialog class="palette" aria-label="Jump to">
+  <div class="palette-field">
+    <input
+      class="palette-input"
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="palette-list"
+      aria-autocomplete="list"
+      placeholder="Jump to…"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <kbd>Esc</kbd>
+  </div>
+  <ul class="palette-list" id="palette-list" role="listbox" aria-label="Destinations">
+    {items.map((it, i) => (
+      <li
+        class="palette-item"
+        id={`palette-item-${i}`}
+        role="option"
+        aria-selected="false"
+        data-action={it.action}
+        data-value={it.value}
+      >
+        <span>{it.label}</span>
+        <span class="palette-group">{it.group}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="palette-empty" hidden>No matches</p>
+</dialog>
