@@ -1,6 +1,6 @@
 # GSM — Portfolio Rahiel Hafizh
 
-Nov 30, 2026 · @Rahiel Hafizh · v1.5 (Immersive: padanan sentuh)
+Nov 30, 2026 · @Rahiel Hafizh · v1.6 (Observatory+)
 
 ## Ringkasan
 
@@ -223,7 +223,7 @@ Gerak yang diizinkan (v1.3), semuanya hanya `opacity`, `transform`, atau `clip-p
 
 Panah eksternal bergeser 2px ke kanan-atas saat hover. Scroll ke anchor memakai smooth scroll.
 
-Tetap tidak diizinkan: parallax, scroll-jacking, gerak yang mengikuti posisi scroll secara kontinu, efek kursor di luar entri, dan animasi berulang selain denyut status dan kelip bintang.
+Tetap tidak diizinkan: parallax, scroll-jacking, dan gerak yang mengikuti posisi scroll secara kontinu. Efek kursor di luar entri hanya senter (v1.6). Animasi berulang hanya denyut status, kelip bintang, rotasi langit, bintang jatuh, dan galaksi spiral (v1.6).
 
 Aturan teknis:
 
@@ -242,7 +242,7 @@ Arah **Immersive**: halaman dibaca seperti langit malam di atas observatorium. A
 | `atmos-light` | rgba(142,195,181,.07) | transparan | Satu sumber cahaya verdigris di kanan atas |
 | `atmos-horizon` | rgba(236,233,226,.025) | transparan | Cahaya netral rendah di kiri bawah (bukan aksen) |
 | `atmos-star` | #ECE9E2 | transparan | Warna bintang; opasitas per lapis di tabel berikut |
-| `atmos-band` | rgba(236,233,226,.025) | transparan | Kabut pita galaksi |
+| `atmos-galaxy` | opasitas .40 (margin & kolom kosong) / .40 × .06 di belakang teks / .024 di < 1024px | tidak tampil | Gambar galaksi (lihat "Galaksi") |
 | `atmos-arrival` | rgba(142,195,181,.045) | transparan | Cahaya cakrawala di langit kedatangan |
 | `atmos-grain` | opasitas .03 | opasitas .03 | Butiran halus seperti kertas cetak |
 
@@ -255,6 +255,26 @@ Arah **Immersive**: halaman dibaca seperti langit malam di atas observatorium. A
 | Dekat | 14 | 1.1–1.5 | .45–.60 | Masing-masing dengan halo r×3 opasitas .06 |
 
 Semua posisi deterministik (seed tetap, dihitung saat build). Di desktop, langit diredam hingga 35% di belakang kolom konten. Di bawah 1024px seluruh langit diredam 60%.
+
+### Galaksi (v1.6)
+
+- Gambar 1600 × 1600 px (WebP, ±230 KB) dibuat saat build oleh `src/pages/galaxy.webp.ts`: cahaya pita, kabut bertekstur (`feTurbulence`), jalur debu gelap, semburat verdigris, inti terang, ±3.400 bintang mikro.
+- Inti galaksi tepat di pusat layar (kolom kosong antara kolom identitas dan kolom konten).
+- Rotasi: galaksi dan semua lapis bintang berada di satu rotor persegi (120vmax; 160vmax di < 1024px) yang berputar 360° dalam 3 jam (≈ 1° per 30 detik) mengelilingi pusat layar.
+- Peredam (tidak ikut berputar): di desktop galaksi tampil penuh (.40) di tepi layar dan di tengah kolom kosong, lalu turun landai hingga .06 tepat di tepi kedua kolom teks. Batas kolom diukur JavaScript; tanpa JavaScript seluruh galaksi diredam.
+- Batas kontras: piksel pita paling terang di luar inti, ditumpuk cahaya verdigris penuh (.07), cakrawala, dan butiran, menghasilkan `muted` 4.5:1 pada opasitas efektif .0254. Nilai yang dipakai .024.
+
+### Senter, bintang jatuh, intro, spiral (v1.6)
+
+| Elemen | Perilaku |
+| --- | --- |
+| Senter | Desktop dengan pointer presisi. Lingkaran 440px mengikuti kursor dan memperlihatkan 520 bintang redup yang tidak tampak di tempat lain. Tepi lembut (mask radial). Hilang saat kursor keluar jendela. |
+| Bintang jatuh | Garis 160px warna `atmos-star`, melesat ke kiri-bawah 460px dalam 900ms. Muncul acak setiap 15–40 detik (25–60 detik di < 1024px), di separuh atas layar. |
+| Intro konstelasi nama | Sekali per sesi browser, tema gelap. 15 bintang dari posisi acak berkumpul membentuk monogram "RH" (lebar 300px desktop, ≤ 240px ponsel) di kolom kosong tengah, garis tergambar, lalu bintang menyebar dan memudar. Total 3.6 detik. |
+| Galaksi spiral | Di langit kedatangan. 1.400 partikel (600 di ponsel) pada dua lengan spiral logaritmik, miring 20°, rotasi diferensial (bagian dalam lebih cepat), ±30 fps. Inti bercahaya `ink` .035 hanya di desktop (di kolom kosong). Hanya digambar saat terlihat. |
+| Peta keahlian | Saat sorotan teknologi aktif: garis vertikal `accent` (opasitas .55) di kiri kolom konten (desktop) atau 8px dari tepi layar (ponsel), dengan titik dan tanda di setiap entri dan baris skill yang cocok. Garis tergambar 900ms, titik muncul berurutan. Hilang saat sorotan dibatalkan. |
+
+Semua elemen ini tidak tampil di tema terang dan dengan `prefers-reduced-motion` (galaksi tetap tampil sebagai gambar diam).
 
 ### Konstelasi karier
 

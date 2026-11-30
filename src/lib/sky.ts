@@ -31,13 +31,16 @@ interface LayerSpec {
   band?: number;
 }
 
-/** Ukuran kanvas langit (viewBox). */
-export const SKY = { w: 1600, h: 1000 };
+/**
+ * Kanvas langit (viewBox) berbentuk persegi agar bisa diputar perlahan tanpa tepi terlihat.
+ * Pusat kanvas = pusat layar; pusat galaksi berada di sini (kolom kosong antara dua kolom).
+ */
+export const SKY = { w: 1600, h: 1600 };
 
-// Pita galaksi: garis diagonal dari kiri bawah ke kanan atas
-const BAND = { x0: 0, y0: 860, x1: 1600, y1: 120, spread: 85 };
+// Pita galaksi: diagonal dari kiri bawah ke kanan atas, melewati pusat kanvas (800, 800)
+export const BAND = { x0: 0, y0: 1180, x1: 1600, y1: 420, spread: 100 };
 
-function gaussian(rand: () => number) {
+export function gaussian(rand: () => number) {
   // Box–Muller
   const u = Math.max(rand(), 1e-9);
   const v = rand();
