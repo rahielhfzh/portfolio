@@ -49,7 +49,7 @@ export const GET: APIRoute = async ({ site }) => {
       h(
         { position: 'absolute', left: 96, right: 96, bottom: 72, alignItems: 'center', gap: 16, paddingTop: 24, borderTop: '1px solid #252C2D' },
         h({ width: 10, height: 10, borderRadius: 999, backgroundColor: '#8EC3B5' }),
-        h({ fontSize: 22, fontWeight: 500, color: '#8A9390' }, siteUrl),
+        h({ fontSize: 22, fontWeight: 500, color: '#949D9A' }, siteUrl),
       ),
     ) as never,
     { width: 1200, height: 630, fonts: [font(400), font(500), serif] },

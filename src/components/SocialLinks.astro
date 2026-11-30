@@ -2,6 +2,7 @@
 /** Tautan teks GitHub, LinkedIn, dan Email (GSM: tanpa logo merek). Alamat dari content/profile.yaml. */
 import { profile } from "../lib/content";
 import ExternalLink from "./ExternalLink.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 
 const { github, linkedin } = profile.links;
 ---
@@ -10,4 +11,5 @@ const { github, linkedin } = profile.links;
   {github && <ExternalLink href={github}>GitHub</ExternalLink>}
   {linkedin && <ExternalLink href={linkedin}>LinkedIn</ExternalLink>}
   <ExternalLink href={`mailto:${profile.email}`} newTab={false}>Email</ExternalLink>
+  <ThemeToggle />
 </div>

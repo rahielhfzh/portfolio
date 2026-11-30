@@ -70,7 +70,7 @@ Palet terdiri dari 9 token semantik dengan nilai untuk tema gelap dan terang. Se
 | `surface` | #151A1B | #FFFFFF | — | Cadangan untuk panel/elemen terangkat (saat ini tidak dipakai) |
 | `ink` | #ECE9E2 | #121718 | 15.42 / 16.85 | Nama, judul, judul entri, teks tebal, tombol utama |
 | `ink-2` | #B4BAB7 | #3B4443 | 9.48 / 9.34 | Teks body, deskripsi, bullet, isi tag |
-| `muted` | #8A9390 | #5C6664 | 5.92 / 5.53 | Tanggal, meta, label grup, nav tidak aktif, footer |
+| `muted` | #949D9A | #5C6664 | 6.72 / 5.53 | Tanggal, meta, label grup, nav tidak aktif, footer. Gelap dicerahkan dari #8A9390 di v1.6 agar galaksi punya ruang kontras |
 | `accent` | #8EC3B5 | #2B6A5B | 9.46 / 5.90 | Nav aktif, badge, hover, focus ring, seleksi |
 | `line` | #252C2D | #E1E3DE | 1.31 / 1.20 (dekoratif) | Hairline antar entri, border tag |
 | `line-strong` | #353D3E | #C9CDC7 | 1.68 / 1.50 (dekoratif) | Header tabel, marker bullet, border titik nav |
@@ -85,7 +85,18 @@ Aturan penggunaan:
 - Tidak ada warna status (merah/kuning/hijau). Jika kelak dibutuhkan, tambahkan lewat revisi GSM dengan kontras ≥ 4.5:1 di kedua tema.
 - Seleksi teks: latar `accent`, teks `bg`.
 
-Tema: halaman mengikuti preferensi sistem (`prefers-color-scheme`). Atribut `data-theme="light"` atau `"dark"` pada elemen root memaksa satu tema. Tidak ada tombol pengganti tema di UI.
+Tema: secara bawaan halaman mengikuti preferensi sistem (`prefers-color-scheme`). Atribut `data-theme="light"` atau `"dark"` pada elemen root memaksa satu tema.
+
+Toggle tema (v1.6, menggantikan aturan "tidak ada tombol tema"):
+
+| Properti | Nilai |
+| --- | --- |
+| Lokasi | Baris tautan kolom identitas (setelah Email) dan footer (setelah "Jump to a section") |
+| Bentuk | Tombol teks seperti text link: ikon 14px (12px di footer) + label tema tujuan, gap 6px, Inter 500 14px (13px di footer) `ink`, tinggi area klik min 44px (32px di footer) |
+| Label | Tema gelap aktif: ikon matahari + "Light mode". Tema terang aktif: ikon bulan + "Dark mode". Ditentukan CSS, benar sejak frame pertama |
+| Hover / focus | Teks `accent`, ikon berputar −20°; focus standar |
+| Perilaku | Pilihan disimpan di `localStorage` dan diterapkan skrip di `<head>` sebelum render (tanpa kedipan). Memilih tema yang sama dengan tema sistem menghapus simpanan, sehingga situs kembali mengikuti sistem. Warna berpindah lembut 300ms (tidak saat `prefers-reduced-motion`). `meta theme-color` ikut diperbarui |
+| Efek | Tema terang: galaksi, lapisan bintang, spiral, bintang jatuh, dan intro tidak tampil atau tidak berjalan (spiral berhenti menggambar, bukan hanya disembunyikan) |
 
 ## Typography
 
@@ -242,7 +253,7 @@ Arah **Immersive**: halaman dibaca seperti langit malam di atas observatorium. A
 | `atmos-light` | rgba(142,195,181,.07) | transparan | Satu sumber cahaya verdigris di kanan atas |
 | `atmos-horizon` | rgba(236,233,226,.025) | transparan | Cahaya netral rendah di kiri bawah (bukan aksen) |
 | `atmos-star` | #ECE9E2 | transparan | Warna bintang; opasitas per lapis di tabel berikut |
-| `atmos-galaxy` | opasitas .40 (margin & kolom kosong) / .40 × .06 di belakang teks / .024 di < 1024px | tidak tampil | Gambar galaksi (lihat "Galaksi") |
+| `atmos-galaxy` | opasitas .076, seragam di seluruh layar dan semua ukuran | tidak tampil | Gambar galaksi (lihat "Galaksi") |
 | `atmos-arrival` | rgba(142,195,181,.045) | transparan | Cahaya cakrawala di langit kedatangan |
 | `atmos-grain` | opasitas .03 | opasitas .03 | Butiran halus seperti kertas cetak |
 
@@ -259,10 +270,12 @@ Semua posisi deterministik (seed tetap, dihitung saat build). Di desktop, langit
 ### Galaksi (v1.6)
 
 - Gambar 1600 × 1600 px (WebP, ±230 KB) dibuat saat build oleh `src/pages/galaxy.webp.ts`: cahaya pita, kabut bertekstur (`feTurbulence`), jalur debu gelap, semburat verdigris, inti terang, ±3.400 bintang mikro.
-- Inti galaksi tepat di pusat layar (kolom kosong antara kolom identitas dan kolom konten).
+- Pusat galaksi tepat di pusat layar.
 - Rotasi: galaksi dan semua lapis bintang berada di satu rotor persegi (120vmax; 160vmax di < 1024px) yang berputar 360° dalam 3 jam (≈ 1° per 30 detik) mengelilingi pusat layar.
-- Peredam (tidak ikut berputar): di desktop galaksi tampil penuh (.40) di tepi layar dan di tengah kolom kosong, lalu turun landai hingga .06 tepat di tepi kedua kolom teks. Batas kolom diukur JavaScript; tanpa JavaScript seluruh galaksi diredam.
-- Batas kontras: piksel pita paling terang di luar inti, ditumpuk cahaya verdigris penuh (.07), cakrawala, dan butiran, menghasilkan `muted` 4.5:1 pada opasitas efektif .0254. Nilai yang dipakai .024.
+- Satu opasitas seragam di seluruh layar. Tidak ada peredam per kolom: peredam yang mengikuti grid membuat galaksi tampak sebagai pilar vertikal di kolom kosong dan di tepi layar (dicabut di v1.6).
+- Tone-mapping saat build: alpha dipadatkan dengan kurva gamma .5 (dengan "toe" halus di bawah .06 agar tidak ada garis di tepi area transparan) dan dipotong di .85; inti diredupkan. Hasilnya pita terbaca merata, bukan inti terang dengan sisa yang nyaris tak terlihat.
+- Bintang juga seragam: opasitas .75 di desktop, .40 di < 1024px.
+- Batas kontras: piksel paling terang di seluruh gambar, ditumpuk cahaya verdigris penuh (.07) atau cahaya kedatangan, cakrawala, dan butiran, menghasilkan `muted` (#949D9A) 4.5:1 pada opasitas .0786. Nilai yang dipakai .076 (`muted` 4.53:1; `ink-2` 6.39:1; `accent` 6.38:1). Diukur ulang setiap kali generator galaksi berubah.
 
 ### Senter, bintang jatuh, intro, spiral (v1.6)
 
@@ -300,7 +313,7 @@ Semua elemen ini tidak tampil di tema terang dan dengan `prefers-reduced-motion`
 - Hanya satu warna aksen (verdigris). Cahaya kedua dan pita galaksi memakai warna `ink`, bukan warna baru.
 - Titik aksen per layar tetap maksimal 3 (titik status, nav aktif, bintang posisi saat ini).
 - Tema terang: cahaya, pita, dan bintang transparan. Yang tersisa hanya butiran dan konstelasi karier, yang tampil dengan token terang seperti peta bintang tercetak.
-- Kontras: semua teks tetap ≥ 4.5:1 terhadap titik latar paling terang yang dapat terjadi. Nilai v1.2: kanan atas (cahaya + pita + butiran) `muted` 4.81:1; footer (kedatangan + pita + cakrawala + butiran) `muted` 4.75:1. Cahaya atas dan cahaya kedatangan tidak pernah bertumpuk di puncaknya. Diukur ulang setiap kali nilai Atmosphere berubah.
+- Kontras: semua teks tetap ≥ 4.5:1 terhadap titik latar paling terang yang dapat terjadi. Nilai v1.6 (titik terburuk = piksel galaksi paling terang + cahaya verdigris penuh + cakrawala + butiran): `muted` 4.53:1, `ink-2` 6.39:1, `accent` 6.38:1. Cahaya atas dan cahaya kedatangan tidak pernah bertumpuk di puncaknya. Diukur ulang setiap kali nilai Atmosphere berubah.
 - Tanpa JavaScript dan tanpa file gambar eksternal.
 
 ## Ikonografi
@@ -312,6 +325,8 @@ Sistem hanya memakai tiga ikon garis, semuanya digambar pada kanvas 16×16, stro
 | Arrow up-right | Garis dari (5,11) ke (11,5) + siku (6,5)→(11,5)→(11,10) | 14px (link, judul), 12px (tabel) | Semua tautan eksternal |
 | Plus | Garis vertikal (8,3)→(8,13) + horizontal (3,8)→(13,8) | 16px | Disclosure arsip; berputar 45° menjadi × saat terbuka |
 | Mail | Persegi 12×9 radius 1.5 di (2,3.5) + amplop (2.5,4.5)→(8,8.5)→(13.5,4.5) | 16px | Tombol "Send an email" |
+| Sun | Lingkaran r 2.75 di (8,8) + 8 sinar pendek (1.5px dari tepi kanvas) | 14px / 12px | Toggle tema saat tema gelap aktif ("Light mode") |
+| Moon | Bulan sabit: busur r 5.5 berpusat di (8,8) dipotong busur r 5.5 dari (13.2,9.6) ke (6.4,2.8) | 14px / 12px | Toggle tema saat tema terang aktif ("Dark mode") |
 
 Aturan:
 
@@ -423,6 +438,10 @@ Tersembunyi di luar layar; saat fokus muncul di kiri atas (16px, 16px), latar `i
 ### Footer
 
 Hairline atas, padding atas 24px, Inter 400 13px `muted`, dua baris: kredit teknis dan hak cipta.
+
+### Geometri panel sorotan (v1.6)
+
+Panel sorotan entri (hover desktop dan sorotan baca di layar sentuh) dihitung dari padding entri itu sendiri (`--pt` / `--pb`): tepi atas = padding atas − 16px (desktop) atau − 12px (layar sentuh), tepi bawah sama, sisi kiri-kanan melebar 24px / 12px. Jarak panel ke konten selalu 16px / 12px di setiap posisi entri, termasuk entri pertama sesudah label grup (padding atas 24px) dan entri pertama section (padding atas 0); panel tidak pernah menutupi label grup di atasnya. Baris skill memakai padding 20px dengan aturan yang sama.
 
 ### Interaksi Immersive (v1.4)
 

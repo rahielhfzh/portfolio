@@ -10,27 +10,15 @@
  * - .atmos-lantern                : "senter": bintang redup yang hanya tampak di sekitar kursor (desktop)
  * - .atmos-meteor                 : bintang jatuh sesekali
  * - .atmos-grain                  : butiran
- * Galaksi dan bintang berada di dalam .atmos-rotor yang berputar sangat lambat (1° per 30 detik)
- * mengelilingi pusat layar, tempat inti galaksi berada.
+ * Galaksi dan bintang berada di dalam .atmos-rotor yang berputar sangat lambat mengelilingi pusat
+ * layar, tempat inti galaksi berada.
+ *
+ * Bintang dimuat sebagai file SVG statis (/sky/*.svg, lihat src/lib/skyLayers.ts), bukan ribuan
+ * elemen <circle> di HTML: halaman lebih ringan dan file bintang di-cache browser.
  */
-import { makeLayer, SKY, type Star } from "../lib/sky";
 import { withBase } from "../lib/format";
 
-const far = makeLayer(20261130, { count: 350, r: [0.4, 0.6], o: [0.12, 0.25], band: 0.45 });
-const mid = makeLayer(20261201, { count: 128, r: [0.6, 0.9], o: [0.2, 0.35] });
-const near = makeLayer(20261202, { count: 22, r: [1.1, 1.5], o: [0.45, 0.6] });
-
-// Sebagian bintang tengah + semua bintang dekat berkelip, dibagi ke tiga kelompok bergiliran
-const midStatic = mid.filter((_, i) => i % 4 !== 0);
-const midTwinkle = mid.filter((_, i) => i % 4 === 0);
-const groups: { mid: Star[]; near: Star[] }[] = [0, 1, 2].map((g) => ({
-  mid: midTwinkle.filter((_, i) => i % 3 === g),
-  near: near.filter((_, i) => i % 3 === g),
-}));
-
-// Senter: lapisan bintang redup seukuran layar (tidak berputar)
-const lantern = makeLayer(20261204, { count: 520, r: [0.4, 0.85], o: [0.35, 0.75] }, 1600, 1000);
-const VB = `0 0 ${SKY.w} ${SKY.h}`;
+const sky = (name: string) => withBase(`sky/${name}.svg`);
 ---
 
 <div class="atmos" aria-hidden="true">
@@ -38,31 +26,18 @@ const VB = `0 0 ${SKY.w} ${SKY.h}`;
   <div class="atmos-horizon"></div>
   <div class="atmos-galaxy">
     <div class="atmos-rotor">
-      <img src={withBase("galaxy.webp")} alt="" width="1600" height="1600" decoding="async" fetchpriority="low" />
+      <img src={withBase("galaxy.webp")} alt="" width="1280" height="1280" decoding="async" fetchpriority="low" />
     </div>
   </div>
   <div class="atmos-sky">
     <div class="atmos-rotor">
-      <svg viewBox={VB} focusable="false">
-        <g>{far.map((s) => <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} />)}</g>
-        <g>{midStatic.map((s) => <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} />)}</g>
-      </svg>
-      {groups.map((g, i) => (
-        <svg class={`atmos-twinkle atmos-twinkle--${i}`} viewBox={VB} focusable="false">
-          {g.mid.map((s) => <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} />)}
-          {g.near.map((s) => (
-            <g>
-              <circle cx={s.x} cy={s.y} r={s.r * 3} opacity="0.06" />
-              <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} />
-            </g>
-          ))}
-        </svg>
-      ))}
+      <img src={sky("stars")} alt="" decoding="async" />
+      <img class="atmos-twinkle atmos-twinkle--0" src={sky("twinkle-0")} alt="" decoding="async" />
+      <img class="atmos-twinkle atmos-twinkle--1" src={sky("twinkle-1")} alt="" decoding="async" />
+      <img class="atmos-twinkle atmos-twinkle--2" src={sky("twinkle-2")} alt="" decoding="async" />
     </div>
     <div class="atmos-lantern">
-      <svg class="atmos-lantern-sky" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
-        {lantern.map((s) => <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} />)}
-      </svg>
+      <img class="atmos-lantern-sky" src={sky("lantern")} alt="" decoding="async" loading="lazy" />
     </div>
   </div>
   <i class="atmos-meteor"></i>

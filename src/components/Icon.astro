@@ -1,10 +1,10 @@
 ---
 /**
- * Tiga ikon garis dari GSM (kanvas 16×16, stroke 1.5px, tanpa isi, warna currentColor).
+ * Lima ikon garis dari GSM (kanvas 16×16, stroke 1.5px, tanpa isi, warna currentColor).
  * Selalu dekoratif: makna dibawa oleh teks di sebelahnya.
  */
 interface Props {
-  name: "arrow" | "plus" | "mail";
+  name: "arrow" | "plus" | "mail" | "sun" | "moon";
 }
 const { name } = Astro.props;
 ---
@@ -12,6 +12,13 @@ const { name } = Astro.props;
 <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
   {name === "arrow" && <path d="M5 11 11 5M6 5h5v5" />}
   {name === "plus" && <path d="M8 3v10M3 8h10" />}
+  {name === "sun" && (
+    <>
+      <circle cx="8" cy="8" r="2.75" />
+      <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06" />
+    </>
+  )}
+  {name === "moon" && <path d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8a5.5 5.5 0 1 0 6.8 6.8Z" />}
   {name === "mail" && (
     <>
       <rect x="2" y="3.5" width="12" height="9" rx="1.5" />

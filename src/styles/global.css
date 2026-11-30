@@ -25,7 +25,7 @@
   --surface: light-dark(#ffffff, #151a1b);
   --ink: light-dark(#121718, #ece9e2);
   --ink-2: light-dark(#3b4443, #b4bab7);
-  --muted: light-dark(#5c6664, #8a9390);
+  --muted: light-dark(#5c6664, #949d9a); /* gelap dicerahkan di GSM v1.6 (dari #8a9390) */
   --accent: light-dark(#2b6a5b, #8ec3b5);
   --line: light-dark(#e1e3de, #252c2d);
   --line-strong: light-dark(#c9cdc7, #353d3e);
@@ -35,12 +35,10 @@
   --atmos-light: light-dark(transparent, rgba(142, 195, 181, 0.07));
   --atmos-horizon: light-dark(transparent, rgba(236, 233, 226, 0.025));
   --atmos-star: light-dark(transparent, #ece9e2);
-  /* Galaksi: opasitas di kolom kosong/margin dan di belakang teks (GSM v1.6).
-     Efektif di belakang teks = 0.40 × 0.06 = 0.024, di bawah batas kontras 0.0254
-     (piksel pita paling terang + cahaya verdigris penuh + cakrawala + butiran → muted ≥ 4.5:1). */
-  --atmos-galaxy: 0.4;
-  --atmos-galaxy-dim: 0.06;
-  --atmos-galaxy-mobile: 0.024;
+  /* Galaksi (GSM v1.6): satu opasitas seragam di seluruh layar, tanpa peredam per kolom.
+     Batas: piksel paling terang + cahaya verdigris penuh + cakrawala + butiran → muted (#949d9a) ≥ 4.5:1.
+     Batas terukur 0.0786; dipakai 0.076 (muted 4.53:1). */
+  --atmos-galaxy: 0.076;
   --atmos-arrival: light-dark(transparent, rgba(142, 195, 181, 0.045));
   --atmos-grain: 0.03;
 
@@ -168,7 +166,9 @@ body {
   width: 120vmax;
   height: 120vmax;
   margin: -60vmax 0 0 -60vmax;
-  animation: sky-turn 10800s linear infinite;
+  /* Diputar main.js sekali per detik (bukan animasi 60 fps): lapisan tetap di GPU, tanpa gambar ulang */
+  transform: rotate(var(--sky-angle, 0deg));
+  will-change: transform;
 }
 .atmos-rotor > svg,
 .atmos-rotor > img {
@@ -181,23 +181,92 @@ body {
 .atmos-sky svg {
   fill: var(--atmos-star);
 }
-@keyframes sky-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
 
 /* Galaksi: tidak tampil di tema terang. Tanpa JavaScript diredam penuh (aman untuk kontras). */
 .atmos-galaxy {
-  opacity: var(--atmos-galaxy-mobile);
+  opacity: var(--atmos-galaxy);
 }
+/* Tema terang: galaksi, lapisan bintang (file gambar), dan galaksi spiral tidak tampil */
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .atmos-galaxy {
+  :root:not([data-theme="dark"]) :is(.atmos-galaxy, .atmos-sky, .arrival-stars, .contact-sky) {
     display: none;
   }
 }
-:root[data-theme="light"] .atmos-galaxy {
+:root[data-theme="light"] :is(.atmos-galaxy, .atmos-sky, .arrival-stars, .contact-sky) {
   display: none;
+}
+
+/* ---------- Toggle tema (GSM v1.6) ----------
+ * Tombol teks seperti text link: ikon 14px + label tema tujuan. Label yang tampil mengikuti tema
+ * aktif lewat CSS (juga saat tema mengikuti sistem), jadi benar sejak frame pertama.
+ */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 500 14px/1 var(--sans);
+  color: var(--ink);
+  transition: color var(--fast) var(--ease);
+}
+.theme-toggle:hover {
+  color: var(--accent);
+}
+.theme-toggle > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.theme-toggle .icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 400ms var(--ease);
+}
+.theme-toggle:hover .icon {
+  transform: rotate(-20deg);
+}
+.theme-toggle--foot {
+  min-height: 32px;
+  margin-left: 20px;
+  font-size: 13px;
+}
+.theme-toggle--foot .icon {
+  width: 12px;
+  height: 12px;
+}
+/* Tema gelap (bawaan atau dipaksa): tampilkan "Light mode" */
+.theme-to-dark {
+  display: none !important;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .theme-to-light {
+    display: none !important;
+  }
+  :root:not([data-theme="dark"]) .theme-to-dark {
+    display: inline-flex !important;
+  }
+}
+:root[data-theme="light"] .theme-to-light {
+  display: none !important;
+}
+:root[data-theme="light"] .theme-to-dark {
+  display: inline-flex !important;
+}
+/* Peralihan warna yang lembut, hanya selama tema berganti (main.js memasang .theme-switching) */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 300ms var(--ease),
+    color 300ms var(--ease),
+    border-color 300ms var(--ease),
+    fill 300ms var(--ease),
+    stroke 300ms var(--ease) !important;
 }
 
 /* Cahaya: elemen 180vw × 180vh agar tepinya tidak terlihat saat digeser. */
@@ -461,52 +530,11 @@ html[data-section="contact"] {
 }
 
 @media (min-width: 1024px) {
-  /* Langit bintang diredam hingga 35% di belakang kolom konten (kolom 7–12) */
+  /* Desktop: langit bintang sedikit diredam secara merata (tanpa peredam per kolom, sehingga
+     tidak ada potongan vertikal yang mengikuti grid). */
   .atmos-sky,
   .arrival-stars {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      #000 0 40%,
-      rgba(0, 0, 0, 0.35) 50% 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      #000 0 40%,
-      rgba(0, 0, 0, 0.35) 50% 100%
-    );
-  }
-  /* Galaksi: penuh di margin dan kolom kosong tengah, redup di belakang kedua kolom teks.
-     Batas kolom (--al/--ar/--ml/--mr) diukur main.js; nilai awal = redup di seluruh layar. */
-  :root {
-    --al: 0px;
-    --ar: 100vw;
-    --ml: 100vw;
-    --mr: 100vw;
-  }
-  .atmos-galaxy {
-    opacity: var(--atmos-galaxy);
-    --g-dim: rgba(0, 0, 0, var(--atmos-galaxy-dim));
-    /* Landai: puncak di tepi layar dan di tengah kolom kosong, redup tepat di tepi teks */
-    -webkit-mask-image: linear-gradient(
-      to right,
-      #000 0,
-      var(--g-dim) var(--al),
-      var(--g-dim) var(--ar),
-      #000 calc((var(--ar) + var(--ml)) / 2),
-      var(--g-dim) var(--ml),
-      var(--g-dim) var(--mr),
-      #000 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      #000 0,
-      var(--g-dim) var(--al),
-      var(--g-dim) var(--ar),
-      #000 calc((var(--ar) + var(--ml)) / 2),
-      var(--g-dim) var(--ml),
-      var(--g-dim) var(--mr),
-      #000 100%
-    );
+    opacity: 0.75;
   }
   .constellation {
     display: block;
@@ -769,19 +797,24 @@ html[data-section="contact"] {
 
 /* ---------- Entry: pengalaman, proyek, pendidikan ---------- */
 /* Tanggal di atas judul; konten memakai lebar penuh kolom (tanpa ruang kosong di bawah tanggal) */
+/* Padding entri disimpan di --pt/--pb: panel sorotan (hover desktop, sorotan baca di layar sentuh)
+   menghitung tepinya dari nilai ini, sehingga jaraknya ke konten selalu sama di setiap posisi entri
+   dan tidak pernah menutupi label grup di atasnya. */
 .entry {
+  --pt: 32px;
+  --pb: 32px;
   position: relative;
   isolation: isolate;
-  padding-block: 32px;
+  padding-block: var(--pt) var(--pb);
   border-top: 1px solid var(--line);
   transition: opacity 300ms var(--ease);
 }
 .entry:first-child {
   border-top: 0;
-  padding-top: 0;
+  --pt: 0px;
 }
 .h3 + .entries > .entry:first-child {
-  padding-top: 24px;
+  --pt: 24px;
 }
 .when {
   margin: 0 0 4px;
@@ -818,13 +851,17 @@ html[data-section="contact"] {
 /* Desktop: entri dan baris skill yang di-hover diberi cahaya kecil yang mengikuti kursor
    (posisi --mx/--my dari main.js), item lain meredup. */
 @media (min-width: 1024px) and (hover: hover) {
+  /* Panel: 16px di atas dan di bawah konten, 24px ke kiri-kanan */
   .entry::before,
   .skill::before {
-    --oy: 16px;
+    --oy: calc(var(--pt) - 16px);
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 16px -24px;
+    top: calc(var(--pt) - 16px);
+    bottom: calc(var(--pb) - 16px);
+    left: -24px;
+    right: -24px;
     border-radius: 8px;
     background:
       radial-gradient(
@@ -837,13 +874,9 @@ html[data-section="contact"] {
     opacity: 0;
     transition: opacity 300ms var(--ease);
   }
-  .entry:first-child::before {
-    top: -16px;
-    --oy: -16px;
-  }
   .skill::before {
-    inset: 4px -24px;
-    --oy: 4px;
+    --pt: 20px;
+    --pb: 20px;
   }
   html:not([data-tech]) .entries:has(> .entry:hover) > .entry:not(:hover),
   html:not([data-tech]) .skills:has(> .skill:hover) > .skill:not(:hover) {
@@ -1407,22 +1440,24 @@ html[data-tech] .skill:not(.is-match) {
  * - .is-pressed: umpan balik selama elemen disentuh (pengganti hover).
  */
 @media not all and (min-width: 1024px) and (hover: hover) {
+  /* Panel: 12px di atas dan di bawah konten, 12px ke kiri-kanan */
   .entry::before,
   .skill::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 12px -12px;
+    top: calc(var(--pt) - 12px);
+    bottom: calc(var(--pb) - 12px);
+    left: -12px;
+    right: -12px;
     border-radius: 8px;
     background: var(--accent-wash);
     opacity: 0;
     transition: opacity 300ms var(--ease);
   }
-  .entry:first-child::before {
-    top: -12px;
-  }
   .skill::before {
-    inset: 4px -12px;
+    --pt: 20px;
+    --pb: 20px;
   }
   .entry.is-reading::before,
   .skill.is-reading::before {
@@ -1577,7 +1612,10 @@ html[data-tech] .skill:not(.is-match) {
   border-radius: 50%;
   background: var(--accent);
   opacity: 0;
-  animation: pulse 4s var(--ease) 1.2s infinite;
+}
+/* Denyut dipicu main.js setiap 5 detik (2.4 detik bergerak, sisanya diam) */
+.status i.is-pulsing::after {
+  animation: pulse 2400ms var(--ease);
 }
 @keyframes pulse {
   0% {
@@ -1592,26 +1630,9 @@ html[data-tech] .skill:not(.is-match) {
 }
 
 /* Kelip bintang: tiga kelompok bergiliran */
+/* Kelip: opacity diatur main.js 4× per detik (siklus 9 / 11 / 13 detik), bukan animasi 60 fps */
 .atmos-twinkle {
   will-change: opacity;
-  animation: twinkle 9s ease-in-out infinite;
-}
-.atmos-twinkle--1 {
-  animation-duration: 11s;
-  animation-delay: -4s;
-}
-.atmos-twinkle--2 {
-  animation-duration: 13s;
-  animation-delay: -8s;
-}
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
 }
 
 /* Konstelasi karier: garis tergambar, lalu bintang muncul satu per satu */
@@ -1715,9 +1736,7 @@ html[data-tech] .skill:not(.is-match) {
 }
 
 /* Animasi berulang berhenti saat tab tidak terlihat */
-html.is-hidden .atmos-twinkle,
-html.is-hidden .status i::after,
-html.is-hidden .atmos-rotor {
+html.is-hidden .status i::after {
   animation-play-state: paused;
 }
 

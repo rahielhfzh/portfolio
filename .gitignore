@@ -12,6 +12,7 @@ desktop.ini
 node_modules/
 dist/
 .astro/
+.cache/
 
 # Laporan audit lokal
 .lighthouseci/

@@ -1,0 +1,18 @@
+---
+/**
+ * Toggle tema terang/gelap (GSM v1.6). Tombol teks dengan ikon garis; label menyebut tema tujuan.
+ * Kedua label dirender, CSS menampilkan yang sesuai tema aktif (termasuk saat tema mengikuti sistem),
+ * sehingga label sudah benar sebelum JavaScript berjalan. Perilaku ada di main.js ("Tema").
+ */
+import Icon from "./Icon.astro";
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<button type="button" class:list={["theme-toggle", className]} data-theme-toggle>
+  <span class="theme-to-light"><Icon name="sun" />Light mode</span>
+  <span class="theme-to-dark"><Icon name="moon" />Dark mode</span>
+</button>

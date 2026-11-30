@@ -4,47 +4,61 @@
  * Semua teks ada di folder content/ — lihat README.md bagian "Mengubah konten".
  * Tampilan mengikuti docs/GSM — Portfolio Rahiel Hafizh.md.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Sidebar from '../components/Sidebar.astro';
-import Section from '../components/Section.astro';
-import EntryCard from '../components/EntryCard.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import ProjectArchive from '../components/ProjectArchive.astro';
-import ExternalLink from '../components/ExternalLink.astro';
-import Icon from '../components/Icon.astro';
-import Portrait from '../components/Portrait.astro';
-import Constellation from '../components/Constellation.astro';
-import Arrival from '../components/Arrival.astro';
-import { profile, experience, projects, skills, education } from '../lib/content';
-import { inline, techKey } from '../lib/format';
-import CommandPalette from '../components/CommandPalette.astro';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Sidebar from "../components/Sidebar.astro";
+import Section from "../components/Section.astro";
+import EntryCard from "../components/EntryCard.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import ProjectArchive from "../components/ProjectArchive.astro";
+import ExternalLink from "../components/ExternalLink.astro";
+import Icon from "../components/Icon.astro";
+import Portrait from "../components/Portrait.astro";
+import Constellation from "../components/Constellation.astro";
+import Arrival from "../components/Arrival.astro";
+import {
+  profile,
+  experience,
+  projects,
+  skills,
+  education,
+} from "../lib/content";
+import { inline, techKey } from "../lib/format";
+import CommandPalette from "../components/CommandPalette.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 
 const featured = projects.filter((p) => p.featured);
 
 // Sub-bagian Education; yang kosong di content/education.yaml tidak ditampilkan
 const educationGroups = [
-  { title: 'Degree', items: education.degrees },
-  { title: 'Training programs', items: education.training },
-  { title: 'Certifications', items: education.certifications },
-  { title: 'Leadership & activities', items: education.leadership },
+  { title: "Degree", items: education.degrees },
+  { title: "Training programs", items: education.training },
+  { title: "Certifications", items: education.certifications },
+  { title: "Leadership & activities", items: education.leadership },
 ].filter((g) => g.items.length > 0);
 
 const sections = [
-  { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'education', label: 'Education' },
-  { id: 'contact', label: 'Contact' },
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Projects" },
+  { id: "skills", label: "Skills" },
+  { id: "education", label: "Education" },
+  { id: "contact", label: "Contact" },
 ];
 ---
+
 <BaseLayout>
-  <a class="skip" href="#content">Skip to content</a>
+  <a class="skip" href="#content">
+    Skip to content
+  </a>
 
   <!-- Tablet & mobile: bar section yang menempel di atas -->
   <div class="bar">
     <nav aria-label="Sections">
-      {sections.map((s) => <a href={`#${s.id}`} data-section={s.id}>{s.label}</a>)}
+      {sections.map((s) => (
+        <a href={`#${s.id}`} data-section={s.id}>
+          {s.label}
+        </a>
+      ))}
     </nav>
   </div>
 
@@ -55,7 +69,9 @@ const sections = [
     <main id="content" class="main">
       <Section id="about" title="About">
         <Portrait class="portrait--about" />
-        {profile.about.map((p, i) => <p class:list={{ lead: i === 0 }} set:html={inline(p)} />)}
+        {profile.about.map((p, i) => (
+          <p class:list={{ lead: i === 0 }} set:html={inline(p)} />
+        ))}
         {profile.figures.length > 0 && (
           <dl class="figures">
             {profile.figures.map((f) => (
@@ -85,7 +101,9 @@ const sections = [
 
       <Section id="projects" title="Selected projects">
         <ol class="entries">
-          {featured.map((project) => <ProjectCard project={project} />)}
+          {featured.map((project) => (
+            <ProjectCard project={project} />
+          ))}
         </ol>
         <ProjectArchive />
       </Section>
@@ -93,9 +111,21 @@ const sections = [
       <Section id="skills" title="Skills">
         <dl class="skills">
           {skills.map((g) => (
-            <div class:list={["skill", "reveal", { "skill--muted": g.style === "muted" }]}>
+            <div
+              class:list={[
+                "skill",
+                "reveal",
+                { "skill--muted": g.style === "muted" },
+              ]}
+            >
               <dt>{g.group}</dt>
-              <dd>{g.items.map((item) => <><span data-tech={techKey(item)}>{item}</span>{' '}</>)}</dd>
+              <dd>
+                {g.items.map((item) => (
+                  <>
+                    <span data-tech={techKey(item)}>{item}</span>{" "}
+                  </>
+                ))}
+              </dd>
             </div>
           ))}
         </dl>
@@ -106,7 +136,9 @@ const sections = [
           <>
             <h3 class="h3">{group.title}</h3>
             <ol class="entries">
-              {group.items.map((item) => <EntryCard {...item} />)}
+              {group.items.map((item) => (
+                <EntryCard {...item} />
+              ))}
             </ol>
           </>
         ))}
@@ -115,20 +147,35 @@ const sections = [
       <Section id="contact" title="Contact">
         <p class="lead" set:html={inline(profile.contact)} />
         <div class="actions">
-          <a class="btn" href={`mailto:${profile.email}`}><Icon name="mail" />Send an email</a>
-          {profile.links.linkedin && <ExternalLink href={profile.links.linkedin}>LinkedIn</ExternalLink>}
-          {profile.links.github && <ExternalLink href={profile.links.github}>GitHub</ExternalLink>}
+          <a class="btn" href={`mailto:${profile.email}`}>
+            <Icon name="mail" />
+            Send an email
+          </a>
+          {profile.links.linkedin && (
+            <ExternalLink href={profile.links.linkedin}>LinkedIn</ExternalLink>
+          )}
+          {profile.links.github && (
+            <ExternalLink href={profile.links.github}>GitHub</ExternalLink>
+          )}
         </div>
         <p class="mail">
           <span>{profile.email}</span>
-          <button type="button" class="copy" data-copy={profile.email}>Copy</button>
+          <button type="button" class="copy" data-copy={profile.email}>
+            Copy
+          </button>
         </p>
       </Section>
 
       <footer class="foot">
-        <p>Built with Astro and hosted on GitHub Pages. Set in Instrument Serif and Inter.</p>
-        <p><button type="button" class="palette-open">Jump to a section <kbd>/</kbd></button></p>
-        <p>© {new Date().getFullYear()} {profile.name}</p>
+        <p>
+          <button type="button" class="palette-open">
+            Jump to a section <kbd>/</kbd>
+          </button>
+          <ThemeToggle class="theme-toggle--foot" />
+        </p>
+        <p>
+          © {new Date().getFullYear()} {profile.name}
+        </p>
       </footer>
     </main>
   </div>
@@ -138,7 +185,9 @@ const sections = [
   <!-- Bilah sorotan teknologi dan notifikasi singkat (diisi main.js) -->
   <div class="tech-bar" role="status" aria-live="polite" hidden>
     <span class="tech-bar-text"></span>
-    <button type="button" class="tech-bar-clear">Clear</button>
+    <button type="button" class="tech-bar-clear">
+      Clear
+    </button>
   </div>
   <div class="toast" role="status" aria-live="polite"></div>
 </BaseLayout>

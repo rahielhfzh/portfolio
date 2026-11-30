@@ -11,7 +11,7 @@
  * 9. Animasi berulang berhenti saat tab tidak terlihat.
  * 10. Padanan sentuh: sorotan entri yang sedang dibaca, umpan balik saat ditekan,
  *     dan konstelasi versi ponsel di garis progres bar section.
- * 11. Observatory+ (GSM v1.6): peredam galaksi per kolom, senter kursor, bintang jatuh,
+ * 11. Observatory+ (GSM v1.6): senter kursor, bintang jatuh,
  *     intro konstelasi nama, peta keahlian, dan galaksi spiral di sekitar Contact.
  */
 (function () {
@@ -247,83 +247,22 @@
     b.addEventListener('click', function () { copyText(b.dataset.copy); });
   });
 
-  /* ---------- 8. Palet perintah ---------- */
+  /* ---------- 8. Palet perintah (dimuat saat pertama kali dibutuhkan) ---------- */
   var palette = document.querySelector('.palette');
+  var paletteReady = null;
+  var openPalette = function () {
+    paletteReady = paletteReady || import('./palette.js').then(function (m) {
+      return m.initPalette(palette, { scrollBehavior: scrollBehavior, copyText: copyText });
+    });
+    paletteReady.then(function (p) { p.open(); });
+  };
   if (palette && typeof palette.showModal === 'function') {
-    var input = palette.querySelector('.palette-input');
-    var options = $$('.palette-item', palette);
-    var empty = palette.querySelector('.palette-empty');
-    var opener = null;
-    var current = 0;
-
-    var visible = function () { return options.filter(function (o) { return !o.hidden; }); };
-    var select = function (i) {
-      var list = visible();
-      options.forEach(function (o) { o.setAttribute('aria-selected', 'false'); });
-      if (!list.length) { input.removeAttribute('aria-activedescendant'); return; }
-      current = (i + list.length) % list.length;
-      var o = list[current];
-      o.setAttribute('aria-selected', 'true');
-      input.setAttribute('aria-activedescendant', o.id);
-      o.scrollIntoView({ block: 'nearest' });
-    };
-    var filter = function () {
-      var q = input.value.trim().toLowerCase();
-      options.forEach(function (o) { o.hidden = q !== '' && o.textContent.toLowerCase().indexOf(q) < 0; });
-      empty.hidden = visible().length > 0;
-      select(0);
-    };
-    var open = function () {
-      if (palette.open) return;
-      opener = document.activeElement;
-      input.value = '';
-      filter();
-      palette.showModal();
-      input.focus();
-    };
-    var close = function () { if (palette.open) palette.close(); };
-    var run = function (o) {
-      if (!o) return;
-      var action = o.dataset.action;
-      var value = o.dataset.value;
-      opener = null; // fokus tidak dikembalikan: pengguna berpindah tempat
-      close();
-      if (action === 'goto') {
-        var el = document.querySelector(value);
-        if (el) el.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
-        if (history.replaceState) history.replaceState(null, '', value);
-      } else if (action === 'open') {
-        window.open(value, '_blank', 'noopener');
-      } else if (action === 'mail') {
-        window.location.href = value;
-      } else if (action === 'copy') {
-        copyText(value);
-      }
-    };
-
-    palette.addEventListener('close', function () { if (opener && opener.focus) opener.focus(); });
-    palette.addEventListener('click', function (ev) {
-      if (ev.target === palette) { close(); return; } // klik di luar kotak
-      var o = ev.target.closest('.palette-item');
-      if (o) run(o);
-    });
-    palette.addEventListener('mousemove', function (ev) {
-      var o = ev.target.closest('.palette-item');
-      if (o) select(visible().indexOf(o));
-    });
-    input.addEventListener('input', filter);
-    input.addEventListener('keydown', function (ev) {
-      if (ev.key === 'ArrowDown') { ev.preventDefault(); select(current + 1); }
-      else if (ev.key === 'ArrowUp') { ev.preventDefault(); select(current - 1); }
-      else if (ev.key === 'Enter') { ev.preventDefault(); run(visible()[current]); }
-    });
-    $$('.palette-open').forEach(function (b) { b.addEventListener('click', open); });
-
+    $$('.palette-open').forEach(function (b) { b.addEventListener('click', openPalette); });
     document.addEventListener('keydown', function (ev) {
       var t = ev.target;
       var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
-      if ((ev.key === 'k' || ev.key === 'K') && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); open(); }
-      else if (ev.key === '/' && !typing && !ev.metaKey && !ev.ctrlKey && !ev.altKey) { ev.preventDefault(); open(); }
+      if ((ev.key === 'k' || ev.key === 'K') && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); openPalette(); }
+      else if (ev.key === '/' && !typing && !ev.metaKey && !ev.ctrlKey && !ev.altKey) { ev.preventDefault(); openPalette(); }
       else if (ev.key === 'Escape' && activeTech && !palette.open) clearTech();
     });
   } else {
@@ -377,23 +316,20 @@
   /* ---------- 11. Observatory+ ---------- */
   var desktopMQ = window.matchMedia('(min-width: 1024px)');
   var isDark = function () {
-    var probe = document.querySelector('.atmos-sky svg');
-    return !!probe && getComputedStyle(probe).fill !== 'rgba(0, 0, 0, 0)';
+    var forced = root.dataset.theme;
+    if (forced) return forced === 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
   };
   var asideEl = document.querySelector('.aside');
   var mainEl = document.querySelector('.main');
   var layout = { al: 0, ar: 0, ml: 0, mr: 0 };
 
-  // 11a. Batas kolom untuk peredam galaksi (CSS --al/--ar/--ml/--mr) dan pusat galaksi spiral
+  // 11a. Batas kolom (kolom kosong tengah) untuk posisi intro monogram dan pusat galaksi spiral
   function measureLayout() {
     if (!asideEl || !mainEl) return;
     var a = asideEl.getBoundingClientRect();
     var m = mainEl.getBoundingClientRect();
     layout = { al: a.left, ar: a.right, ml: m.left, mr: m.right };
-    root.style.setProperty('--al', Math.round(a.left) + 'px');
-    root.style.setProperty('--ar', Math.round(a.right) + 'px');
-    root.style.setProperty('--ml', Math.round(m.left) + 'px');
-    root.style.setProperty('--mr', Math.round(m.right) + 'px');
   }
   measureLayout();
   window.addEventListener('resize', measureLayout);
@@ -558,97 +494,85 @@
     if (ev.target.closest && ev.target.closest('.more-toggle, .archive summary')) redrawMap();
   });
 
-  // 11f. Galaksi spiral: berpusat di sekitar Contact, boleh meluas ke section di atasnya (memudar landai)
+  // 11f. Galaksi spiral di sekitar Contact: modulnya baru dimuat saat pembaca mendekati Contact
   var contactSec = document.getElementById('contact');
   var zone = document.querySelector('.contact-sky');
-  var spiral = zone && zone.querySelector('.contact-spiral');
-  if (spiral && contactSec && !reduceMotion) {
-    var sctx = spiral.getContext('2d');
-    var parts = [], sw = 0, sh = 0, scx = 0, scy = 0, sR = 0, sDesk = false;
-    var sVisible = false, sRaf = 0, sLast = 0, sStart = performance.now();
-    var TILT = 0.42, ROT = -20 * Math.PI / 180, cosR = Math.cos(ROT), sinR = Math.sin(ROT);
-    // Setengah tinggi spiral setelah dimiringkan 20° ≈ 0.74 × radius
-    var HALF = Math.abs(sinR) + TILT * Math.abs(cosR);
-    var lastKey = '';
-    var setupSpiral = function () {
-      // Wadah: ±700px di atas section Contact → dasar halaman, selebar halaman
-      var secTop = Math.round(contactSec.getBoundingClientRect().top + window.scrollY);
-      var secH = contactSec.offsetHeight;
-      var top = Math.max(secTop - 700, 0);
-      var height = Math.max(document.documentElement.scrollHeight - top, 0);
-      var width = document.documentElement.clientWidth;
-      var key = top + 'x' + height + 'x' + width;
-      if (key === lastKey) return;
-      lastKey = key;
-      zone.style.top = top + 'px';
-      zone.style.height = height + 'px';
-      zone.hidden = false;
-
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      sw = width; sh = height;
-      spiral.width = Math.round(sw * dpr); spiral.height = Math.round(sh * dpr);
-      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      sDesk = desktopMQ.matches;
-      // Pusat di tengah section Contact; radius hanya dibatasi dasar halaman (bagian bawah tidak terpotong)
-      scy = secTop - top + secH / 2;
-      var fit = Math.max((sh - scy - 24) / HALF, 0);
-      sR = Math.min(sDesk ? Math.min(330, sw * 0.24) : sw * 0.42, fit);
-      scx = sDesk && layout.ar && layout.ml ? (layout.ar + layout.ml) / 2 : sw / 2;
-      var n = sDesk ? 1300 : 560;
-      var r0 = sR * 0.06;
-      parts = [];
-      for (var i = 0; i < n; i++) {
-        var u = Math.random();
-        var r = r0 + (sR - r0) * Math.pow(u, 0.8);
-        var arm = i % 2;
-        var th = arm * Math.PI + Math.log(r / r0) / 0.32 + (Math.random() - 0.5) * (0.35 + 0.5 * u);
-        parts.push({
-          r: r, th: th,
-          w: 0.05 * Math.sqrt(sR / (r + sR * 0.1)), // rotasi diferensial: dalam lebih cepat
-          s: 0.5 + Math.random() * 0.9,
-          a: (0.16 + Math.random() * 0.38) * (1 - 0.55 * u),
-          core: r < sR * 0.22,
-        });
-      }
-    };
-    var drawSpiral = function (now) {
-      sRaf = 0;
-      if (!sVisible || document.hidden) return;
-      if (now - sLast >= 33) { // ±30 fps: geraknya sangat lambat
-        sLast = now;
-        var t = (now - sStart) / 1000;
-        sctx.clearRect(0, 0, sw, sh);
-        if (sDesk) { // inti bercahaya hanya di desktop (berada di kolom kosong tengah)
-          var g = sctx.createRadialGradient(scx, scy, 0, scx, scy, sR * 0.22);
-          g.addColorStop(0, 'rgba(236, 233, 226, 0.035)');
-          g.addColorStop(1, 'rgba(236, 233, 226, 0)');
-          sctx.fillStyle = g;
-          sctx.fillRect(scx - sR, scy - sR, sR * 2, sR * 2);
-        }
-        for (var i = 0; i < parts.length; i++) {
-          var p = parts[i];
-          var ang = p.th + t * p.w;
-          var x = p.r * Math.cos(ang), y = p.r * Math.sin(ang) * TILT;
-          var px = scx + x * cosR - y * sinR, py = scy + x * sinR + y * cosR;
-          sctx.fillStyle = p.core ? 'rgba(176, 214, 204, ' + p.a.toFixed(3) + ')' : 'rgba(236, 233, 226, ' + p.a.toFixed(3) + ')';
-          sctx.fillRect(px, py, p.s, p.s);
-        }
-      }
-      sRaf = window.requestAnimationFrame(drawSpiral);
-    };
-    var startSpiral = function () { if (sVisible && !sRaf) sRaf = window.requestAnimationFrame(drawSpiral); };
-    setupSpiral();
-    // Ukur ulang setiap kali tinggi halaman atau lebar layar berubah (resize, Show more, arsip)
-    if ('ResizeObserver' in window) new ResizeObserver(function () { setupSpiral(); }).observe(document.body);
-    window.addEventListener('resize', setupSpiral);
-    window.addEventListener('load', setupSpiral);
-    new IntersectionObserver(function (entries) {
-      sVisible = entries[0].isIntersecting && isDark();
-      if (!sVisible) sctx.clearRect(0, 0, sw, sh);
-      startSpiral();
-    }).observe(zone);
-    document.addEventListener('visibilitychange', startSpiral);
+  if (zone && contactSec && !reduceMotion) {
+    var spiralWatch = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      spiralWatch.disconnect();
+      import('./spiral.js').then(function (m) {
+        m.initSpiral(zone, contactSec, { desktopMQ: desktopMQ, getLayout: function () { return layout; }, isDark: isDark });
+      });
+    }, { rootMargin: '1200px 0px' });
+    spiralWatch.observe(contactSec);
   }
+
+  // 11g. Jam langit: rotasi (1×/detik), kelip bintang (4×/detik), denyut status (setiap 5 detik).
+  // Menggantikan animasi CSS tanpa henti yang membuat browser menggambar ulang layar 60× per detik.
+  if (!reduceMotion) {
+    var rotors = $$('.atmos-rotor');
+    var twinkles = $$('.atmos-twinkle');
+    var pulseDot = document.querySelector('.status i');
+    var periods = [9, 11, 13], phases = [0, 4, 8];
+    var t0Sky = performance.now(), tick = 0;
+    var skyTick = function () {
+      if (document.hidden) return;
+      var t = (performance.now() - t0Sky) / 1000;
+      if (tick % 4 === 0) {
+        var angle = ((t / 10800) * 360).toFixed(3) + 'deg'; // 360° dalam 3 jam
+        rotors.forEach(function (r) { r.style.setProperty('--sky-angle', angle); });
+      }
+      twinkles.forEach(function (el, i) {
+        var k = Math.cos(2 * Math.PI * (t + phases[i % 3]) / periods[i % 3]); // 1 → −1
+        el.style.opacity = (0.675 + 0.325 * k).toFixed(3);                    // 1 → 0.35
+      });
+      if (pulseDot && tick % 20 === 4) {
+        pulseDot.classList.remove('is-pulsing');
+        void pulseDot.offsetWidth;
+        pulseDot.classList.add('is-pulsing');
+      }
+      tick++;
+    };
+    skyTick();
+    setInterval(skyTick, 250);
+  }
+
+  /* ---------- 12. Tema: toggle terang/gelap ---------- */
+  // Pilihan disimpan di localStorage("theme"). Jika pilihan sama dengan tema sistem, simpanan dihapus
+  // sehingga situs kembali mengikuti sistem. Skrip di <head> menerapkannya sebelum render.
+  var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  var themeMetas = $$('meta[name="theme-color"]');
+  var applyThemeMeta = function () {
+    var forced = root.dataset.theme;
+    themeMetas.forEach(function (m) {
+      var mediaDark = /dark/.test(m.media || '');
+      var dark = forced ? forced === 'dark' : mediaDark;
+      m.content = dark ? '#0f1314' : '#f7f7f4';
+    });
+  };
+  var setTheme = function (next) {
+    if (!reduceMotion) {
+      root.classList.add('theme-switching');
+      clearTimeout(setTheme.t);
+      setTheme.t = setTimeout(function () { root.classList.remove('theme-switching'); }, 350);
+    }
+    var system = systemDark.matches ? 'dark' : 'light';
+    try {
+      if (next === system) localStorage.removeItem('theme');
+      else localStorage.setItem('theme', next);
+    } catch (e) { /* mode privat: tetap berlaku untuk halaman ini */ }
+    if (next === system) delete root.dataset.theme;
+    else root.dataset.theme = next;
+    applyThemeMeta();
+    document.dispatchEvent(new CustomEvent('themechange', { detail: { dark: next === 'dark' } }));
+  };
+  $$('[data-theme-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () { setTheme(isDark() ? 'light' : 'dark'); });
+  });
+  systemDark.addEventListener('change', function () {
+    if (!root.dataset.theme) document.dispatchEvent(new CustomEvent('themechange', { detail: { dark: systemDark.matches } }));
+  });
 
   /* ---------- 9. Jeda animasi saat tab tidak terlihat ---------- */
   document.addEventListener('visibilitychange', function () {

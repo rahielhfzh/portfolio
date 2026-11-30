@@ -1,5 +1,3 @@
-# Build situs Astro dan deploy ke GitHub Pages setiap ada push ke branch main.
-# Aktifkan sekali di GitHub: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 
 on:
@@ -21,6 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # Gambar galaksi butuh ±30 detik untuk dirender; simpan hasilnya antar-deploy.
+      # Kunci berubah otomatis bila generator galaksi atau data langit berubah.
+      - uses: actions/cache@v4
+        with:
+          path: .cache/portfolio
+          key: galaxy-${{ hashFiles('src/pages/galaxy.webp.ts', 'src/lib/sky.ts') }}
       - uses: withastro/action@v6
 
   deploy:
