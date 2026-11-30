@@ -1,6 +1,6 @@
 # GSM — Portfolio Rahiel Hafizh
 
-Nov 30, 2026 · @Rahiel Hafizh · v1.4 (Immersive, tahap 3: interaksi)
+Nov 30, 2026 · @Rahiel Hafizh · v1.5 (Immersive: padanan sentuh)
 
 ## Ringkasan
 
@@ -412,6 +412,9 @@ Hairline atas, padding atas 24px, Inter 400 13px `muted`, dua baris: kredit tekn
 | Palet perintah | Seluruh halaman | `/` atau Ctrl/⌘+K, atau tombol "Jump to a section" di footer. Dialog 560px, latar `surface`, border `line-strong`, radius 8px; backdrop `bg` 72% + blur 6px. Isi: section dan tautan (GitHub, LinkedIn, email, salin email). Panah atas/bawah, Enter, Escape. |
 | Salin email | Contact | Tombol teks "Copy" di samping alamat email; notifikasi "Email address copied" |
 | Angka dampak | Akhir section About | Grid 3 kolom; angka Instrument Serif 36px (ponsel 30px) `ink`; label 13px `muted`; hairline atas. Diambil dari `figures` di `profile.yaml`, hanya angka yang sudah tercatat di Experience. |
+| Sorotan baca (padanan hover) | Entri dan baris skill, semua kondisi selain desktop ≥ 1024px dengan hover | Item yang memotong garis baca (45–50% tinggi layar) diberi latar `accent-wash` opasitas 60%, radius 8px, melebar 12px ke kiri-kanan |
+| Umpan balik tekan | Entri, skill, tag, tombol, tautan; hanya sentuhan/pena (bukan mouse) | Selama ditekan: entri/skill latar `accent-wash` penuh; tag border `line-strong` + skala .96; tautan `accent`; tombol utama latar `accent` + turun 1px. Lepas 120ms setelah jari diangkat atau saat scroll dimulai |
+| Konstelasi ponsel | Garis bawah bar section (< 1024px) | Satu titik 5px per tonggak karier di sepanjang garis progres halaman, diletakkan pada posisi progres saat entrinya mencapai garis baca. Posisi saat ini `accent`; titik entri yang sedang dibaca membesar 1.6×. Dekoratif |
 | Show more | Entri dengan lebih dari 5 poin | 4 poin pertama tampil; sisanya tersembunyi dan tombol "Show N more" ada di bawahnya. Saat terbuka, tombol "Show less" (ikon plus berputar 45°) berada setelah poin terakhir. Tanpa JavaScript semua poin tampil. |
 
 

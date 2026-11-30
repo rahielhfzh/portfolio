@@ -9,6 +9,8 @@
  * 7. Salin email dan notifikasi singkat.
  * 8. Palet perintah: "/" atau Ctrl/⌘+K.
  * 9. Animasi berulang berhenti saat tab tidak terlihat.
+ * 10. Padanan sentuh: sorotan entri yang sedang dibaca, umpan balik saat ditekan,
+ *     dan konstelasi versi ponsel di garis progres bar section.
  */
 (function () {
   'use strict';
@@ -111,10 +113,47 @@
         if (el) el.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
       });
     });
+    // Versi ponsel: titik di sepanjang garis progres bar section (lihat placeDots)
+    var barNode = document.querySelector('.bar');
+    var strip = null;
+    if (barNode) {
+      strip = document.createElement('div');
+      strip.className = 'bar-stars';
+      strip.setAttribute('aria-hidden', 'true');
+      nodes.forEach(function (n) {
+        var d = document.createElement('i');
+        d.dataset.target = n.dataset.target;
+        if (n.classList.contains('is-current')) d.className = 'is-current';
+        n._dot = d;
+        strip.appendChild(d);
+      });
+      barNode.appendChild(strip);
+    }
+    // Titik diletakkan pada posisi progres halaman saat entrinya mencapai garis baca (45% layar),
+    // sehingga garis progres tepat menyentuh titik ketika entri itu mulai dibaca.
+    var placeDots = function () {
+      if (!strip) return;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      nodes.forEach(function (n) {
+        var el = document.getElementById(n.dataset.target);
+        if (!el || !n._dot) return;
+        var at = el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.45;
+        n._dot.style.setProperty('--x', (max > 0 ? Math.min(Math.max(at / max, 0), 1) : 0).toFixed(4));
+      });
+    };
+    placeDots();
+    window.addEventListener('resize', placeDots);
+    window.addEventListener('load', placeDots);
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest && ev.target.closest('.more-toggle, .archive summary')) window.requestAnimationFrame(placeDots);
+    });
+
     var nodeObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var n = byTarget[e.target.id];
-        if (n) n.classList.toggle('is-active', e.isIntersecting);
+        if (!n) return;
+        n.classList.toggle('is-active', e.isIntersecting);
+        if (n._dot) n._dot.classList.toggle('is-active', e.isIntersecting);
       });
     }, { rootMargin: '-45% 0px -54% 0px' }); // pita tipis: satu entri pada satu waktu
     Object.keys(byTarget).forEach(function (id) {
@@ -303,6 +342,33 @@
     btn.hidden = false;
     btn.addEventListener('click', function () { set(list.hidden); });
   });
+
+  /* ---------- 10. Padanan sentuh ---------- */
+  // Sorotan entri yang sedang dibaca. CSS hanya menampilkannya di luar desktop-dengan-hover.
+  var readObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { e.target.classList.toggle('is-reading', e.isIntersecting); });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  $$('.entry, .skill').forEach(function (el) { readObserver.observe(el); });
+
+  // Umpan balik saat disentuh (bukan mouse): menyala selama jari menekan
+  var pressed = null;
+  var pressables = '.tag, .btn, .link, .copy, .more-toggle, .palette-open, .tech-bar-clear, .ttl a, .entry, .skill';
+  var release = function () {
+    if (!pressed) return;
+    var el = pressed;
+    pressed = null;
+    setTimeout(function () { el.classList.remove('is-pressed'); }, 120);
+  };
+  document.addEventListener('pointerdown', function (ev) {
+    if (ev.pointerType === 'mouse') return;
+    var el = ev.target.closest && ev.target.closest(pressables);
+    if (!el) return;
+    release();
+    pressed = el;
+    el.classList.add('is-pressed');
+  }, { passive: true });
+  document.addEventListener('pointerup', release, { passive: true });
+  document.addEventListener('pointercancel', release, { passive: true }); // terpicu saat jari mulai scroll
 
   /* ---------- 9. Jeda animasi saat tab tidak terlihat ---------- */
   document.addEventListener('visibilitychange', function () {
