@@ -1,25 +1,56 @@
-<!DOCTYPE html>
-<!-- Sumber favicon.png (32×32) dan apple-touch-icon.png (180×180): merender assets/images/favicon.svg memenuhi layar. -->
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@700&display=block">
-<style>
-  html, body { margin: 0; overflow: hidden; background: #0f172a; }
-  svg { display: block; width: 180px; height: 180px; }
-</style>
-</head>
-<body>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#0f172a"/>
-  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#67e8f9" stroke-opacity="0.35" stroke-width="3"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-1" fill="#67e8f9">RH</text>
-</svg>
-<script>
-  // Ukuran ikon dari query string, mis. icon.html?size=32 (default 180)
-  var size = new URLSearchParams(location.search).get('size') || '180';
-  var svg = document.querySelector('svg');
-  svg.style.width = svg.style.height = size + 'px';
-</script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@700&display=block"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #0f172a;
+      }
+      svg {
+        display: block;
+        width: 180px;
+        height: 180px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+      <rect width="64" height="64" fill="#0f172a" />
+      <rect
+        x="1.5"
+        y="1.5"
+        width="61"
+        height="61"
+        rx="12.5"
+        fill="none"
+        stroke="#67e8f9"
+        stroke-opacity="0.35"
+        stroke-width="3"
+      />
+      <text
+        x="32"
+        y="42"
+        text-anchor="middle"
+        font-family="Inter, 'Segoe UI', Arial, sans-serif"
+        font-size="27"
+        font-weight="700"
+        letter-spacing="-1"
+        fill="#67e8f9"
+      >
+        RH
+      </text>
+    </svg>
+    <script>
+      var size = new URLSearchParams(location.search).get("size") || "180";
+      var svg = document.querySelector("svg");
+      svg.style.width = svg.style.height = size + "px";
+    </script>
+  </body>
 </html>

@@ -1,41 +1,73 @@
 ---
-/**
- * Konstelasi karier (GSM v1.2): satu bintang per tonggak karier di kolom napas (kolom 6)
- * desktop. Diturunkan dari experience.yaml dan education.yaml, terbaru di atas.
- * Dekoratif: informasinya sudah ada di section Experience dan Education.
- */
+
 import { experience, education } from "../lib/content";
 import { slug } from "../lib/format";
 
 const startYear = (period: string) => Number(period.match(/\d{4}/)?.[0] ?? 0);
 const startMonth = (period: string) => {
   const m = period.match(/^([A-Z][a-z]{2})/);
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
   return m ? months.indexOf(m[1]) : 0;
 };
 
 const milestones = [
-  ...experience.map((j) => ({ label: `${j.role} · ${j.company}`, target: `entry-${slug(`${j.role} ${j.company}`)}`, period: j.period })),
-  ...[...education.degrees, ...education.training].map((e) => ({ label: `${e.title} · ${e.organization}`, target: `entry-${slug(`${e.title} ${e.organization}`)}`, period: e.period })),
+  ...experience.map((j) => ({
+    label: `${j.role} · ${j.company}`,
+    target: `entry-${slug(`${j.role} ${j.company}`)}`,
+    period: j.period,
+  })),
+  ...[...education.degrees, ...education.training].map((e) => ({
+    label: `${e.title} · ${e.organization}`,
+    target: `entry-${slug(`${e.title} ${e.organization}`)}`,
+    period: e.period,
+  })),
 ]
-  .map((m) => ({ ...m, key: startYear(m.period) * 12 + startMonth(m.period), current: /present/i.test(m.period) }))
+  .map((m) => ({
+    ...m,
+    key: startYear(m.period) * 12 + startMonth(m.period),
+    current: /present/i.test(m.period),
+  }))
   .sort((a, b) => b.key - a.key);
 
-// Kanvas 60 × 800: node tersebar 12%–88% tinggi, zig-zag lembut
 const W = 60;
 const H = 800;
 const top = H * 0.12;
 const step = milestones.length > 1 ? (H * 0.76) / (milestones.length - 1) : 0;
 const xs = [30, 44, 20, 38, 16, 42, 26];
-const nodes = milestones.map((m, i) => ({ ...m, x: xs[i % xs.length], y: Math.round(top + step * i) }));
+const nodes = milestones.map((m, i) => ({
+  ...m,
+  x: xs[i % xs.length],
+  y: Math.round(top + step * i),
+}));
 const path = nodes.map((n, i) => `${i ? "L" : "M"}${n.x} ${n.y}`).join(" ");
 ---
 
 <div class="constellation" aria-hidden="true">
-  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" focusable="false">
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    preserveAspectRatio="xMidYMid meet"
+    focusable="false"
+  >
     <path class="constellation-path" d={path} pathLength="1" />
     {nodes.map((n, i) => (
-      <g class:list={["constellation-node", { "is-current": n.current }]} style={`--i:${i}`} data-target={n.target}>
+      <g
+        class:list={["constellation-node", { "is-current": n.current }]}
+        style={`--i:${i}`}
+        data-target={n.target}
+      >
         <title>{n.label} ({n.period})</title>
         <circle class="constellation-halo" cx={n.x} cy={n.y} r="7" />
         <circle class="constellation-star" cx={n.x} cy={n.y} r="2.5" />

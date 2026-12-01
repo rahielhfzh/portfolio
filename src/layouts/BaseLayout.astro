@@ -2,10 +2,10 @@
 import Seo from "../components/Seo.astro";
 import Atmosphere from "../components/Atmosphere.astro";
 import "../styles/global.css";
-// URL font serif (sama dengan yang dipakai @font-face di global.css) untuk preload
 import serifFont from "../assets/fonts/InstrumentSerif-Regular.ttf?url";
 
-const interCss = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap";
+const interCss =
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap";
 
 interface Props {
   title?: string;
@@ -19,28 +19,41 @@ const { title, noindex } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Tandai bahwa JavaScript aktif sebelum halaman digambar (dipakai efek reveal) -->
-    <script is:inline>document.documentElement.classList.add("js");</script>
-    <!-- Tema yang dipilih pengunjung (toggle) diterapkan sebelum halaman digambar: tanpa kedipan -->
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
     <script is:inline>
       try {
         var t = localStorage.getItem("theme");
         if (t === "light" || t === "dark") {
           document.documentElement.dataset.theme = t;
-          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-            m.content = t === "dark" ? "#0f1314" : "#f7f7f4";
-          });
+          document
+            .querySelectorAll('meta[name="theme-color"]')
+            .forEach(function (m) {
+              m.content = t === "dark" ? "#0f1314" : "#f7f7f4";
+            });
         }
       } catch (e) {}
     </script>
     <Seo title={title} noindex={noindex} />
-    <!-- Font nama (elemen terbesar di layar pertama): diunduh sejak awal, tidak menunggu CSS -->
-    <link rel="preload" href={serifFont} as="font" type="font/ttf" crossorigin />
-    <!-- Inter: tidak menahan render; teks tampil dengan font sistem lalu berganti (display=swap) -->
+    <link
+      rel="preload"
+      href={serifFont}
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={interCss} media="print" onload="this.media='all'" />
-    <noscript><link rel="stylesheet" href={interCss} /></noscript>
+    <link
+      rel="stylesheet"
+      href={interCss}
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link rel="stylesheet" href={interCss} />
+    </noscript>
   </head>
   <body>
     <Atmosphere />

@@ -1,5 +1,4 @@
 ---
-/** Satu section dengan judul serif (H2) yang selalu tampil. */
 interface Props {
   id: string;
   title: string;
@@ -8,7 +7,13 @@ interface Props {
 const { id, title, class: className } = Astro.props;
 ---
 
-<section id={id} class:list={["section", className]} aria-labelledby={`${id}-title`}>
-  <h2 class="h2" id={`${id}-title`}>{title}</h2>
+<section
+  id={id}
+  class:list={["section", className]}
+  aria-labelledby={`${id}-title`}
+>
+  <h2 class="h2" id={`${id}-title`}>
+    {title}
+  </h2>
   <slot />
 </section>

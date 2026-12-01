@@ -1,8 +1,3 @@
-/**
- * Langit statis untuk Atmosphere (GSM v1.2, Immersive).
- * Semua posisi dihitung saat build dengan seed tetap, jadi sama di setiap kunjungan.
- */
-
 export interface Star {
   x: number;
   y: number;
@@ -10,7 +5,6 @@ export interface Star {
   o: number;
 }
 
-/** Generator acak deterministik (mulberry32). */
 export function rng(seed: number) {
   return () => {
     seed |= 0;
@@ -27,27 +21,24 @@ interface LayerSpec {
   count: number;
   r: [number, number];
   o: [number, number];
-  /** Porsi bintang yang terkumpul di pita galaksi (0–1). */
   band?: number;
 }
 
-/**
- * Kanvas langit (viewBox) berbentuk persegi agar bisa diputar perlahan tanpa tepi terlihat.
- * Pusat kanvas = pusat layar; pusat galaksi berada di sini (kolom kosong antara dua kolom).
- */
 export const SKY = { w: 1600, h: 1600 };
-
-// Pita galaksi: diagonal dari kiri bawah ke kanan atas, melewati pusat kanvas (800, 800)
 export const BAND = { x0: 0, y0: 1180, x1: 1600, y1: 420, spread: 100 };
 
 export function gaussian(rand: () => number) {
-  // Box–Muller
   const u = Math.max(rand(), 1e-9);
   const v = rand();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-export function makeLayer(seed: number, spec: LayerSpec, w = SKY.w, h = SKY.h): Star[] {
+export function makeLayer(
+  seed: number,
+  spec: LayerSpec,
+  w = SKY.w,
+  h = SKY.h,
+): Star[] {
   const rand = rng(seed);
   const dx = BAND.x1 - BAND.x0;
   const dy = BAND.y1 - BAND.y0;
@@ -73,6 +64,12 @@ export function makeLayer(seed: number, spec: LayerSpec, w = SKY.w, h = SKY.h): 
   });
 }
 
-/** Sudut pita galaksi (derajat) untuk kabut pita. */
-export const BAND_ANGLE = round((Math.atan2(BAND.y1 - BAND.y0, BAND.x1 - BAND.x0) * 180) / Math.PI, 2);
-export const BAND_CENTER = { x: (BAND.x0 + BAND.x1) / 2, y: (BAND.y0 + BAND.y1) / 2, len: Math.hypot(BAND.x1 - BAND.x0, BAND.y1 - BAND.y0) };
+export const BAND_ANGLE = round(
+  (Math.atan2(BAND.y1 - BAND.y0, BAND.x1 - BAND.x0) * 180) / Math.PI,
+  2,
+);
+export const BAND_CENTER = {
+  x: (BAND.x0 + BAND.x1) / 2,
+  y: (BAND.y0 + BAND.y1) / 2,
+  len: Math.hypot(BAND.x1 - BAND.x0, BAND.y1 - BAND.y0),
+};

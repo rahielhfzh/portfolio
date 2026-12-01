@@ -24,8 +24,6 @@ about:
 contact: >-
   I'm based in **Jakarta, Indonesia**. If you'd like to talk about web, mobile, or system development, email is the best way to reach me. You can also find me on LinkedIn and GitHub.
 
-# Angka dampak di bawah About. Hanya angka yang sudah tercatat di experience.yaml.
-# Hapus seluruh blok ini untuk menyembunyikannya.
 figures:
   - value: "1,300+"
     label: Field agents receiving automated task assignment

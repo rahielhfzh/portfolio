@@ -1,16 +1,9 @@
-/**
- * Memuat dan memeriksa semua file di folder content/.
- *
- * Jika ada isian yang salah (field wajib kosong, URL tidak valid, salah ketik nama field),
- * `npm run dev` dan `npm run build` berhenti dengan pesan yang menyebut file dan field-nya.
- * Isi konten tidak perlu diubah di sini.
- */
-import { z } from "zod";
-import profileRaw from "../../content/profile.yaml";
+import educationRaw from "../../content/education.yaml";
 import experienceRaw from "../../content/experience.yaml";
+import profileRaw from "../../content/profile.yaml";
 import projectsRaw from "../../content/projects.yaml";
 import skillsRaw from "../../content/skills.yaml";
-import educationRaw from "../../content/education.yaml";
+import { z } from "zod";
 
 const text = z.string().trim().min(1);
 const url = z.url("harus berupa URL lengkap, diawali https://");
@@ -120,14 +113,12 @@ export const currentJob = experience.find((job) => /present/i.test(job.period));
 export type Project = (typeof projects)[number];
 export type EducationItem = z.infer<typeof educationItem>;
 
-// Playstore
 export function storeLabel(href: string): string {
   if (href.includes("play.google.com")) return "Google Play";
   if (href.includes("apps.apple.com")) return "App Store";
   return "Store";
 }
 
-/** Tautan utama sebuah project (prioritas: live → store → repo). */
 export function primaryLink(
   p: Project,
 ): { href: string; label: string } | undefined {

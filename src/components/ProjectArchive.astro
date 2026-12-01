@@ -1,5 +1,4 @@
 ---
-/** Arsip semua project dalam disclosure (tertutup secara default). Di mobile tabel menjadi baris berlabel. */
 import { projects, storeLabel } from "../lib/content";
 import Icon from "./Icon.astro";
 
@@ -34,7 +33,9 @@ const linkKeys = Object.keys(linkLabels) as (keyof typeof linkLabels)[];
                 ? "—"
                 : links.map((k) => (
                     <a href={p.links[k]} target="_blank" rel="noopener">
-                      {k === "store" ? storeLabel(p.links.store!) : linkLabels[k]}
+                      {k === "store"
+                        ? storeLabel(p.links.store!)
+                        : linkLabels[k]}
                       <Icon name="arrow" />
                     </a>
                   ))}

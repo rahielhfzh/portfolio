@@ -56,7 +56,18 @@ training:
         Optimized BigQuery and Cloud SQL storage for high-performance queries, real-time analytics, and efficient large-scale data retrieval.
       - >-
         Secured microservices with Cloud Endpoints and IAM policies, enforcing granular role-based access control and rate limiting across APIs.
-    tags: [AWS, Terraform, Cloud Build, GitHub Actions, Cloud Functions, Cloud Run, BigQuery, Cloud SQL, IAM]
+    tags:
+      [
+        AWS,
+        Terraform,
+        Cloud Build,
+        GitHub Actions,
+        Cloud Functions,
+        Cloud Run,
+        BigQuery,
+        Cloud SQL,
+        IAM,
+      ]
 
 # Sertifikasi lain. Contoh (hapus tanda # untuk mengaktifkan):
 #  - title: Associate Cloud Engineer

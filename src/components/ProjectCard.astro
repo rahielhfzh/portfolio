@@ -1,12 +1,8 @@
 ---
-/**
- * Entry proyek unggulan: tahun di kolom tanggal, judul (bertaut jika ada link),
- * meta "Dibuat di · Platform", deskripsi, dan tag.
- */
 import { primaryLink, type Project } from "../lib/content";
 import { inline } from "../lib/format";
-import Tags from "./Tags.astro";
 import ExternalLink from "./ExternalLink.astro";
+import Tags from "./Tags.astro";
 
 interface Props {
   project: Project;
@@ -19,10 +15,20 @@ const link = primaryLink(project);
   <p class="when">{project.year}</p>
   <div>
     <h3 class="ttl">
-      {link ? <ExternalLink class="" href={link.href}>{project.title}</ExternalLink> : project.title}
+      {link ? (
+        <ExternalLink class="" href={link.href}>
+          {project.title}
+        </ExternalLink>
+      ) : (
+        project.title
+      )}
     </h3>
-    <p class="meta">{project.madeAt} · {link ? link.label : "Internal Project"}</p>
-    {project.description && <p class="desc" set:html={inline(project.description)} />}
+    <p class="meta">
+      {project.madeAt} · {link ? link.label : "Internal Project"}
+    </p>
+    {project.description && (
+      <p class="desc" set:html={inline(project.description)} />
+    )}
     <Tags items={project.tags} />
   </div>
 </li>

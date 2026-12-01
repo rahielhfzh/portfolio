@@ -1,13 +1,3 @@
-/*
- * Gaya situs, mengikuti docs/GSM — Portfolio Rahiel Hafizh.md.
- * Semua nilai berasal dari token GSM; token baru hanya ditambah lewat revisi GSM.
- *
- * Tema mengikuti preferensi sistem. Atribut data-theme="light" | "dark" pada <html>
- * memaksa satu tema.
- */
-
-/* ---------- Font ---------- */
-/* Instrument Serif di-host sendiri dari src/assets/fonts; Inter dimuat dari Google Fonts */
 @font-face {
   font-family: "Instrument Serif";
   font-style: normal;
@@ -16,28 +6,22 @@
   src: url("../assets/fonts/InstrumentSerif-Regular.ttf") format("truetype");
 }
 
-/* ---------- Token ---------- */
 :root {
   color-scheme: light dark;
 
-  /* Warna: light-dark(terang, gelap) */
   --bg: light-dark(#f7f7f4, #0f1314);
   --surface: light-dark(#ffffff, #151a1b);
   --ink: light-dark(#121718, #ece9e2);
   --ink-2: light-dark(#3b4443, #b4bab7);
-  --muted: light-dark(#5c6664, #949d9a); /* gelap dicerahkan di GSM v1.6 (dari #8a9390) */
+  --muted: light-dark(#5c6664, #949d9a);
   --accent: light-dark(#2b6a5b, #8ec3b5);
   --line: light-dark(#e1e3de, #252c2d);
   --line-strong: light-dark(#c9cdc7, #353d3e);
   --accent-wash: light-dark(rgba(43, 106, 91, 0.08), rgba(142, 195, 181, 0.1));
 
-  /* Atmosphere (GSM v1.2): hanya untuk lapisan latar */
   --atmos-light: light-dark(transparent, rgba(142, 195, 181, 0.07));
   --atmos-horizon: light-dark(transparent, rgba(236, 233, 226, 0.025));
   --atmos-star: light-dark(transparent, #ece9e2);
-  /* Galaksi (GSM v1.6): satu opasitas seragam di seluruh layar, tanpa peredam per kolom.
-     Batas: piksel paling terang + cahaya verdigris penuh + cakrawala + butiran → muted (#949d9a) ≥ 4.5:1.
-     Batas terukur 0.0786; dipakai 0.076 (muted 4.53:1). */
   --atmos-galaxy: 0.076;
   --atmos-arrival: light-dark(transparent, rgba(142, 195, 181, 0.045));
   --atmos-grain: 0.03;
@@ -54,23 +38,26 @@
   --gutter: 32px;
   --pad: clamp(20px, 5vw, 64px);
 }
+
 :root[data-theme="light"] {
   color-scheme: light;
 }
+
 :root[data-theme="dark"] {
   color-scheme: dark;
 }
 
-/* ---------- Dasar ---------- */
 * {
   box-sizing: border-box;
   min-width: 0;
 }
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 24px;
   -webkit-text-size-adjust: 100%;
 }
+
 body {
   margin: 0;
   background: var(--bg);
@@ -80,27 +67,33 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
+
 ::selection {
   background: var(--accent);
   color: var(--bg);
 }
+
 a {
   color: inherit;
   text-decoration: none;
 }
+
 strong {
   color: var(--ink);
   font-weight: 500;
 }
+
 em {
   font-style: normal;
   color: var(--ink);
   font-weight: 500;
 }
+
 p {
   margin: 0 0 16px;
   max-width: 38rem;
 }
+
 ul,
 ol,
 dl {
@@ -108,11 +101,13 @@ dl {
   padding: 0;
   list-style: none;
 }
+
 h1,
 h2,
 h3 {
   margin: 0;
 }
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -131,18 +126,15 @@ h3 {
   font-size: 14px;
   font-weight: 500;
 }
+
 .skip:focus {
   top: 16px;
 }
 
-/* ---------- Atmosphere (GSM v1.6, Observatory+) ----------
- * Elevasi −1. Cahaya verdigris (berpindah per section), cakrawala netral, galaksi, bintang,
- * senter kursor, bintang jatuh, butiran. Galaksi dan bintang berputar sangat lambat
- * mengelilingi pusat layar (inti galaksi). Tema terang: hanya butiran yang tersisa.
- */
 body {
   position: relative;
 }
+
 .atmos {
   position: fixed;
   inset: 0;
@@ -150,6 +142,7 @@ body {
   pointer-events: none;
   overflow: hidden;
 }
+
 .atmos-horizon,
 .atmos-sky,
 .atmos-galaxy,
@@ -158,7 +151,6 @@ body {
   inset: 0;
 }
 
-/* Rotor: persegi 120vmax di tengah layar, cukup besar agar tepinya tidak pernah terlihat saat berputar */
 .atmos-rotor {
   position: absolute;
   left: 50%;
@@ -166,10 +158,10 @@ body {
   width: 120vmax;
   height: 120vmax;
   margin: -60vmax 0 0 -60vmax;
-  /* Diputar main.js sekali per detik (bukan animasi 60 fps): lapisan tetap di GPU, tanpa gambar ulang */
   transform: rotate(var(--sky-angle, 0deg));
   will-change: transform;
 }
+
 .atmos-rotor > svg,
 .atmos-rotor > img {
   position: absolute;
@@ -178,28 +170,27 @@ body {
   height: 100%;
   display: block;
 }
+
 .atmos-sky svg {
   fill: var(--atmos-star);
 }
 
-/* Galaksi: tidak tampil di tema terang. Tanpa JavaScript diredam penuh (aman untuk kontras). */
 .atmos-galaxy {
   opacity: var(--atmos-galaxy);
 }
-/* Tema terang: galaksi, lapisan bintang (file gambar), dan galaksi spiral tidak tampil */
+
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) :is(.atmos-galaxy, .atmos-sky, .arrival-stars, .contact-sky) {
+  :root:not([data-theme="dark"])
+    :is(.atmos-galaxy, .atmos-sky, .arrival-stars, .contact-sky) {
     display: none;
   }
 }
-:root[data-theme="light"] :is(.atmos-galaxy, .atmos-sky, .arrival-stars, .contact-sky) {
+
+:root[data-theme="light"]
+  :is(.atmos-galaxy, .atmos-sky, .arrival-stars, .contact-sky) {
   display: none;
 }
 
-/* ---------- Toggle tema (GSM v1.6) ----------
- * Tombol teks seperti text link: ikon 14px + label tema tujuan. Label yang tampil mengikuti tema
- * aktif lewat CSS (juga saat tema mengikuti sistem), jadi benar sejak frame pertama.
- */
 .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -213,50 +204,60 @@ body {
   color: var(--ink);
   transition: color var(--fast) var(--ease);
 }
+
 .theme-toggle:hover {
   color: var(--accent);
 }
+
 .theme-toggle > span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
+
 .theme-toggle .icon {
   width: 14px;
   height: 14px;
   transition: transform 400ms var(--ease);
 }
+
 .theme-toggle:hover .icon {
   transform: rotate(-20deg);
 }
+
 .theme-toggle--foot {
   min-height: 32px;
   margin-left: 20px;
   font-size: 13px;
 }
+
 .theme-toggle--foot .icon {
   width: 12px;
   height: 12px;
 }
-/* Tema gelap (bawaan atau dipaksa): tampilkan "Light mode" */
+
 .theme-to-dark {
   display: none !important;
 }
+
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) .theme-to-light {
     display: none !important;
   }
+
   :root:not([data-theme="dark"]) .theme-to-dark {
     display: inline-flex !important;
   }
 }
+
 :root[data-theme="light"] .theme-to-light {
   display: none !important;
 }
+
 :root[data-theme="light"] .theme-to-dark {
   display: inline-flex !important;
 }
-/* Peralihan warna yang lembut, hanya selama tema berganti (main.js memasang .theme-switching) */
+
 html.theme-switching,
 html.theme-switching *,
 html.theme-switching *::before,
@@ -269,15 +270,12 @@ html.theme-switching *::after {
     stroke 300ms var(--ease) !important;
 }
 
-/* Cahaya: elemen 180vw × 180vh agar tepinya tidak terlihat saat digeser. */
 .atmos-light {
   position: absolute;
   top: -40vh;
   left: -40vw;
   width: 180vw;
   height: 180vh;
-  /* Sebaran luas dengan peluruhan bertahap: tidak membentuk lingkaran terang yang tegas.
-     Puncak tetap --atmos-light (dasar perhitungan kontras). */
   background: radial-gradient(
     ellipse 95vw 90vh at 71.1% 17.8%,
     var(--atmos-light) 0%,
@@ -288,6 +286,7 @@ html.theme-switching *::after {
   transform: translate3d(var(--light-x, 0), var(--light-y, 0), 0);
   transition: transform 1800ms var(--ease);
 }
+
 .atmos-horizon {
   background: radial-gradient(
     ellipse 60vw 45vh at 0% 108%,
@@ -295,14 +294,13 @@ html.theme-switching *::after {
     transparent 70%
   );
 }
+
 .atmos-grain {
   opacity: var(--atmos-grain);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
 }
 
-/* Senter (desktop, pointer presisi): lingkaran 440px mengikuti kursor (--cx/--cy dari main.js).
-   Isinya lapisan bintang seukuran layar yang digeser berlawanan, sehingga bintang tetap di tempat. */
 .atmos-lantern {
   display: none;
   position: absolute;
@@ -332,6 +330,7 @@ html.theme-switching *::after {
     transparent 70%
   );
 }
+
 .atmos-lantern-sky {
   position: absolute;
   left: 0;
@@ -345,11 +344,11 @@ html.theme-switching *::after {
     0
   );
 }
+
 html.lantern-on .atmos-lantern {
   opacity: 1;
 }
 
-/* Bintang jatuh: garis 160px, kepala terang di kiri, melesat ke kiri-bawah (main.js memicu acak) */
 .atmos-meteor {
   position: absolute;
   left: var(--mx, 70%);
@@ -362,51 +361,56 @@ html.lantern-on .atmos-lantern {
   transform-origin: left center;
   transform: rotate(-32deg);
 }
+
 .atmos-meteor.is-flying {
   animation: meteor 900ms cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
 }
+
 @keyframes meteor {
   0% {
     opacity: 0;
     transform: rotate(-32deg) translateX(0) scaleX(0.4);
   }
+
   12% {
     opacity: 0.9;
   }
+
   70% {
     opacity: 0.7;
   }
+
   100% {
     opacity: 0;
     transform: rotate(-32deg) translateX(-460px) scaleX(1);
   }
 }
 
-/* Posisi cahaya per section aktif (diatur main.js lewat html[data-section]).
-   Selalu di separuh atas layar: tidak pernah bertumpuk dengan cahaya kedatangan. */
 html[data-section="experience"] {
   --light-x: -8vw;
   --light-y: 10vh;
 }
+
 html[data-section="projects"] {
   --light-x: -16vw;
   --light-y: 22vh;
 }
+
 html[data-section="skills"] {
   --light-x: -6vw;
   --light-y: 30vh;
 }
+
 html[data-section="education"] {
   --light-x: -14vw;
   --light-y: 16vh;
 }
+
 html[data-section="contact"] {
   --light-x: -4vw;
   --light-y: 0vh;
 }
 
-/* Langit kedatangan: dasar halaman, ikut bergulir. Memudar landai dari atas (tanpa tepi),
-   sehingga kepadatan bintang dan cahaya cakrawala bertambah perlahan, bukan sebagai garis pemisah. */
 .arrival {
   position: absolute;
   left: 0;
@@ -416,9 +420,20 @@ html[data-section="contact"] {
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 30%, #000 60%);
-  mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 30%, #000 60%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgba(0, 0, 0, 0.35) 30%,
+    #000 60%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgba(0, 0, 0, 0.35) 30%,
+    #000 60%
+  );
 }
+
 .arrival-stars {
   position: absolute;
   inset: 0;
@@ -426,9 +441,6 @@ html[data-section="contact"] {
   height: 100%;
 }
 
-/* Langit Contact: wadah galaksi spiral, dipasang main.js mulai ±700px di atas section Contact
-   sampai dasar halaman. Spiral berpusat di sekitar Contact tetapi boleh meluas ke atas;
-   tepi atas wadah memudar panjang (45% tinggi) sehingga menyatu tanpa garis potong. */
 .contact-sky {
   position: absolute;
   left: 0;
@@ -438,21 +450,35 @@ html[data-section="contact"] {
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.4) 25%, #000 45%);
-  mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.4) 25%, #000 45%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgba(0, 0, 0, 0.4) 25%,
+    #000 45%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgba(0, 0, 0, 0.4) 25%,
+    #000 45%
+  );
 }
+
 .contact-sky[hidden] {
   display: none;
 }
+
 .contact-spiral {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
+
 .arrival-stars {
   fill: var(--atmos-star);
 }
+
 .arrival-horizon {
   position: absolute;
   inset: 0;
@@ -464,39 +490,43 @@ html[data-section="contact"] {
   );
 }
 
-/* Konstelasi karier: kolom 6 desktop */
 .constellation {
   display: none;
 }
+
 .constellation-path {
   fill: none;
   stroke: var(--line-strong);
   stroke-width: 0.9;
 }
+
 .constellation-star {
   fill: var(--ink-2);
   opacity: 0.7;
 }
+
 .constellation-halo {
   fill: var(--ink);
   opacity: 0.06;
 }
+
 .constellation-node.is-current .constellation-star {
   fill: var(--accent);
   opacity: 1;
 }
+
 .constellation-node.is-current .constellation-halo {
   fill: var(--accent);
   opacity: 0.14;
 }
 
-/* Intro konstelasi nama dan peta keahlian (kanvas/SVG dibuat main.js) */
 .atmos-intro {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
+
 .skill-map {
   position: absolute;
   left: 0;
@@ -506,6 +536,7 @@ html[data-section="contact"] {
   overflow: visible;
   z-index: 0;
 }
+
 .skill-map-spine {
   fill: none;
   stroke: var(--accent);
@@ -514,15 +545,18 @@ html[data-section="contact"] {
   stroke-dasharray: 1;
   animation: draw 900ms var(--ease) backwards;
 }
+
 .skill-map-tick {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1;
   opacity: 0.55;
 }
+
 .skill-map-node {
   fill: var(--accent);
 }
+
 .skill-map-tick,
 .skill-map-node {
   animation: node-in 400ms var(--ease) backwards;
@@ -530,12 +564,11 @@ html[data-section="contact"] {
 }
 
 @media (min-width: 1024px) {
-  /* Desktop: langit bintang sedikit diredam secara merata (tanpa peredam per kolom, sehingga
-     tidak ada potongan vertikal yang mengikuti grid). */
   .atmos-sky,
   .arrival-stars {
     opacity: 0.75;
   }
+
   .constellation {
     display: block;
     grid-column: 6;
@@ -545,6 +578,7 @@ html[data-section="contact"] {
     height: 100dvh;
     pointer-events: none;
   }
+
   .constellation svg {
     width: 100%;
     height: 100%;
@@ -552,17 +586,20 @@ html[data-section="contact"] {
     overflow: visible;
   }
 }
+
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .atmos-lantern {
     display: block;
   }
 }
+
 @media (max-width: 1023px) {
   .atmos-rotor {
     width: 160vmax;
     height: 160vmax;
     margin: -80vmax 0 0 -80vmax;
   }
+
   .atmos-light {
     background: radial-gradient(
       ellipse 110vw 45vh at 77.8% 18.9%,
@@ -570,6 +607,7 @@ html[data-section="contact"] {
       transparent 72%
     );
   }
+
   .atmos-horizon {
     background: radial-gradient(
       ellipse 90vw 35vh at 0% 108%,
@@ -577,13 +615,13 @@ html[data-section="contact"] {
       transparent 70%
     );
   }
+
   .atmos-sky,
   .arrival-stars {
     opacity: 0.4;
   }
 }
 
-/* ---------- Layout ---------- */
 .wrap {
   max-width: calc(1200px + var(--pad) * 2);
   margin: 0 auto;
@@ -592,6 +630,7 @@ html[data-section="contact"] {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gutter);
 }
+
 .aside {
   grid-column: 1 / span 5;
   position: sticky;
@@ -602,27 +641,30 @@ html[data-section="contact"] {
   display: flex;
   flex-direction: column;
 }
+
 .main {
   grid-column: 7 / span 6;
   padding-block: 96px 64px;
 }
 
-/* ---------- Identitas ---------- */
 .name {
   font: 400 clamp(48px, 5.2vw, 72px)/1 var(--serif);
   letter-spacing: -0.01em;
   color: var(--ink);
   text-wrap: balance;
 }
+
 .role {
   font: 500 18px/1.4 var(--sans);
   color: var(--ink);
   margin: 16px 0 0;
 }
+
 .intro {
   margin: 16px 0 0;
   max-width: 36ch;
 }
+
 .status {
   display: flex;
   align-items: center;
@@ -632,6 +674,7 @@ html[data-section="contact"] {
   line-height: 1.5;
   color: var(--muted);
 }
+
 .status i {
   width: 6px;
   height: 6px;
@@ -639,13 +682,12 @@ html[data-section="contact"] {
   background: var(--accent);
   flex: none;
 }
+
 .status b {
   font-weight: 500;
   color: var(--ink-2);
 }
 
-/* Foto profil: potret 4:5, hairline, radius-md. Bingkai menampilkan area wajah–bahu
-   (piksel 560–1080 × 310–960 dari foto 1600×1600) tanpa mengubah file aslinya. */
 .portrait {
   position: relative;
   margin: 0;
@@ -655,6 +697,7 @@ html[data-section="contact"] {
   border-radius: 8px;
   background: var(--surface);
 }
+
 .portrait img {
   position: absolute;
   left: -107.69%;
@@ -664,28 +707,33 @@ html[data-section="contact"] {
   height: auto;
   display: block;
 }
+
 .portrait--header {
   width: 120px;
   margin-bottom: 32px;
 }
+
 .portrait--about {
   display: none;
 }
+
 @media (min-width: 1024px) {
   .portrait--header {
     display: none;
   }
-  /* Pembuka About: judul di kiri sejajar tepi bawah foto di kanan; paragraf selebar kolom */
+
   #about {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 32px;
   }
+
   #about > .h2 {
     grid-column: 1;
     grid-row: 1;
     align-self: end;
   }
+
   #about > .portrait--about {
     display: block;
     grid-column: 2;
@@ -693,15 +741,16 @@ html[data-section="contact"] {
     width: 160px;
     margin-bottom: 40px;
   }
+
   #about > p {
     grid-column: 1 / -1;
   }
 }
 
-/* Navigasi samping (desktop) */
 .nav {
   margin-top: 64px;
 }
+
 .nav a {
   display: flex;
   align-items: center;
@@ -712,6 +761,7 @@ html[data-section="contact"] {
   color: var(--muted);
   transition: color var(--fast) var(--ease);
 }
+
 .nav a i {
   width: 7px;
   height: 7px;
@@ -721,19 +771,24 @@ html[data-section="contact"] {
     background var(--fast) var(--ease),
     border-color var(--fast) var(--ease);
 }
+
 .nav a:hover {
   color: var(--ink);
 }
+
 .nav a:hover i {
   border-color: var(--ink);
 }
+
 .nav a[aria-current="true"] {
   color: var(--ink);
 }
+
 .nav a[aria-current="true"] i {
   background: var(--accent);
   border-color: var(--accent);
 }
+
 .social {
   margin-top: auto;
   display: flex;
@@ -742,7 +797,6 @@ html[data-section="contact"] {
   padding-top: 32px;
 }
 
-/* ---------- Tautan & ikon ---------- */
 .link {
   display: inline-flex;
   align-items: center;
@@ -753,28 +807,32 @@ html[data-section="contact"] {
   color: var(--ink);
   transition: color var(--fast) var(--ease);
 }
+
 .icon {
   flex: none;
 }
+
 .link .icon,
 .ttl .icon {
   width: 14px;
   height: 14px;
   transition: transform var(--fast) var(--ease);
 }
+
 .link:hover {
   color: var(--accent);
 }
+
 .link:hover .icon,
 .ttl a:hover .icon {
   transform: translate(2px, -2px);
 }
 
-/* ---------- Section ---------- */
 .section {
   margin-bottom: 128px;
   scroll-margin-top: 24px;
 }
+
 .h2 {
   font: 400 36px/1.1 var(--serif);
   letter-spacing: -0.005em;
@@ -782,24 +840,22 @@ html[data-section="contact"] {
   margin: 0 0 40px;
   text-wrap: balance;
 }
+
 .h3 {
   font: 500 14px/1.4 var(--sans);
   color: var(--muted);
   margin: 48px 0 0;
 }
+
 .h3:first-of-type {
   margin-top: 0;
 }
+
 .lead {
   font-size: 18px;
   line-height: 1.6;
 }
 
-/* ---------- Entry: pengalaman, proyek, pendidikan ---------- */
-/* Tanggal di atas judul; konten memakai lebar penuh kolom (tanpa ruang kosong di bawah tanggal) */
-/* Padding entri disimpan di --pt/--pb: panel sorotan (hover desktop, sorotan baca di layar sentuh)
-   menghitung tepinya dari nilai ini, sehingga jaraknya ke konten selalu sama di setiap posisi entri
-   dan tidak pernah menutupi label grup di atasnya. */
 .entry {
   --pt: 32px;
   --pb: 32px;
@@ -809,13 +865,16 @@ html[data-section="contact"] {
   border-top: 1px solid var(--line);
   transition: opacity 300ms var(--ease);
 }
+
 .entry:first-child {
   border-top: 0;
   --pt: 0px;
 }
+
 .h3 + .entries > .entry:first-child {
   --pt: 24px;
 }
+
 .when {
   margin: 0 0 4px;
   font-size: 13px;
@@ -826,32 +885,32 @@ html[data-section="contact"] {
   white-space: nowrap;
 }
 
-/* Entri bertautan (proyek dengan link): seluruh entri bisa diklik */
 .entry--link .ttl a::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
 }
+
 .entry--link .ttl a:focus-visible {
   outline: none;
 }
+
 .entry--link .ttl a:focus-visible::after {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 8px;
 }
+
 .entry--link:hover .ttl a {
   color: var(--accent);
 }
+
 .entry--link:hover .ttl .icon {
   transform: translate(2px, -2px);
 }
 
-/* Desktop: entri dan baris skill yang di-hover diberi cahaya kecil yang mengikuti kursor
-   (posisi --mx/--my dari main.js), item lain meredup. */
 @media (min-width: 1024px) and (hover: hover) {
-  /* Panel: 16px di atas dan di bawah konten, 24px ke kiri-kanan */
   .entry::before,
   .skill::before {
     --oy: calc(var(--pt) - 16px);
@@ -874,19 +933,23 @@ html[data-section="contact"] {
     opacity: 0;
     transition: opacity 300ms var(--ease);
   }
+
   .skill::before {
     --pt: 20px;
     --pb: 20px;
   }
+
   html:not([data-tech]) .entries:has(> .entry:hover) > .entry:not(:hover),
   html:not([data-tech]) .skills:has(> .skill:hover) > .skill:not(:hover) {
     opacity: 0.5;
   }
+
   .entry:hover::before,
   .skill:hover::before {
     opacity: 1;
   }
 }
+
 .ttl {
   font: 500 17px/24px var(--sans);
   color: var(--ink);
@@ -895,37 +958,45 @@ html[data-section="contact"] {
   align-items: center;
   gap: 4px 10px;
 }
+
 .ttl a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   transition: color var(--fast) var(--ease);
 }
+
 .ttl a:hover {
   color: var(--accent);
 }
+
 .ttl .at {
   color: var(--ink-2);
   font-weight: 400;
 }
+
 .meta {
   font-size: 14px;
   line-height: 1.5;
   color: var(--muted);
   margin: 4px 0 0;
 }
+
 .desc {
   margin: 16px 0 0;
 }
+
 .pts {
   margin-top: 16px;
 }
+
 .pts li {
   position: relative;
   padding-left: 22px;
   margin-top: 10px;
   max-width: 38rem;
 }
+
 .pts li::before {
   content: "";
   position: absolute;
@@ -935,9 +1006,11 @@ html[data-section="contact"] {
   height: 1px;
   background: var(--line-strong);
 }
+
 .entry .link {
   margin-top: 8px;
 }
+
 .badge {
   font: 500 12px/1 var(--sans);
   color: var(--accent);
@@ -946,16 +1019,6 @@ html[data-section="contact"] {
   padding: 5px 10px;
 }
 
-/*
- * Teks panjang rata kanan-kiri di semua ukuran layar.
- * Tablet & desktop (≥ 640px): baris ±70 karakter, justify rapi TANPA pemenggalan kata;
- *   word-spacing sedikit dirapatkan (celah rata-rata 1,6× spasi Inter, bukan 1,9×).
- * Ponsel (< 640px): baris hanya ±40 karakter; tanpa pemenggalan celah bisa mencapai 10× spasi.
- *   Pemenggalan diizinkan secara terkontrol memakai kamus bahasa Inggris bawaan browser
- *   (butuh lang="en" pada <html>): hanya kata ≥ 7 huruf, minimal 3 huruf sebelum dan sesudah
- *   tanda hubung, maksimal 2 baris berturut-turut berakhir dengan tanda hubung.
- *   Nama produk yang ditebalkan (**...** / *...*) tidak pernah dipenggal.
- */
 .intro,
 .section p.lead,
 .section > p,
@@ -968,6 +1031,7 @@ html[data-section="contact"] {
   overflow-wrap: break-word;
   word-spacing: -0.06em;
 }
+
 @media (max-width: 639px) {
   .intro,
   .section p.lead,
@@ -983,19 +1047,20 @@ html[data-section="contact"] {
     hyphenate-limit-lines: 2;
     word-spacing: -0.04em;
   }
+
   :is(.intro, .section > p, .desc, .pts li) :is(strong, em) {
     hyphens: manual;
     -webkit-hyphens: manual;
   }
 }
 
-/* ---------- Tag ---------- */
 .tags {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 20px;
 }
+
 .tag {
   display: inline-flex;
   align-items: center;
@@ -1013,26 +1078,28 @@ html[data-section="contact"] {
     color var(--fast) var(--ease),
     border-color var(--fast) var(--ease);
 }
+
 .tag:hover {
   color: var(--ink);
   border-color: var(--line-strong);
 }
+
 .tag[aria-pressed="true"],
 .tag.is-hit {
   color: var(--ink);
   border-color: var(--accent);
 }
-/* Tag di entri proyek bertaut berada di atas lapisan tautan yang terentang */
+
 .entry--link .tags {
   position: relative;
   z-index: 2;
 }
 
-/* ---------- Arsip proyek ---------- */
 .archive {
   margin-top: 48px;
   border-top: 1px solid var(--line);
 }
+
 .archive summary {
   display: flex;
   align-items: center;
@@ -1045,33 +1112,40 @@ html[data-section="contact"] {
   color: var(--ink);
   transition: color var(--fast) var(--ease);
 }
+
 .archive summary::-webkit-details-marker {
   display: none;
 }
+
 .archive summary .count {
   font-size: 13px;
   color: var(--muted);
   font-weight: 400;
   margin-right: auto;
 }
+
 .archive summary .icon {
   width: 16px;
   height: 16px;
   color: var(--muted);
   transition: transform var(--base) var(--ease);
 }
+
 .archive[open] summary .icon {
   transform: rotate(45deg);
 }
+
 .archive summary:hover {
   color: var(--accent);
 }
+
 table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
   margin-top: 8px;
 }
+
 th {
   text-align: left;
   font-size: 13px;
@@ -1080,20 +1154,24 @@ th {
   padding: 12px 16px 12px 0;
   border-bottom: 1px solid var(--line-strong);
 }
+
 td {
   padding: 14px 16px 14px 0;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
   color: var(--muted);
 }
+
 td:first-child {
   font-variant-numeric: tabular-nums;
   width: 64px;
 }
+
 td:nth-child(2) {
   color: var(--ink);
   font-weight: 500;
 }
+
 td a {
   color: var(--ink-2);
   display: inline-flex;
@@ -1102,33 +1180,39 @@ td a {
   white-space: nowrap;
   transition: color var(--fast) var(--ease);
 }
+
 td a + a {
   margin-left: 12px;
 }
+
 tbody tr {
   transition: background var(--fast) var(--ease);
 }
+
 @media (hover: hover) {
   tbody tr:hover {
     background: var(--accent-wash);
   }
 }
+
 th:first-child,
 td:first-child {
   padding-left: 8px;
 }
+
 td a:hover {
   color: var(--accent);
 }
+
 td a .icon {
   width: 12px;
   height: 12px;
 }
 
-/* ---------- Skills ---------- */
 .skills {
   border-top: 1px solid var(--line);
 }
+
 .skill {
   position: relative;
   isolation: isolate;
@@ -1139,28 +1223,31 @@ td a .icon {
   padding-block: 20px;
   border-bottom: 1px solid var(--line);
 }
+
 .skill dt {
   font-size: 14px;
   font-weight: 500;
   color: var(--ink);
   line-height: 24px;
 }
+
 .skill dd {
   margin: 0;
   font-size: 15px;
   line-height: 24px;
   color: var(--ink-2);
 }
+
 .skill--muted dd {
   color: var(--muted);
 }
+
 .skill dd span:not(:last-child)::after {
   content: "·";
   margin-left: 0.5em;
   color: var(--muted);
 }
 
-/* ---------- Contact ---------- */
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -1168,6 +1255,7 @@ td a .icon {
   gap: 8px 28px;
   margin-top: 32px;
 }
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1186,17 +1274,21 @@ td a .icon {
     color var(--fast) var(--ease),
     border-color var(--fast) var(--ease);
 }
+
 .btn:hover {
   background: var(--accent);
   border-color: var(--accent);
 }
+
 .btn:active {
   transform: translateY(1px);
 }
+
 .btn .icon {
   width: 16px;
   height: 16px;
 }
+
 .mail {
   display: flex;
   align-items: center;
@@ -1205,6 +1297,7 @@ td a .icon {
   color: var(--muted);
   margin-top: 16px;
 }
+
 .copy,
 .palette-open {
   display: inline-flex;
@@ -1220,10 +1313,12 @@ td a .icon {
   color: var(--ink);
   transition: color var(--fast) var(--ease);
 }
+
 .copy:hover,
 .palette-open:hover {
   color: var(--accent);
 }
+
 kbd {
   display: inline-flex;
   align-items: center;
@@ -1237,7 +1332,6 @@ kbd {
   color: var(--muted);
 }
 
-/* Angka dampak (CMP-1) */
 .figures {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1246,12 +1340,14 @@ kbd {
   padding-top: 32px;
   border-top: 1px solid var(--line);
 }
+
 .figures dt {
   font: 400 36px/1 var(--serif);
   color: var(--ink);
   letter-spacing: -0.005em;
   font-variant-numeric: tabular-nums;
 }
+
 .figures dd {
   margin: 12px 0 0;
   font-size: 13px;
@@ -1259,13 +1355,14 @@ kbd {
   color: var(--muted);
 }
 
-/* Poin tambahan di balik "Show more" (CMP-2) */
 .pts-more {
   margin-top: 0;
 }
+
 .pts-more[hidden] {
   display: none;
 }
+
 .more-toggle {
   display: inline-flex;
   align-items: center;
@@ -1280,34 +1377,40 @@ kbd {
   color: var(--ink);
   transition: color var(--fast) var(--ease);
 }
+
 .more-toggle[hidden] {
   display: none;
 }
+
 .more-toggle:hover {
   color: var(--accent);
 }
+
 .more-toggle .icon {
   width: 14px;
   height: 14px;
   color: var(--muted);
   transition: transform var(--base) var(--ease);
 }
+
 .more-toggle[aria-expanded="true"] .icon {
   transform: rotate(45deg);
 }
 
-/* Sorotan teknologi: entri dan baris skill yang tidak memakai teknologi terpilih meredup */
 html[data-tech] .entry:not(.is-match),
 html[data-tech] .skill:not(.is-match) {
   opacity: 0.3;
 }
+
 .entry,
 .skill {
   transition: opacity 300ms var(--ease);
 }
+
 .skill dd span.is-hit {
   color: var(--accent);
 }
+
 .tech-bar,
 .toast {
   position: fixed;
@@ -1327,13 +1430,16 @@ html[data-tech] .skill:not(.is-match) {
   color: var(--ink-2);
   white-space: nowrap;
 }
+
 .tech-bar[hidden] {
   display: none;
 }
+
 .tech-bar-text b {
   font-weight: 500;
   color: var(--ink);
 }
+
 .tech-bar-clear {
   min-height: 28px;
   padding: 0 12px;
@@ -1347,24 +1453,27 @@ html[data-tech] .skill:not(.is-match) {
     color var(--fast) var(--ease),
     border-color var(--fast) var(--ease);
 }
+
 .tech-bar-clear:hover {
   color: var(--accent);
   border-color: var(--accent);
 }
+
 .toast {
   padding: 10px 18px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 200ms var(--ease);
 }
+
 .toast.is-on {
   opacity: 1;
 }
+
 .toast:empty {
   display: none;
 }
 
-/* Palet perintah (NAV-2) */
 .palette {
   width: min(560px, calc(100vw - 32px));
   max-height: min(520px, calc(100dvh - 120px));
@@ -1376,10 +1485,12 @@ html[data-tech] .skill:not(.is-match) {
   background: var(--surface);
   color: var(--ink-2);
 }
+
 .palette::backdrop {
   background: color-mix(in srgb, var(--bg) 72%, transparent);
   backdrop-filter: blur(6px);
 }
+
 .palette-field {
   display: flex;
   align-items: center;
@@ -1387,6 +1498,7 @@ html[data-tech] .skill:not(.is-match) {
   padding: 0 16px;
   border-bottom: 1px solid var(--line);
 }
+
 .palette-input {
   flex: 1;
   height: 56px;
@@ -1396,14 +1508,17 @@ html[data-tech] .skill:not(.is-match) {
   font: 400 16px/1 var(--sans);
   color: var(--ink);
 }
+
 .palette-input::placeholder {
   color: var(--muted);
 }
+
 .palette-list {
   max-height: 400px;
   overflow-y: auto;
   padding: 8px;
 }
+
 .palette-item {
   display: flex;
   align-items: center;
@@ -1416,17 +1531,21 @@ html[data-tech] .skill:not(.is-match) {
   font-size: 15px;
   color: var(--ink-2);
 }
+
 .palette-item[hidden] {
   display: none;
 }
+
 .palette-item[aria-selected="true"] {
   background: var(--accent-wash);
   color: var(--ink);
 }
+
 .palette-group {
   font-size: 13px;
   color: var(--muted);
 }
+
 .palette-empty {
   margin: 0;
   padding: 16px 20px 20px;
@@ -1434,13 +1553,7 @@ html[data-tech] .skill:not(.is-match) {
   color: var(--muted);
 }
 
-/* ---------- Padanan sentuh (GSM v1.5) ----------
- * Aktif di semua kondisi selain desktop lebar dengan hover (yang sudah punya efek hover).
- * - .is-reading: entri / baris skill yang sedang dibaca (tengah layar) diberi latar halus.
- * - .is-pressed: umpan balik selama elemen disentuh (pengganti hover).
- */
 @media not all and (min-width: 1024px) and (hover: hover) {
-  /* Panel: 12px di atas dan di bawah konten, 12px ke kiri-kanan */
   .entry::before,
   .skill::before {
     content: "";
@@ -1455,31 +1568,37 @@ html[data-tech] .skill:not(.is-match) {
     opacity: 0;
     transition: opacity 300ms var(--ease);
   }
+
   .skill::before {
     --pt: 20px;
     --pb: 20px;
   }
+
   .entry.is-reading::before,
   .skill.is-reading::before {
     opacity: 0.6;
   }
+
   .entry.is-pressed::before,
   .skill.is-pressed::before {
     opacity: 1;
     transition-duration: 80ms;
   }
 }
+
 .tag.is-pressed {
   color: var(--ink);
   border-color: var(--line-strong);
   transform: scale(0.96);
 }
+
 .tag {
   transition:
     color var(--fast) var(--ease),
     border-color var(--fast) var(--ease),
     transform var(--fast) var(--ease);
 }
+
 .link.is-pressed,
 .copy.is-pressed,
 .more-toggle.is-pressed,
@@ -1487,6 +1606,7 @@ html[data-tech] .skill:not(.is-match) {
 .ttl a.is-pressed {
   color: var(--accent);
 }
+
 .btn.is-pressed,
 .tech-bar-clear.is-pressed {
   background: var(--accent);
@@ -1495,15 +1615,14 @@ html[data-tech] .skill:not(.is-match) {
   transform: translateY(1px);
 }
 
-/* Konstelasi versi ponsel: titik tonggak di sepanjang garis progres bar section */
 .bar-stars {
   display: none;
 }
 
-/* Progres membaca di navigasi samping (SCR-4): garis di bawah titik terisi sesuai --p */
 .nav a {
   position: relative;
 }
+
 .nav a:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -1516,11 +1635,11 @@ html[data-tech] .skill:not(.is-match) {
   transform: scaleY(var(--p, 0));
 }
 
-/* Konstelasi interaktif: bintang tonggak yang sedang dibaca menyala; bisa diklik */
 .constellation-node {
   pointer-events: auto;
   cursor: pointer;
 }
+
 .constellation-node circle {
   transform-box: fill-box;
   transform-origin: center;
@@ -1528,16 +1647,17 @@ html[data-tech] .skill:not(.is-match) {
     transform 400ms var(--ease),
     opacity 400ms var(--ease);
 }
+
 .constellation-node:hover .constellation-halo,
 .constellation-node.is-active .constellation-halo {
   transform: scale(1.6);
   opacity: 0.12;
 }
+
 .constellation-node.is-active .constellation-star {
   opacity: 1;
 }
 
-/* ---------- Footer ---------- */
 .foot {
   border-top: 1px solid var(--line);
   padding-top: 24px;
@@ -1545,66 +1665,67 @@ html[data-tech] .skill:not(.is-match) {
   line-height: 1.6;
   color: var(--muted);
 }
+
 .foot p {
   margin: 0 0 4px;
 }
 
-/* ---------- Bar section (tablet & mobile) ---------- */
 .bar {
   display: none;
 }
 
-/* ---------- Motion (GSM v1.3) ----------
- * Keadaan dasar setiap elemen selalu "terlihat". Animasi hanya memakai keadaan awal
- * (fill-mode backwards/both), sehingga saat animasi dimatikan semua konten tampil utuh.
- */
-
-/* Entrance kolom identitas */
 .rise {
   animation: rise 700ms var(--ease) both;
 }
+
 .rise:nth-child(2) {
   animation-delay: 60ms;
 }
+
 .rise:nth-child(3) {
   animation-delay: 120ms;
 }
+
 .rise:nth-child(4) {
   animation-delay: 180ms;
 }
+
 .rise:nth-child(5) {
   animation-delay: 240ms;
 }
+
 @keyframes rise {
   from {
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: none;
   }
 }
 
-/* Nama: terbuka dari bawah lewat mask */
 .name.rise {
   animation-name: unveil;
 }
+
 @keyframes unveil {
   from {
     clip-path: inset(0 0 100% 0);
     transform: translateY(8px);
   }
+
   to {
     clip-path: inset(-20% -5% -20% -5%);
     transform: none;
   }
 }
 
-/* Denyut titik status: sekali setiap 4 detik */
 .status i {
   position: relative;
 }
+
 .status i::after {
   content: "";
   position: absolute;
@@ -1613,15 +1734,17 @@ html[data-tech] .skill:not(.is-match) {
   background: var(--accent);
   opacity: 0;
 }
-/* Denyut dipicu main.js setiap 5 detik (2.4 detik bergerak, sisanya diam) */
+
 .status i.is-pulsing::after {
   animation: pulse 2400ms var(--ease);
 }
+
 @keyframes pulse {
   0% {
     transform: scale(1);
     opacity: 0.5;
   }
+
   60%,
   100% {
     transform: scale(2.8);
@@ -1629,55 +1752,58 @@ html[data-tech] .skill:not(.is-match) {
   }
 }
 
-/* Kelip bintang: tiga kelompok bergiliran */
-/* Kelip: opacity diatur main.js 4× per detik (siklus 9 / 11 / 13 detik), bukan animasi 60 fps */
 .atmos-twinkle {
   will-change: opacity;
 }
 
-/* Konstelasi karier: garis tergambar, lalu bintang muncul satu per satu */
 .constellation-path {
   stroke-dasharray: 1;
   animation: draw 1600ms var(--ease) 400ms backwards;
 }
+
 @keyframes draw {
   from {
     stroke-dashoffset: 1;
   }
+
   to {
     stroke-dashoffset: 0;
   }
 }
+
 .constellation-node {
   animation: node-in 600ms var(--ease) backwards;
   animation-delay: calc(500ms + var(--i, 0) * 220ms);
 }
+
 @keyframes node-in {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
 }
 
-/* Reveal saat scroll (hanya jika JavaScript aktif; main.js memberi .is-in) */
 @media (prefers-reduced-motion: no-preference) {
   html.js .reveal:not(.is-in) {
     opacity: 0;
     transform: translateY(8px);
   }
+
   html.js:not(.reveal-ready) .reveal:not(.is-in) {
     animation: reveal-failsafe 0s 3s forwards;
   }
+
   html.js .reveal.is-in {
     animation: reveal 600ms var(--ease) var(--d, 0ms) backwards;
   }
 
-  /* Garis antar-entri tergambar dari kiri bersama reveal entrinya */
   html.js .entry.reveal:not(:first-child) {
     border-top-color: transparent;
   }
+
   html.js .entry.reveal:not(:first-child)::after {
     content: "";
     position: absolute;
@@ -1688,32 +1814,38 @@ html[data-tech] .skill:not(.is-match) {
     background: var(--line);
     transform-origin: left;
   }
+
   html.js .entry.reveal:not(.is-in):not(:first-child)::after {
     transform: scaleX(0);
   }
+
   html.js .entry.reveal.is-in:not(:first-child)::after {
     animation: line-draw 600ms var(--ease) var(--d, 0ms) backwards;
   }
 }
+
 @keyframes reveal {
   from {
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: none;
   }
 }
+
 @keyframes line-draw {
   from {
     transform: scaleX(0);
   }
+
   to {
     transform: scaleX(1);
   }
 }
-/* Pengaman: jika main.js tidak berjalan, konten tetap tampil setelah 3 detik */
+
 @keyframes reveal-failsafe {
   to {
     opacity: 1;
@@ -1721,13 +1853,13 @@ html[data-tech] .skill:not(.is-match) {
   }
 }
 
-/* Cetak: semua konten tampil, lapisan Atmosphere tidak ikut dicetak */
 @media print {
   .reveal {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
   }
+
   .atmos,
   .arrival,
   .constellation {
@@ -1735,7 +1867,6 @@ html[data-tech] .skill:not(.is-match) {
   }
 }
 
-/* Animasi berulang berhenti saat tab tidak terlihat */
 html.is-hidden .status i::after {
   animation-play-state: paused;
 }
@@ -1747,46 +1878,55 @@ html.is-hidden .status i::after {
     animation: none !important;
     transition: none !important;
   }
+
   html {
     scroll-behavior: auto;
   }
+
   .atmos-light {
     transform: none;
   }
+
   .atmos-lantern,
   .atmos-meteor {
     display: none !important;
   }
 }
 
-/* ---------- Tablet: 640–1023px ---------- */
 @media (max-width: 1023px) {
   html {
     scroll-padding-top: 76px;
   }
+
   .wrap {
     grid-template-columns: minmax(0, 1fr);
   }
+
   .aside,
   .main {
     grid-column: 1;
   }
+
   .aside {
     position: static;
     height: auto;
     padding-block: 72px 40px;
   }
+
   .aside .nav {
     display: none;
   }
+
   .social {
     margin-top: 24px;
     padding-top: 0;
   }
+
   .main {
     padding-top: 48px;
     max-width: 720px;
   }
+
   .bar {
     display: block;
     position: sticky;
@@ -1797,6 +1937,7 @@ html.is-hidden .status i::after {
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
   }
+
   .bar nav {
     position: relative;
     max-width: calc(720px + var(--pad) * 2);
@@ -1807,9 +1948,11 @@ html.is-hidden .status i::after {
     overflow-x: auto;
     scrollbar-width: none;
   }
+
   .bar nav::-webkit-scrollbar {
     display: none;
   }
+
   .bar a {
     flex: none;
     display: flex;
@@ -1822,16 +1965,20 @@ html.is-hidden .status i::after {
     margin-bottom: -1px;
     transition: color var(--fast) var(--ease);
   }
+
   .bar a:hover {
     color: var(--ink);
   }
+
   .bar a[aria-current="true"] {
     color: var(--ink);
     border-bottom-color: var(--accent);
   }
+
   .bar {
     --page: 0;
   }
+
   .bar::after {
     content: "";
     position: absolute;
@@ -1844,10 +1991,12 @@ html.is-hidden .status i::after {
     transform-origin: left;
     transform: scaleX(var(--page));
   }
+
   .tech-bar,
   .toast {
     bottom: 16px;
   }
+
   .bar-stars {
     display: block;
     position: absolute;
@@ -1857,6 +2006,7 @@ html.is-hidden .status i::after {
     height: 1px;
     pointer-events: none;
   }
+
   .bar-stars i {
     position: absolute;
     top: 0;
@@ -1871,65 +2021,79 @@ html.is-hidden .status i::after {
       transform 300ms var(--ease),
       opacity 300ms var(--ease);
   }
+
   .bar-stars i.is-current {
     background: var(--accent);
     opacity: 1;
   }
+
   .bar-stars i.is-active {
     opacity: 1;
     transform: scale(1.6);
   }
+
   .section {
     margin-bottom: 96px;
     scroll-margin-top: 76px;
   }
+
   .name {
     font-size: clamp(44px, 8vw, 60px);
   }
 }
 
-/* ---------- Mobile: 0–639px ---------- */
 @media (max-width: 639px) {
   .aside {
     padding-block: 56px 32px;
   }
+
   .portrait--header {
     width: 104px;
     margin-bottom: 24px;
   }
+
   .figures {
     gap: 16px;
     margin-top: 32px;
     padding-top: 24px;
   }
+
   .figures dt {
     font-size: 30px;
   }
+
   .h2 {
     font-size: 30px;
     margin-bottom: 32px;
   }
+
   .section {
     margin-bottom: 72px;
   }
+
   .skill {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 4px;
   }
+
   .lead {
     font-size: 17px;
   }
+
   table {
     font-size: 13px;
   }
+
   .stack thead {
     display: none;
   }
+
   .stack tr {
     display: grid;
     padding-block: 12px;
     border-bottom: 1px solid var(--line);
   }
+
   .stack td {
     display: flow-root;
     border: 0;
@@ -1937,6 +2101,7 @@ html.is-hidden .status i::after {
     padding-inline-start: 7em;
     width: auto;
   }
+
   .stack td::before {
     content: attr(data-label);
     float: inline-start;
@@ -1945,6 +2110,7 @@ html.is-hidden .status i::after {
     color: var(--muted);
     font-weight: 400;
   }
+
   .btn {
     width: 100%;
   }

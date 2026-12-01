@@ -1,13 +1,8 @@
 ---
-/**
- * Entry untuk Experience dan Education (GSM: tanpa kartu/latar).
- * Kolom tanggal 132px + konten: "Jabatan · Organisasi" → meta → poin → tag → sertifikat.
- * Posisi yang masih berjalan (period berisi "Present") diberi badge "Current".
- */
 import { inline, slug } from "../lib/format";
-import Tags from "./Tags.astro";
 import ExternalLink from "./ExternalLink.astro";
 import Icon from "./Icon.astro";
+import Tags from "./Tags.astro";
 
 interface Props {
   title: string;
@@ -29,7 +24,6 @@ const {
 } = Astro.props;
 const current = /present/i.test(period);
 const id = `entry-${slug(`${title} ${organization}`)}`;
-// Entri dengan lebih dari 5 poin: 4 poin pertama tampil, sisanya di balik "Show more"
 const VISIBLE = 4;
 const collapse = highlights.length > VISIBLE + 1;
 const shown = collapse ? highlights.slice(0, VISIBLE) : highlights;
@@ -40,28 +34,42 @@ const hidden = collapse ? highlights.slice(VISIBLE) : [];
   <p class="when">{period}</p>
   <div>
     <h3 class="ttl">
-      <span>{title} <span class="at">· {organization}</span></span>
+      <span>
+        {title} <span class="at">· {organization}</span>
+      </span>
       {current && <span class="badge">Current</span>}
     </h3>
     {description && <p class="meta" set:html={inline(description)} />}
     {highlights.length > 0 && (
       <ul class="pts">
-        {shown.map((h) => <li set:html={inline(h)} />)}
+        {shown.map((h) => (
+          <li set:html={inline(h)} />
+        ))}
       </ul>
     )}
     {collapse && (
       <>
-        <!-- Tanpa JavaScript semua poin tampil; main.js menyembunyikan sisanya di balik tombol -->
         <ul class="pts pts-more" id={`${id}-more`}>
-          {hidden.map((h) => <li set:html={inline(h)} />)}
+          {hidden.map((h) => (
+            <li set:html={inline(h)} />
+          ))}
         </ul>
-        <button type="button" class="more-toggle" aria-controls={`${id}-more`} aria-expanded="true" data-count={hidden.length} hidden>
+        <button
+          type="button"
+          class="more-toggle"
+          aria-controls={`${id}-more`}
+          aria-expanded="true"
+          data-count={hidden.length}
+          hidden
+        >
           <span class="more-label">Show less</span>
           <Icon name="plus" />
         </button>
       </>
     )}
     <Tags items={tags} />
-    {certificate && <ExternalLink href={certificate}>View certificate</ExternalLink>}
+    {certificate && (
+      <ExternalLink href={certificate}>View certificate</ExternalLink>
+    )}
   </div>
 </li>

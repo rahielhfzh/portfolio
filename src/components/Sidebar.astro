@@ -1,12 +1,8 @@
 ---
-/**
- * Kolom identitas: nama, headline, tagline, status posisi saat ini, navigasi samping, tautan.
- * Teks dari content/profile.yaml; status diturunkan dari pekerjaan "Present" di experience.yaml.
- */
 import { profile, currentJob } from "../lib/content";
 import { inline } from "../lib/format";
-import SocialLinks from "./SocialLinks.astro";
 import Portrait from "./Portrait.astro";
+import SocialLinks from "./SocialLinks.astro";
 
 interface Props {
   sections: { id: string; label: string }[];
@@ -15,7 +11,6 @@ const { sections } = Astro.props;
 ---
 
 <header class="aside">
-  <!-- Foto di atas nama untuk tablet & ponsel; di desktop foto tampil di section About -->
   <Portrait class="portrait--header rise" />
   <h1 class="name rise">{profile.name}</h1>
   <p class="role rise">{profile.headline}</p>
@@ -23,14 +18,21 @@ const { sections } = Astro.props;
   {currentJob && (
     <p class="status rise">
       <i aria-hidden="true"></i>
-      <span>Currently <b>{currentJob.role} at {currentJob.company}</b></span>
+      <span>
+        Currently{" "}
+        <b>
+          {currentJob.role} at {currentJob.company}
+        </b>
+      </span>
     </p>
   )}
 
-  <!-- Desktop saja; di bawah 1024px diganti bar section di atas halaman -->
   <nav class="nav" aria-label="Sections">
     {sections.map((s) => (
-      <a href={`#${s.id}`} data-section={s.id}><i aria-hidden="true"></i>{s.label}</a>
+      <a href={`#${s.id}`} data-section={s.id}>
+        <i aria-hidden="true"></i>
+        {s.label}
+      </a>
     ))}
   </nav>
 

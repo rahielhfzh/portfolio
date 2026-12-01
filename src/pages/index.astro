@@ -1,20 +1,17 @@
 ---
-/**
- * Halaman utama. File ini hanya menyusun urutan section.
- * Semua teks ada di folder content/ — lihat README.md bagian "Mengubah konten".
- * Tampilan mengikuti docs/GSM — Portfolio Rahiel Hafizh.md.
- */
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Sidebar from "../components/Sidebar.astro";
-import Section from "../components/Section.astro";
+import Arrival from "../components/Arrival.astro";
+import CommandPalette from "../components/CommandPalette.astro";
+import Constellation from "../components/Constellation.astro";
 import EntryCard from "../components/EntryCard.astro";
-import ProjectCard from "../components/ProjectCard.astro";
-import ProjectArchive from "../components/ProjectArchive.astro";
 import ExternalLink from "../components/ExternalLink.astro";
 import Icon from "../components/Icon.astro";
 import Portrait from "../components/Portrait.astro";
-import Constellation from "../components/Constellation.astro";
-import Arrival from "../components/Arrival.astro";
+import ProjectArchive from "../components/ProjectArchive.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import Section from "../components/Section.astro";
+import Sidebar from "../components/Sidebar.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
 import {
   profile,
   experience,
@@ -23,12 +20,9 @@ import {
   education,
 } from "../lib/content";
 import { inline, techKey } from "../lib/format";
-import CommandPalette from "../components/CommandPalette.astro";
-import ThemeToggle from "../components/ThemeToggle.astro";
 
 const featured = projects.filter((p) => p.featured);
 
-// Sub-bagian Education; yang kosong di content/education.yaml tidak ditampilkan
 const educationGroups = [
   { title: "Degree", items: education.degrees },
   { title: "Training programs", items: education.training },
@@ -51,7 +45,6 @@ const sections = [
     Skip to content
   </a>
 
-  <!-- Tablet & mobile: bar section yang menempel di atas -->
   <div class="bar">
     <nav aria-label="Sections">
       {sections.map((s) => (
@@ -182,7 +175,6 @@ const sections = [
   <Arrival />
   <CommandPalette sections={sections} />
 
-  <!-- Bilah sorotan teknologi dan notifikasi singkat (diisi main.js) -->
   <div class="tech-bar" role="status" aria-live="polite" hidden>
     <span class="tech-bar-text"></span>
     <button type="button" class="tech-bar-clear">

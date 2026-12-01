@@ -1,21 +1,4 @@
 ---
-/**
- * Lapisan Atmosphere (GSM v1.6, Observatory+). Elevasi −1, tidak menerima klik, aria-hidden.
- *
- * Susunan:
- * - .atmos-light / .atmos-horizon : cahaya verdigris (berpindah per section) dan cakrawala netral
- * - .atmos-galaxy                 : gambar galaksi (dibuat saat build, src/pages/galaxy.webp.ts),
- *                                   diredam di belakang kolom teks oleh mask yang tidak ikut berputar
- * - .atmos-sky                    : tiga lapis bintang + tiga kelompok bintang berkelip
- * - .atmos-lantern                : "senter": bintang redup yang hanya tampak di sekitar kursor (desktop)
- * - .atmos-meteor                 : bintang jatuh sesekali
- * - .atmos-grain                  : butiran
- * Galaksi dan bintang berada di dalam .atmos-rotor yang berputar sangat lambat mengelilingi pusat
- * layar, tempat inti galaksi berada.
- *
- * Bintang dimuat sebagai file SVG statis (/sky/*.svg, lihat src/lib/skyLayers.ts), bukan ribuan
- * elemen <circle> di HTML: halaman lebih ringan dan file bintang di-cache browser.
- */
 import { withBase } from "../lib/format";
 
 const sky = (name: string) => withBase(`sky/${name}.svg`);
@@ -26,18 +9,46 @@ const sky = (name: string) => withBase(`sky/${name}.svg`);
   <div class="atmos-horizon"></div>
   <div class="atmos-galaxy">
     <div class="atmos-rotor">
-      <img src={withBase("galaxy.webp")} alt="" width="1280" height="1280" decoding="async" fetchpriority="low" />
+      <img
+        src={withBase("galaxy.webp")}
+        alt=""
+        width="1280"
+        height="1280"
+        decoding="async"
+        fetchpriority="low"
+      />
     </div>
   </div>
   <div class="atmos-sky">
     <div class="atmos-rotor">
       <img src={sky("stars")} alt="" decoding="async" />
-      <img class="atmos-twinkle atmos-twinkle--0" src={sky("twinkle-0")} alt="" decoding="async" />
-      <img class="atmos-twinkle atmos-twinkle--1" src={sky("twinkle-1")} alt="" decoding="async" />
-      <img class="atmos-twinkle atmos-twinkle--2" src={sky("twinkle-2")} alt="" decoding="async" />
+      <img
+        class="atmos-twinkle atmos-twinkle--0"
+        src={sky("twinkle-0")}
+        alt=""
+        decoding="async"
+      />
+      <img
+        class="atmos-twinkle atmos-twinkle--1"
+        src={sky("twinkle-1")}
+        alt=""
+        decoding="async"
+      />
+      <img
+        class="atmos-twinkle atmos-twinkle--2"
+        src={sky("twinkle-2")}
+        alt=""
+        decoding="async"
+      />
     </div>
     <div class="atmos-lantern">
-      <img class="atmos-lantern-sky" src={sky("lantern")} alt="" decoding="async" loading="lazy" />
+      <img
+        class="atmos-lantern-sky"
+        src={sky("lantern")}
+        alt=""
+        decoding="async"
+        loading="lazy"
+      />
     </div>
   </div>
   <i class="atmos-meteor"></i>

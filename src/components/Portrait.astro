@@ -1,12 +1,7 @@
 ---
-/**
- * Foto profil (src/assets/img/profile.jpeg) dalam bingkai potret 4:5.
- * File asli tidak diubah: Astro hanya membuat versi WebP berukuran pas, dan bingkai
- * menampilkan area wajah–bahu lewat CSS (lihat .portrait di global.css).
- */
-import { Image } from "astro:assets";
 import photo from "../assets/img/profile.jpeg";
 import { profile } from "../lib/content";
+import { Image } from "astro:assets";
 
 interface Props {
   class?: string;
