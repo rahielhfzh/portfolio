@@ -1,3 +1,4 @@
+import certificatesRaw from "../../content/certificates.yaml";
 import educationRaw from "../../content/education.yaml";
 import experienceRaw from "../../content/experience.yaml";
 import profileRaw from "../../content/profile.yaml";
@@ -83,6 +84,15 @@ const educationSchema = z.strictObject({
   leadership: list(educationItem),
 });
 
+const certificatesSchema = z.array(
+  z.strictObject({
+    title: text,
+    image: text,
+    url,
+    issuer: text.default("Dicoding Indonesia"),
+  }),
+);
+
 function load<T extends z.ZodTypeAny>(
   file: string,
   schema: T,
@@ -108,9 +118,15 @@ export const projects = z
   .map((p, i) => load(`projects.yaml (project ke-${i + 1})`, projectSchema, p));
 export const skills = load("skills.yaml", skillsSchema, skillsRaw);
 export const education = load("education.yaml", educationSchema, educationRaw);
+export const certificates = load(
+  "certificates.yaml",
+  certificatesSchema,
+  certificatesRaw,
+);
 export const currentJob = experience.find((job) => /present/i.test(job.period));
 
 export type Project = (typeof projects)[number];
+export type Certificate = (typeof certificates)[number];
 export type EducationItem = z.infer<typeof educationItem>;
 
 export function storeLabel(href: string): string {

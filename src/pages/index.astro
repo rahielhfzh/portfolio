@@ -1,5 +1,6 @@
 ---
 import Arrival from "../components/Arrival.astro";
+import CertificateTeaser from "../components/CertificateTeaser.astro";
 import CommandPalette from "../components/CommandPalette.astro";
 import Constellation from "../components/Constellation.astro";
 import EntryCard from "../components/EntryCard.astro";
@@ -25,9 +26,9 @@ const featured = projects.filter((p) => p.featured);
 
 const educationGroups = [
   { title: "Degree", items: education.degrees },
-  { title: "Training programs", items: education.training },
+  { title: "MSIB (Magang & Studi Independen Bersertifikat)", items: education.training },
   { title: "Certifications", items: education.certifications },
-  { title: "Leadership & activities", items: education.leadership },
+  { title: "Leadership & Activities", items: education.leadership },
 ].filter((g) => g.items.length > 0);
 
 const sections = [
@@ -36,6 +37,7 @@ const sections = [
   { id: "projects", label: "Projects" },
   { id: "skills", label: "Skills" },
   { id: "education", label: "Education" },
+  { id: "certificate", label: "Certificate" },
   { id: "contact", label: "Contact" },
 ];
 ---
@@ -135,6 +137,10 @@ const sections = [
             </ol>
           </>
         ))}
+      </Section>
+
+      <Section id="certificate" title="Certificate">
+        <CertificateTeaser />
       </Section>
 
       <Section id="contact" title="Contact">

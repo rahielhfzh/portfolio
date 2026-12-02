@@ -1,21 +1,3 @@
-# =====================================================================
-#  EDUCATION — gelar, program pelatihan, sertifikasi, kepemimpinan
-# ---------------------------------------------------------------------
-#  Empat kelompok di bawah tampil sebagai sub-bagian section Education.
-#  Kelompok yang kosong ( [] ) otomatis disembunyikan.
-#
-#  Field yang dipakai:
-#    title         gelar, nama program, atau jabatan          (wajib)
-#    organization  kampus / penyelenggara / organisasi        (wajib)
-#    period        teks bebas, mis. "Aug 2023 — Jan 2024"     (wajib)
-#    description   satu baris di bawah judul
-#    certificate   URL sertifikat → muncul tombol "View certificate"
-#    highlights    poin-poin; boleh dihapus
-#    tags          daftar dalam kurung siku; boleh dihapus
-#
-#  Format teks: **tebal** dan *miring*.
-# =====================================================================
-
 degrees:
   - title: Bachelor of Informatics
     organization: Universitas Gunadarma
@@ -24,7 +6,7 @@ degrees:
 
 training:
   - title: Fullstack Developer
-    organization: Dicoding Indonesia (MSIB)
+    organization: Dicoding Indonesia
     period: Aug 2023 — Jan 2024
     # certificate: https://www.dicoding.com/certificates/...
     highlights:
@@ -41,7 +23,7 @@ training:
     tags: [Node.js, Express.js, Jenkins, Docker, JWT, OAuth, React.js, Redux]
 
   - title: Cloud Computing
-    organization: Bangkit Academy (MSIB)
+    organization: Bangkit Academy
     period: Feb — Jul 2023
     description: Led by Google, Tokopedia, Gojek, & Traveloka
     # certificate: https://...
@@ -69,11 +51,6 @@ training:
         IAM,
       ]
 
-# Sertifikasi lain. Contoh (hapus tanda # untuk mengaktifkan):
-#  - title: Associate Cloud Engineer
-#    organization: Google Cloud
-#    period: "2025"
-#    certificate: https://www.credly.com/badges/...
 certifications: []
 
 leadership:

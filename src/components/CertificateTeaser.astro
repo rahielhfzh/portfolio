@@ -1,0 +1,39 @@
+---
+import { Image } from "astro:assets";
+import { certificateItems } from "../lib/certificates";
+import { withBase } from "../lib/format";
+import Icon from "./Icon.astro";
+
+const preview = certificateItems.slice(0, 3);
+const issuers = [...new Set(certificateItems.map((c) => c.issuer))];
+---
+
+<a class="cert-teaser reveal" href={withBase("/certificates/")}>
+  <span class="cert-stack" aria-hidden="true">
+    {preview.map((c, i) => (
+      <Image
+        src={c.src}
+        alt=""
+        widths={[240, 480]}
+        sizes="200px"
+        format="webp"
+        quality={70}
+        loading="lazy"
+        decoding="async"
+        style={`--i:${i}`}
+      />
+    ))}
+  </span>
+  <span class="cert-teaser-body">
+    <span class="meta">
+      {certificateItems.length} certificates · {issuers.join(", ")}
+    </span>
+    <span class="cert-teaser-title">
+      View all certificates
+      <Icon name="right" />
+    </span>
+    <span class="meta">
+      Each one links to its official verification page.
+    </span>
+  </span>
+</a>

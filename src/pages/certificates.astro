@@ -1,0 +1,198 @@
+---
+import { Image, getImage } from "astro:assets";
+import Icon from "../components/Icon.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { certificateItems } from "../lib/certificates";
+import { profile } from "../lib/content";
+import { withBase } from "../lib/format";
+
+const issuers = [...new Set(certificateItems.map((c) => c.issuer))];
+
+const items = await Promise.all(
+  certificateItems.map(async (c) => ({
+    ...c,
+    full: (await getImage({ src: c.src, width: 1600, format: "webp" })).src,
+  })),
+);
+---
+
+<BaseLayout title={`Certificates · ${profile.name}`}>
+  <a class="skip" href="#gallery">Skip to certificates</a>
+
+  <div class="certs">
+    <header class="certs-head">
+      <nav class="certs-top" aria-label="Page">
+        <a class="link certs-back" href={withBase("/#certificate")}>
+          <Icon name="left" />
+          Back
+        </a>
+        <ThemeToggle />
+      </nav>
+      <p class="meta rise">
+        {issuers.join(", ")} · {items.length} certificates
+      </p>
+      <h1 class="name rise">Certificates</h1>
+      <p class="intro rise">
+        Course certificates I have earned. Select a certificate to open its
+        official verification page, or enlarge it to read the details.
+      </p>
+    </header>
+
+    <main id="gallery">
+      <ol class="cert-grid">
+        {items.map((c, i) => (
+          <li class="cert reveal">
+            <a
+              class="cert-link"
+              href={c.url}
+              target="_blank"
+              rel="noopener"
+              aria-describedby={`cert-verify-${i}`}
+            >
+              <span class="cert-frame">
+                <Image
+                  src={c.src}
+                  alt={`Certificate: ${c.title}`}
+                  widths={[400, 640, 960]}
+                  sizes="(min-width: 1200px) 380px, (min-width: 720px) 45vw, 92vw"
+                  format="webp"
+                  quality={78}
+                  loading={i < 6 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              </span>
+              <span class="cert-body">
+                <span class="cert-title">{c.title}</span>
+                <span class="cert-verify" id={`cert-verify-${i}`}>
+                  Visit on {new URL(c.url).hostname.replace(/^www\./, "")}
+                  <Icon name="arrow" />
+                </span>
+              </span>
+            </a>
+            <button
+              type="button"
+              class="cert-zoom"
+              data-index={i}
+              aria-label={`Enlarge ${c.title}`}
+            >
+              <Icon name="expand" />
+            </button>
+          </li>
+        ))}
+      </ol>
+    </main>
+
+    <footer class="foot certs-foot">
+      <p>
+        <a class="link" href={withBase("/")}>
+          <Icon name="left" />
+          Back
+        </a>
+      </p>
+      <p>© {new Date().getFullYear()} {profile.name}</p>
+    </footer>
+  </div>
+
+  <dialog class="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-bar">
+      <p class="viewer-count meta" aria-live="polite"></p>
+      <button type="button" class="viewer-btn" data-close aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </div>
+    <figure class="viewer-figure">
+      <img class="viewer-img" alt="" decoding="async" />
+      <figcaption>
+        <h2 class="viewer-title" id="viewer-title"></h2>
+        <a class="link viewer-verify" target="_blank" rel="noopener">
+          Verify certificate
+          <Icon name="arrow" />
+        </a>
+      </figcaption>
+    </figure>
+    <div class="viewer-nav">
+      <button
+        type="button"
+        class="viewer-btn"
+        data-step="-1"
+        aria-label="Previous certificate"
+      >
+        <Icon name="left" />
+      </button>
+      <button
+        type="button"
+        class="viewer-btn"
+        data-step="1"
+        aria-label="Next certificate"
+      >
+        <Icon name="right" />
+      </button>
+    </div>
+  </dialog>
+
+  <script
+    type="application/json"
+    id="cert-data"
+    set:html={JSON.stringify(
+      items.map((c) => ({ title: c.title, url: c.url, full: c.full })),
+    )}
+  />
+</BaseLayout>
+
+<script>
+  type Cert = { title: string; url: string; full: string };
+
+  const dialog = document.querySelector<HTMLDialogElement>(".viewer");
+  const dataEl = document.getElementById("cert-data");
+
+  if (dialog && dataEl && typeof dialog.showModal === "function") {
+    const certs: Cert[] = JSON.parse(dataEl.textContent || "[]");
+    const img = dialog.querySelector<HTMLImageElement>(".viewer-img")!;
+    const title = dialog.querySelector<HTMLElement>(".viewer-title")!;
+    const verify = dialog.querySelector<HTMLAnchorElement>(".viewer-verify")!;
+    const count = dialog.querySelector<HTMLElement>(".viewer-count")!;
+    let current = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      current = (i + certs.length) % certs.length;
+      const c = certs[current];
+      dialog.classList.add("is-loading");
+      img.onload = () => dialog.classList.remove("is-loading");
+      img.src = c.full;
+      img.alt = `Certificate: ${c.title}`;
+      title.textContent = c.title;
+      verify.href = c.url;
+      count.textContent = `${current + 1} / ${certs.length}`;
+    };
+
+    document.querySelectorAll<HTMLButtonElement>(".cert-zoom").forEach((b) =>
+      b.addEventListener("click", () => {
+        opener = b;
+        show(Number(b.dataset.index));
+        dialog.showModal();
+      }),
+    );
+
+    dialog.addEventListener("click", (ev) => {
+      const t = ev.target as HTMLElement;
+      const step = t.closest<HTMLElement>("[data-step]");
+      if (step) show(current + Number(step.dataset.step));
+      else if (t.closest("[data-close]") || t === dialog) dialog.close();
+    });
+
+    dialog.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowRight") show(current + 1);
+      else if (ev.key === "ArrowLeft") show(current - 1);
+    });
+
+    dialog.addEventListener("close", () => {
+      opener?.focus();
+    });
+  } else {
+    document
+      .querySelectorAll<HTMLElement>(".cert-zoom")
+      .forEach((b) => (b.hidden = true));
+  }
+</script>

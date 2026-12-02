@@ -30,7 +30,7 @@ const linkKeys = Object.keys(linkLabels) as (keyof typeof linkLabels)[];
             <td data-label="Made at">{p.madeAt}</td>
             <td data-label="Link">
               {links.length === 0
-                ? "—"
+                ? "Internal Project"
                 : links.map((k) => (
                     <a href={p.links[k]} target="_blank" rel="noopener">
                       {k === "store"
