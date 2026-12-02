@@ -916,10 +916,12 @@
 
   var formsCanvas = document.querySelector(".sky-forms");
 
-  if (formsCanvas && !reduceMotion) {
+  // With reduced motion the zodiacs are drawn still, fully formed.
+  if (formsCanvas) {
     var loadForms = function () {
       import("./formations.js").then(function (m) {
         m.initFormations(formsCanvas, {
+          reduced: reduceMotion,
           desktopMQ: desktopMQ,
           getLayout: function () {
             return layout;
@@ -932,8 +934,16 @@
       });
     };
 
-    if (document.readyState === "complete") loadForms();
-    else window.addEventListener("load", loadForms);
+    // Loaded after the page settles, in idle time, so it never competes
+    // with the first render.
+    var idleForms = function () {
+      if ("requestIdleCallback" in window)
+        window.requestIdleCallback(loadForms, { timeout: 2500 });
+      else setTimeout(loadForms, 600);
+    };
+
+    if (document.readyState === "complete") idleForms();
+    else window.addEventListener("load", idleForms);
   }
 
   if (!reduceMotion) {
