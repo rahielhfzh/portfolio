@@ -234,7 +234,7 @@ Gerak yang diizinkan (v1.3), semuanya hanya `opacity`, `transform`, atau `clip-p
 
 Panah eksternal bergeser 2px ke kanan-atas saat hover. Scroll ke anchor memakai smooth scroll.
 
-Tetap tidak diizinkan: parallax, scroll-jacking, dan gerak yang mengikuti posisi scroll secara kontinu. Efek kursor di luar entri hanya senter (v1.6). Animasi berulang hanya denyut status, kelip bintang, rotasi langit, bintang jatuh, dan galaksi spiral (v1.6).
+Tetap tidak diizinkan: parallax berbasis scroll, scroll-jacking, dan gerak yang mengikuti posisi scroll secara kontinu. Efek kursor di luar entri hanya senter dan kedalaman langit (v1.7). Animasi berulang hanya denyut status, kelip bintang, rotasi langit, hujan meteor, galaksi spiral, dan formasi galaksi per section (v1.7).
 
 Aturan teknis:
 
@@ -282,10 +282,13 @@ Semua posisi deterministik (seed tetap, dihitung saat build). Di desktop, langit
 | Elemen | Perilaku |
 | --- | --- |
 | Senter | Desktop dengan pointer presisi. Lingkaran 440px mengikuti kursor dan memperlihatkan 520 bintang redup yang tidak tampak di tempat lain. Tepi lembut (mask radial). Hilang saat kursor keluar jendela. |
-| Bintang jatuh | Garis 160px warna `atmos-star`, melesat ke kiri-bawah 460px dalam 900ms. Muncul acak setiap 15–40 detik (25–60 detik di < 1024px), di separuh atas layar. |
+| Hujan meteor (v1.7) | Garis warna `atmos-star` dengan kepala bercahaya 3px. Semua meteor memancar dari satu titik radian di luar kanan atas layar, sehingga terbaca sebagai satu hujan meteor. Panjang 90–190px, jarak 280–480px, 650–1050ms; meteor dekat radian lebih pendek (tampak dari depan). 12% meteor terang: 220–300px, tebal 1.5px, 1.1–1.4 detik. Muncul setiap 4.5–11 detik (7–16 detik di < 1024px, ukuran 70%); 22% berupa semburan 2–3 meteor berjarak 0.2–1.3 detik. Maksimal 3 sekaligus, di separuh atas layar. |
 | Intro konstelasi nama | Sekali per sesi browser, tema gelap. 15 bintang dari posisi acak berkumpul membentuk monogram "RH" (lebar 300px desktop, ≤ 240px ponsel) di kolom kosong tengah, garis tergambar, lalu bintang menyebar dan memudar. Total 3.6 detik. |
 | Galaksi spiral | Berpusat di tengah section Contact (desktop: di kolom kosong tengah). 1.300 partikel (560 di ponsel) pada dua lengan spiral logaritmik, miring 20°, rotasi diferensial (bagian dalam lebih cepat), ±30 fps. Wadahnya dimulai ±700px di atas Contact dan memudar landai (transparan → penuh pada 45% tinggi), sehingga spiral boleh meluas ke section di atasnya tanpa garis potong; radius hanya dibatasi dasar halaman. Inti bercahaya `ink` .035 hanya di desktop. Diukur ulang saat tinggi halaman atau lebar layar berubah. Hanya digambar saat terlihat. |
 | Peta keahlian | Saat sorotan teknologi aktif: garis vertikal `accent` (opasitas .55) di kiri kolom konten (desktop) atau 8px dari tepi layar (ponsel), dengan titik dan tanda di setiap entri dan baris skill yang cocok. Garis tergambar 900ms, titik muncul berurutan. Hilang saat sorotan dibatalkan. |
+
+| Formasi galaksi per section (v1.7) | Variasi dari galaksi spiral Contact dengan bahasa visual yang sama (kemiringan 0.42, rotasi −20°, dua warna dalam 8 tingkat alpha maks .54, partikel persegi 0.5–1.4px, rotasi diferensial, ±30 fps, inti `ink` .035 di desktop). About: nebula muda berupa gumpalan yang berputar pelan. Experience: spiral berbatang; batang berputar sebagai satu kesatuan. Projects: galaksi cincin dengan inti terang dan simpul pada cincin. Skills: gugus bola, bintang mengorbit di segala bidang. Education: spiral empat lengan. Certificate tidak punya formasi karena sudah berada di wilayah spiral Contact. Posisi: kolom kosong tengah (desktop) atau tengah layar (ponsel), dekat awal section (pusat = atas section + min(½ tinggi, radius + 240px)); radius maks 300px desktop, 40% lebar layar di ponsel. 1.300 partikel (560 di ponsel). Hanya formasi section aktif yang tampil, muncul dan memudar ±1 detik saat section berganti. Satu kanvas fixed setinggi viewport; hanya digambar saat formasi terlihat dan berhenti total jika tidak ada yang terlihat. |
+| Kedalaman langit (v1.7) | Desktop dengan pointer presisi. Lapisan bergeser berlawanan arah kursor dengan besar berbeda: galaksi 3px, bintang 6px, bintang kelip 11px, spiral dan formasi 8px. Gerak dihaluskan dan berhenti saat diam. Tidak mengikuti scroll. |
 
 Semua elemen ini tidak tampil di tema terang dan dengan `prefers-reduced-motion` (galaksi tetap tampil sebagai gambar diam).
 
@@ -452,7 +455,7 @@ Panel sorotan entri (hover desktop dan sorotan baca di layar sentuh) dihitung da
 | Bilah status / notifikasi | Tengah bawah, elevasi 2 | Latar `surface`, border `line-strong`, radius penuh, Inter 13px. Notifikasi hilang setelah 2.2 detik. Keduanya `role="status"`. |
 | Progres membaca | Navigasi samping (desktop) | Garis 1px `line-strong` di bawah setiap titik, terisi dari atas sesuai posisi baca di section tersebut |
 | Progres halaman | Bar section (tablet & ponsel) | Garis 1px `ink-2` opasitas 50% di tepi bawah bar, terisi dari kiri sesuai posisi di halaman |
-| Konstelasi interaktif | Kolom 6 desktop | Bintang tonggak yang entrinya sedang dibaca menyala (halo membesar); klik bintang untuk lompat ke entri. Tetap `aria-hidden`: entri yang sama terjangkau lewat navigasi biasa. |
+| Konstelasi interaktif | Kolom 6 desktop | Bintang tonggak yang entrinya sedang dibaca menyala (halo membesar) dan memancarkan satu cincin yang mengembang lalu memudar (1600ms, `accent` untuk posisi saat ini); klik bintang untuk lompat ke entri. Tetap `aria-hidden`: entri yang sama terjangkau lewat navigasi biasa. |
 | Palet perintah | Seluruh halaman | `/` atau Ctrl/⌘+K, atau tombol "Jump to a section" di footer. Dialog 560px, latar `surface`, border `line-strong`, radius 8px; backdrop `bg` 72% + blur 6px. Isi: section dan tautan (GitHub, LinkedIn, email, salin email). Panah atas/bawah, Enter, Escape. |
 | Salin email | Contact | Tombol teks "Copy" di samping alamat email; notifikasi "Email address copied" |
 | Angka dampak | Akhir section About | Grid 3 kolom; angka Instrument Serif 36px (ponsel 30px) `ink`; label 13px `muted`; hairline atas. Diambil dari `figures` di `profile.yaml`, hanya angka yang sudah tercatat di Experience. |
@@ -511,7 +514,7 @@ Larangan (berlaku untuk semua perubahan di masa depan):
 - Lebih dari satu primary button per halaman.
 - Tag berwarna aksen atau tag untuk soft skill.
 - Card berlatar atau border tebal.
-- Parallax, scroll-jacking, atau gerak selain yang ada di tabel bagian Motion.
+- Parallax berbasis scroll, scroll-jacking, atau gerak selain yang ada di tabel bagian Motion dan Atmosphere.
 
 Checklist QA sebelum rilis:
 

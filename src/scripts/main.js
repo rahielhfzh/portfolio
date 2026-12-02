@@ -518,44 +518,162 @@
           lantern.style.setProperty("--cx", lx + "px");
           lantern.style.setProperty("--cy", ly + "px");
           root.classList.add("lantern-on");
+          setDepthTarget(lx, ly);
         });
       },
       { passive: true },
     );
 
     document.addEventListener("pointerout", function (ev) {
-      if (!ev.relatedTarget) root.classList.remove("lantern-on");
+      if (ev.relatedTarget) return;
+      root.classList.remove("lantern-on");
+      depth.tx = depth.ty = 0;
+      runDepth();
     });
   }
 
-  var meteor = document.querySelector(".atmos-meteor");
+  // Depth: each sky layer shifts with the pointer by its own amount,
+  // so near stars drift further than far ones. Eased; idles when settled.
+  var depth = { x: 0, y: 0, tx: 0, ty: 0, raf: 0 };
+  var galaxyRotor = document.querySelector(".atmos-galaxy > .atmos-rotor");
+  var skyRotor = document.querySelector(".atmos-sky > .atmos-rotor");
+  var twinkleImgs = $$(".atmos-twinkle");
+  var skyAngle = 0;
 
-  if (meteor && !reduceMotion) {
-    var scheduleMeteor = function () {
-      var wait = desktopMQ.matches
-        ? 15000 + Math.random() * 25000
-        : 25000 + Math.random() * 35000;
-      setTimeout(flyMeteor, wait);
+  function setDepthTarget(x, y) {
+    depth.tx = (x / window.innerWidth - 0.5) * 2;
+    depth.ty = (y / window.innerHeight - 0.5) * 2;
+    runDepth();
+  }
+
+  function applyDepth() {
+    var x = depth.x,
+      y = depth.y;
+    var px = function (v) {
+      return v.toFixed(2) + "px";
     };
 
-    var flyMeteor = function () {
-      if (!document.hidden && isDark()) {
-        meteor.style.setProperty(
-          "--mx",
-          (45 + Math.random() * 50).toFixed(1) + "%",
-        );
-        meteor.style.setProperty(
-          "--my",
-          (4 + Math.random() * 30).toFixed(1) + "%",
-        );
-        meteor.classList.remove("is-flying");
-        void meteor.offsetWidth;
-        meteor.classList.add("is-flying");
+    if (galaxyRotor) {
+      galaxyRotor.style.setProperty("--dx", px(-x * 3));
+      galaxyRotor.style.setProperty("--dy", px(-y * 3));
+    }
+    if (skyRotor) {
+      skyRotor.style.setProperty("--dx", px(-x * 6));
+      skyRotor.style.setProperty("--dy", px(-y * 6));
+    }
+    if (twinkleImgs.length) {
+      // Twinkle layers sit inside the rotor; undo its rotation so the
+      // extra offset stays in screen space.
+      var c = Math.cos(-skyAngle),
+        s = Math.sin(-skyAngle);
+      var ex = -x * 5,
+        ey = -y * 5;
+      var t =
+        "translate3d(" +
+        px(ex * c - ey * s) +
+        "," +
+        px(ex * s + ey * c) +
+        ",0)";
+      twinkleImgs.forEach(function (el) {
+        el.style.transform = t;
+      });
+    }
+  }
+
+  function runDepth() {
+    if (depth.raf || reduceMotion) return;
+
+    depth.raf = window.requestAnimationFrame(function step() {
+      depth.x += (depth.tx - depth.x) * 0.05;
+      depth.y += (depth.ty - depth.y) * 0.05;
+
+      var settled =
+        Math.abs(depth.tx - depth.x) < 0.002 &&
+        Math.abs(depth.ty - depth.y) < 0.002;
+      if (settled) {
+        depth.x = depth.tx;
+        depth.y = depth.ty;
       }
-      scheduleMeteor();
+
+      applyDepth();
+      depth.raf = settled ? 0 : window.requestAnimationFrame(step);
+    });
+  }
+
+  // Meteor shower: every meteor streams away from one radiant at the
+  // top right, so the sky reads as a single shower. Occasional bursts.
+  var meteors = $$(".atmos-meteor");
+
+  if (meteors.length && !reduceMotion) {
+    meteors.forEach(function (m) {
+      m.addEventListener("animationend", function () {
+        m.classList.remove("is-flying");
+      });
+    });
+
+    var rand = function (a, b) {
+      return a + Math.random() * (b - a);
     };
 
-    setTimeout(flyMeteor, 6000);
+    var launch = function () {
+      var m = meteors.filter(function (el) {
+        return !el.classList.contains("is-flying");
+      })[0];
+      if (!m) return;
+
+      var W = window.innerWidth,
+        H = window.innerHeight;
+      var desk = desktopMQ.matches;
+      var rx = W * 1.05,
+        ry = -H * 0.25;
+      var x = W * rand(desk ? 0.3 : 0.1, 0.96);
+      var y = H * rand(0.03, desk ? 0.48 : 0.4);
+      var ang = Math.atan2(y - ry, x - rx) + rand(-0.06, 0.06);
+      var bright = Math.random() < 0.12;
+      // Meteors near the radiant look foreshortened: shorter, slower travel.
+      var reach = Math.min(
+        Math.max(Math.hypot(x - rx, y - ry) / (W * 0.7), 0.5),
+        1,
+      );
+      var scale = (desk ? 1 : 0.7) * reach;
+
+      m.style.setProperty("--mx", x.toFixed(0) + "px");
+      m.style.setProperty("--my", y.toFixed(0) + "px");
+      m.style.setProperty(
+        "--ma",
+        ((ang * 180) / Math.PI + 180).toFixed(1) + "deg",
+      );
+      m.style.setProperty(
+        "--ml",
+        ((bright ? rand(220, 300) : rand(90, 190)) * scale).toFixed(0) + "px",
+      );
+      m.style.setProperty(
+        "--md",
+        ((bright ? rand(520, 680) : rand(280, 480)) * scale).toFixed(0) + "px",
+      );
+      m.style.setProperty(
+        "--mt",
+        (bright ? rand(1100, 1400) : rand(650, 1050)).toFixed(0) + "ms",
+      );
+      m.style.setProperty("--mh", bright ? "1.5px" : "1px");
+      m.style.setProperty("--mo", (bright ? 1 : rand(0.55, 0.9)).toFixed(2));
+      m.classList.add("is-flying");
+    };
+
+    var shower = function () {
+      if (!document.hidden && isDark()) {
+        launch();
+        if (Math.random() < 0.22) {
+          setTimeout(launch, rand(180, 520));
+          if (Math.random() < 0.4) setTimeout(launch, rand(700, 1300));
+        }
+      }
+
+      var desk = desktopMQ.matches;
+      setTimeout(shower, desk ? rand(4500, 11000) : rand(7000, 16000));
+    };
+
+    setTimeout(shower, 2200);
   }
 
   (function playIntro() {
@@ -784,6 +902,9 @@
               return layout;
             },
             isDark: isDark,
+            getDepth: function () {
+              return depth;
+            },
           });
         });
       },
@@ -791,6 +912,28 @@
     );
 
     spiralWatch.observe(contactSec);
+  }
+
+  var formsCanvas = document.querySelector(".sky-forms");
+
+  if (formsCanvas && !reduceMotion) {
+    var loadForms = function () {
+      import("./formations.js").then(function (m) {
+        m.initFormations(formsCanvas, {
+          desktopMQ: desktopMQ,
+          getLayout: function () {
+            return layout;
+          },
+          isDark: isDark,
+          getDepth: function () {
+            return depth;
+          },
+        });
+      });
+    };
+
+    if (document.readyState === "complete") loadForms();
+    else window.addEventListener("load", loadForms);
   }
 
   if (!reduceMotion) {
@@ -808,6 +951,8 @@
       var t = (performance.now() - t0Sky) / 1000;
 
       if (tick % 4 === 0) {
+        skyAngle = ((t / 10800) * 2 * Math.PI) % (2 * Math.PI);
+        if (depth.x || depth.y) applyDepth();
         var angle = ((t / 10800) * 360).toFixed(3) + "deg";
         rotors.forEach(function (r) {
           r.style.setProperty("--sky-angle", angle);

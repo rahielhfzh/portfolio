@@ -3,7 +3,8 @@ export function initSpiral(zone, contactSec, opts) {
   var sctx = spiral.getContext("2d");
   var desktopMQ = opts.desktopMQ,
     getLayout = opts.getLayout,
-    isDark = opts.isDark;
+    isDark = opts.isDark,
+    getDepth = opts.getDepth;
 
   var groups = [],
     sw = 0,
@@ -102,12 +103,18 @@ export function initSpiral(zone, contactSec, opts) {
       var t = (now - sStart) / 1000;
       sctx.clearRect(0, 0, sw, sh);
 
+      var dp = getDepth ? getDepth() : null;
+      var ox = dp ? -dp.x * 8 : 0,
+        oy = dp ? -dp.y * 8 : 0;
+      var cx = scx + ox,
+        cy = scy + oy;
+
       if (sDesk) {
-        var grad = sctx.createRadialGradient(scx, scy, 0, scx, scy, sR * 0.22);
+        var grad = sctx.createRadialGradient(cx, cy, 0, cx, cy, sR * 0.22);
         grad.addColorStop(0, "rgba(236, 233, 226, 0.035)");
         grad.addColorStop(1, "rgba(236, 233, 226, 0)");
         sctx.fillStyle = grad;
-        sctx.fillRect(scx - sR, scy - sR, sR * 2, sR * 2);
+        sctx.fillRect(cx - sR, cy - sR, sR * 2, sR * 2);
       }
 
       for (var gi = 0; gi < groups.length; gi++) {
@@ -122,8 +129,8 @@ export function initSpiral(zone, contactSec, opts) {
             y = g.r[i] * Math.sin(ang) * TILT;
 
           sctx.fillRect(
-            scx + x * cosR - y * sinR,
-            scy + x * sinR + y * cosR,
+            cx + x * cosR - y * sinR,
+            cy + x * sinR + y * cosR,
             g.s[i],
             g.s[i],
           );

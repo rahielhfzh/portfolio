@@ -181,13 +181,13 @@ body {
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"])
-    :is(.atmos-galaxy, .atmos-sky, .arrival-stars, .contact-sky) {
+    :is(.atmos-galaxy, .atmos-sky, .arrival-stars, .contact-sky, .sky-forms) {
     display: none;
   }
 }
 
 :root[data-theme="light"]
-  :is(.atmos-galaxy, .atmos-sky, .arrival-stars, .contact-sky) {
+  :is(.atmos-galaxy, .atmos-sky, .arrival-stars, .contact-sky, .sky-forms) {
   display: none;
 }
 
@@ -353,37 +353,65 @@ html.lantern-on .atmos-lantern {
   position: absolute;
   left: var(--mx, 70%);
   top: var(--my, 10%);
-  width: 160px;
-  height: 1px;
-  background: linear-gradient(to right, var(--atmos-star), transparent);
+  width: var(--ml, 160px);
+  height: var(--mh, 1px);
+  margin-top: calc(var(--mh, 1px) / -2);
+  background: linear-gradient(
+    to right,
+    var(--atmos-star),
+    color-mix(in srgb, var(--atmos-star) 35%, transparent) 28%,
+    transparent
+  );
   border-radius: 1px;
   opacity: 0;
   transform-origin: left center;
-  transform: rotate(-32deg);
+  transform: rotate(var(--ma, -32deg));
+  pointer-events: none;
+}
+
+.atmos-meteor::before {
+  content: "";
+  position: absolute;
+  left: -1.5px;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 50%;
+  background: var(--atmos-star);
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--atmos-star) 45%, transparent);
 }
 
 .atmos-meteor.is-flying {
-  animation: meteor 900ms cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+  animation: meteor var(--mt, 900ms) cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
 
 @keyframes meteor {
   0% {
     opacity: 0;
-    transform: rotate(-32deg) translateX(0) scaleX(0.4);
+    transform: rotate(var(--ma, -32deg)) translateX(0) scaleX(0.3);
   }
 
   12% {
-    opacity: 0.9;
+    opacity: var(--mo, 0.9);
   }
 
   70% {
-    opacity: 0.7;
+    opacity: calc(var(--mo, 0.9) * 0.75);
   }
 
   100% {
     opacity: 0;
-    transform: rotate(-32deg) translateX(-460px) scaleX(1);
+    transform: rotate(var(--ma, -32deg)) translateX(calc(var(--md, 460px) * -1))
+      scaleX(1);
   }
+}
+
+.atmos-galaxy > .atmos-rotor,
+.atmos-sky > .atmos-rotor {
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0)
+    rotate(var(--sky-angle, 0deg));
 }
 
 html[data-section="experience"] {
@@ -480,6 +508,19 @@ html[data-section="contact"] {
   height: 100%;
 }
 
+.sky-forms {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.sky-forms[hidden] {
+  display: none;
+}
+
 .arrival-stars {
   fill: var(--atmos-star);
 }
@@ -523,6 +564,33 @@ html[data-section="contact"] {
 .constellation-node.is-current .constellation-halo {
   fill: var(--accent);
   opacity: 0.14;
+}
+
+.constellation-ring {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 0.8;
+  opacity: 0;
+}
+
+.constellation-node.is-current .constellation-ring {
+  stroke: var(--accent);
+}
+
+.constellation-node.is-active .constellation-ring {
+  animation: ring 1600ms var(--ease);
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.55;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
 }
 
 .atmos-intro {
@@ -2304,6 +2372,7 @@ html[data-tech] .skill:not(.is-match) {
 
   .atmos,
   .arrival,
+  .sky-forms,
   .constellation {
     display: none !important;
   }
@@ -2332,6 +2401,12 @@ html.is-hidden .status i::after {
   .atmos-lantern,
   .atmos-meteor {
     display: none !important;
+  }
+
+  .atmos-galaxy > .atmos-rotor,
+  .atmos-sky > .atmos-rotor {
+    --dx: 0 !important;
+    --dy: 0 !important;
   }
 }
 

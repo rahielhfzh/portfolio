@@ -69,6 +69,7 @@ const path = nodes.map((n, i) => `${i ? "L" : "M"}${n.x} ${n.y}`).join(" ");
         data-target={n.target}
       >
         <title>{n.label} ({n.period})</title>
+        <circle class="constellation-ring" cx={n.x} cy={n.y} r="7" />
         <circle class="constellation-halo" cx={n.x} cy={n.y} r="7" />
         <circle class="constellation-star" cx={n.x} cy={n.y} r="2.5" />
       </g>
