@@ -1,33 +1,4 @@
-// Zodiac formations for the sections above Contact, in the same visual
-// language as the Contact spiral (spiral.js): square particles in two colours
-// and eight alpha levels, slow differential motion, ~30 fps, drawn only while
-// visible. Each zodiac is made of particles, not lines:
-//   - every star is a small knot of particles turning around a bright core
-//     that twinkles,
-//   - every constellation line is a stream of particles flowing between stars,
-//   - a figure (the lion, the bull, the archer, the twins, the maiden) is
-//     traced in fainter verdigris particles around the real star pattern,
-//   - a faint two-armed dust disk turns behind it all.
-// When a section becomes active its zodiac assembles in stages: the stars
-// ignite one after another along the pattern, each line draws itself from
-// a lit star to the next, then the figure gathers out of the dust along its
-// outline. Once formed, a soft glow travels along the figure and a few parts
-// move in character (the lion's mane breathes, the archer's arrow flies).
-// Stays light: no trigonometry per particle (shared transforms per star,
-// line, figure part and dust band), typed arrays, lazy build, adaptive
-// particle count, smaller budget on low-end or data-saving devices. With
-// prefers-reduced-motion the finished figure is drawn still, without
-// assembly, twinkle or motion.
-
-// Stars: [x, y, magnitude] in a unit box (y down); magnitude 2 = brightest,
-// -1 = faint cluster member. Lines join star indices.
-// Figure parts are polylines in the same box (c: [x, y, r] is a circle,
-// ring: a spiked arc, see partPoints) with
-// an optional motion: sway (turns around pivot), breathe (scales around
-// pivot), pulse (particles swell); amp, period in seconds, phase in radians.
-// spark: a bright streak that travels from -> to every period seconds.
 var ZODIAC = {
-  // About: Leo, the lion's sickle and body.
   about: {
     stars: [
       [-0.3, 0.3, 2],
@@ -53,12 +24,9 @@ var ZODIAC = {
       [6, 8],
     ],
     figure: [
-      // Mane around the sickle, breathing.
       { ring: [-0.44, -0.3, 0.33, 0.25, 40, -160, 9], breathe: [-0.44, -0.3, 0.035, 6] },
       { ring: [-0.44, -0.3, 0.21, 0.17, 30, -150, 6], breathe: [-0.44, -0.3, 0.035, 6] },
-      // Muzzle and jaw.
       { pts: [[-0.76, -0.4], [-0.84, -0.3], [-0.8, -0.2], [-0.68, -0.16], [-0.6, -0.08]] },
-      // Chest and front leg.
       { pts: [[-0.6, -0.08], [-0.5, 0.06], [-0.44, 0.24], [-0.42, 0.42], [-0.44, 0.6], [-0.32, 0.6], [-0.3, 0.42]] },
       // Back to the haunch at Denebola.
       { pts: [[-0.14, -0.3], [0.06, -0.24], [0.32, -0.2], [0.54, -0.1], [0.68, 0.04]] },

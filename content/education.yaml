@@ -8,7 +8,6 @@ training:
   - title: Fullstack Developer
     organization: Dicoding Indonesia
     period: Aug 2023 — Jan 2024
-    # certificate: https://www.dicoding.com/certificates/...
     highlights:
       - >-
         Designed a scalable Node.js and Express.js backend with caching and payload load balancing for low-latency, highly available operations.
@@ -26,7 +25,6 @@ training:
     organization: Bangkit Academy
     period: Feb — Jul 2023
     description: Led by Google, Tokopedia, Gojek, & Traveloka
-    # certificate: https://...
     highlights:
       - >-
         Automated cloud infrastructure provisioning with Terraform for repeatable, version-controlled environments and multi-region scaling.

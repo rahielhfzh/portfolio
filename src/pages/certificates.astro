@@ -12,9 +12,19 @@ const issuers = [...new Set(certificateItems.map((c) => c.issuer))];
 const items = await Promise.all(
   certificateItems.map(async (c) => ({
     ...c,
-    full: (await getImage({ src: c.src, width: 1600, format: "webp" })).src,
+    full: (
+      await getImage({
+        src: c.src,
+        width: Math.min(1600, c.src.width),
+        format: "webp",
+      })
+    ).src,
   })),
 );
+
+// Landscape and portrait certificates never share a row.
+const isPortrait = (i: number) => items[i].src.height > items[i].src.width;
+const startsRow = (i: number) => i > 0 && isPortrait(i) !== isPortrait(i - 1);
 ---
 
 <BaseLayout title={`Certificates · ${profile.name}`}>
@@ -37,45 +47,57 @@ const items = await Promise.all(
 
     <main id="gallery">
       <ol class="cert-grid">
-        {items.map((c, i) => (
-          <li class="cert reveal">
-            <a
-              class="cert-link"
-              href={c.url}
-              target="_blank"
-              rel="noopener"
-              aria-describedby={`cert-verify-${i}`}
+        {items.map((c, i) => {
+          const Card = c.url ? "a" : "div";
+          const link = c.url && {
+            href: c.url,
+            target: "_blank",
+            rel: "noopener",
+            "aria-describedby": `cert-verify-${i}`,
+          };
+          return (
+            <li
+              class:list={["cert", "reveal", { "cert--row": startsRow(i) }]}
+              style={`--ratio:${c.src.width} / ${c.src.height}`}
             >
-              <span class="cert-frame">
-                <Image
-                  src={c.src}
-                  alt={`Certificate: ${c.title}`}
-                  widths={[400, 640, 960]}
-                  sizes="(min-width: 1200px) 380px, (min-width: 720px) 45vw, 92vw"
-                  format="webp"
-                  quality={78}
-                  loading={i < 6 ? "eager" : "lazy"}
-                  decoding="async"
-                />
-              </span>
-              <span class="cert-body">
-                <span class="cert-title">{c.title}</span>
-                <span class="cert-verify" id={`cert-verify-${i}`}>
-                  Visit on {new URL(c.url).hostname.replace(/^www\./, "")}
-                  <Icon name="arrow" />
+              <Card class="cert-link" {...link}>
+                <span class="cert-frame">
+                  <Image
+                    src={c.src}
+                    alt={`Certificate: ${c.title}`}
+                    widths={[400, 640, 960]}
+                    sizes="(min-width: 1200px) 380px, (min-width: 720px) 45vw, 92vw"
+                    format="webp"
+                    quality={78}
+                    loading={i < 6 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
                 </span>
-              </span>
-            </a>
-            <button
-              type="button"
-              class="cert-zoom"
-              data-index={i}
-              aria-label={`Enlarge ${c.title}`}
-            >
-              <Icon name="expand" />
-            </button>
-          </li>
-        ))}
+                <span class="cert-body">
+                  <span class="cert-title">{c.title}</span>
+                  <span class="cert-verify" id={`cert-verify-${i}`}>
+                    {c.url ? (
+                      <>
+                        Visit on {new URL(c.url).hostname.replace(/^www\./, "")}
+                        <Icon name="arrow" />
+                      </>
+                    ) : (
+                      c.issuer
+                    )}
+                  </span>
+                </span>
+              </Card>
+              <button
+                type="button"
+                class="cert-zoom"
+                data-index={i}
+                aria-label={`Enlarge ${c.title}`}
+              >
+                <Icon name="expand" />
+              </button>
+            </li>
+          );
+        })}
       </ol>
     </main>
 
@@ -105,6 +127,7 @@ const items = await Promise.all(
           Verify certificate
           <Icon name="arrow" />
         </a>
+        <p class="viewer-issuer meta" hidden></p>
       </figcaption>
     </figure>
     <div class="viewer-nav">
@@ -131,13 +154,25 @@ const items = await Promise.all(
     type="application/json"
     id="cert-data"
     set:html={JSON.stringify(
-      items.map((c) => ({ title: c.title, url: c.url, full: c.full })),
+      items.map((c) => ({
+        title: c.title,
+        url: c.url,
+        issuer: c.issuer,
+        full: c.full,
+        ratio: `${c.src.width} / ${c.src.height}`,
+      })),
     )}
   />
 </BaseLayout>
 
 <script>
-  type Cert = { title: string; url: string; full: string };
+  type Cert = {
+    title: string;
+    url?: string;
+    issuer: string;
+    full: string;
+    ratio: string;
+  };
 
   const dialog = document.querySelector<HTMLDialogElement>(".viewer");
   const dataEl = document.getElementById("cert-data");
@@ -147,6 +182,7 @@ const items = await Promise.all(
     const img = dialog.querySelector<HTMLImageElement>(".viewer-img")!;
     const title = dialog.querySelector<HTMLElement>(".viewer-title")!;
     const verify = dialog.querySelector<HTMLAnchorElement>(".viewer-verify")!;
+    const issuer = dialog.querySelector<HTMLElement>(".viewer-issuer")!;
     const count = dialog.querySelector<HTMLElement>(".viewer-count")!;
     let current = 0;
     let opener: HTMLElement | null = null;
@@ -156,10 +192,15 @@ const items = await Promise.all(
       const c = certs[current];
       dialog.classList.add("is-loading");
       img.onload = () => dialog.classList.remove("is-loading");
+      img.style.aspectRatio = c.ratio;
       img.src = c.full;
       img.alt = `Certificate: ${c.title}`;
       title.textContent = c.title;
-      verify.href = c.url;
+      if (c.url) verify.href = c.url;
+      else verify.removeAttribute("href");
+      verify.hidden = !c.url;
+      issuer.textContent = c.issuer;
+      issuer.hidden = !!c.url;
       count.textContent = `${current + 1} / ${certs.length}`;
     };
 
@@ -169,6 +210,13 @@ const items = await Promise.all(
         show(Number(b.dataset.index));
         dialog.showModal();
       }),
+    );
+
+    // Cards without an external link open the viewer instead.
+    document.querySelectorAll<HTMLElement>("div.cert-link").forEach((card) =>
+      card.addEventListener("click", () =>
+        card.parentElement!.querySelector<HTMLElement>(".cert-zoom")!.click(),
+      ),
     );
 
     dialog.addEventListener("click", (ev) => {

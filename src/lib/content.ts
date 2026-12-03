@@ -85,12 +85,18 @@ const educationSchema = z.strictObject({
 });
 
 const certificatesSchema = z.array(
-  z.strictObject({
-    title: text,
-    image: text,
-    url,
-    issuer: text.default("Dicoding Indonesia"),
-  }),
+  z
+    .strictObject({
+      title: text,
+      image: text,
+      url: url.optional(),
+      issuer: text.optional(),
+    })
+    .refine((c) => c.url || c.issuer, {
+      path: ["issuer"],
+      message: "wajib diisi untuk sertifikat tanpa url",
+    })
+    .transform((c) => ({ ...c, issuer: c.issuer ?? "Dicoding Indonesia" })),
 );
 
 function load<T extends z.ZodTypeAny>(

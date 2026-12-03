@@ -1,18 +1,3 @@
-# =====================================================================
-#  CERTIFICATES — galeri di halaman /certificates
-# ---------------------------------------------------------------------
-#  Section "Certificate" di halaman utama hanya berisi tautan ke halaman
-#  galeri; semua sertifikat tampil di halaman /certificates.
-#
-#  Field yang dipakai:
-#    title   judul persis seperti tertulis di sertifikat        (wajib)
-#    image   nama file di src/assets/img/certificate/           (wajib)
-#    url     tautan validasi sertifikat, diawali https://       (wajib)
-#    issuer  penyelenggara; default "Dicoding Indonesia"
-#
-#  Urutan di file ini = urutan tampil di galeri.
-# =====================================================================
-
 - title: "Architecting on AWS (Membangun Arsitektur Cloud di AWS)"
   image: "Architecting on AWS (Membangun Arsitektur Cloud di AWS).png"
   url: https://www.dicoding.com/certificates/6RPN4780QX2M
@@ -124,3 +109,39 @@
 - title: "Menjadi Google Cloud Engineer"
   image: "Menjadi Google Cloud Engineer.png"
   url: https://www.dicoding.com/certificates/1RXY66D4KZVM
+
+- title: "Basic Web Application Design"
+  image: "Basic Web Application Design.jpg"
+  issuer: "Universitas Gunadarma"
+
+- title: "Basic Web Application Development"
+  image: "Basic Web Application Development.jpg"
+  issuer: "Universitas Gunadarma"
+
+- title: "Building Website using HTML5"
+  image: "Building Website using HTML5.jpg"
+  issuer: "Universitas Gunadarma"
+
+- title: "Fundamental Desktop Programming"
+  image: "Fundamental Desktop Programming.jpg"
+  issuer: "Universitas Gunadarma"
+
+- title: "Fundamental Server OS"
+  image: "Fundamental Server OS.jpg"
+  issuer: "Universitas Gunadarma"
+
+- title: "Java Programming for Beginner"
+  image: "Java Programming for Beginner.jpg"
+  issuer: "Universitas Gunadarma"
+
+- title: "Java Programming for Intermediate"
+  image: "Java Programming for Intermediate.jpg"
+  issuer: "Universitas Gunadarma"
+
+- title: "Visual Basic .NET for Beginner"
+  image: "Visual Basic .NET for Beginner.jpg"
+  issuer: "Universitas Gunadarma"
+
+- title: "Visual Basic .NET for Intermediate"
+  image: "Visual Basic .NET for Intermediate.jpg"
+  issuer: "Universitas Gunadarma"

@@ -1,8 +1,6 @@
 ---
-import Arrival from "../components/Arrival.astro";
 import CertificateTeaser from "../components/CertificateTeaser.astro";
 import CommandPalette from "../components/CommandPalette.astro";
-import Constellation from "../components/Constellation.astro";
 import EntryCard from "../components/EntryCard.astro";
 import ExternalLink from "../components/ExternalLink.astro";
 import Icon from "../components/Icon.astro";
@@ -59,7 +57,6 @@ const sections = [
 
   <div class="wrap">
     <Sidebar sections={sections} />
-    <Constellation />
 
     <main id="content" class="main">
       <Section id="about" title="About">
@@ -178,7 +175,6 @@ const sections = [
       </footer>
     </main>
   </div>
-  <Arrival />
   <CommandPalette sections={sections} />
 
   <div class="tech-bar" role="status" aria-live="polite" hidden>
