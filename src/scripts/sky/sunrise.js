@@ -1,12 +1,23 @@
 // Sunrise: a clear morning. At the top of the page the sun is just leaving
 // the horizon; scrolling lets it climb through clouds, balloons, a kite,
-// birds and paper planes until the sky is fully awake.
+// birds and paper planes until the sky is fully awake. Below, three hills
+// carry windmills, a little train, an observatory, a cottage and a lake.
+//
+// Every motion is a pure function of the scene clock (see the helpers in
+// math.js), so each loop runs on without a reset or a visible jump. Screen
+// visitors keep to their own height bands and share timetables where their
+// paths would cross, so they never collide.
 import {
   TAU,
+  bell,
+  breathe,
   clamp,
+  cycle,
   drawAt,
+  edges,
   fbm,
   glow,
+  hash,
   makeCanvas,
   mix,
   rng,
@@ -33,9 +44,15 @@ import bladesUrl from "../../assets/sky/windmill-blades.svg?url";
 import windmillUrl from "../../assets/sky/windmill.svg?url";
 import zeppelinUrl from "../../assets/sky/zeppelin.svg?url";
 
+const INK = "#4a5f62";
+
 export function createScene(view, onAsset) {
   const haloWarm = glow("255,206,150", [[0, 0.95], [0.2, 0.6], [0.5, 0.2], [1, 0]]);
   const haloSoft = glow("255,247,228", [[0, 1], [0.3, 0.65], [1, 0]]);
+  const mote = glow("255,222,160", [[0, 1], [0.25, 0.55], [1, 0]]);
+  const smoke = glow("214,206,198", [[0, 0.9], [0.4, 0.45], [1, 0]]);
+  const flare = glow("255,170,90", [[0, 1], [0.3, 0.55], [1, 0]]);
+  const spark = glow("255,255,250", [[0, 1], [0.15, 0.8], [0.4, 0.2], [1, 0]]);
   const disc = sprite(120, 120, (g) => {
     const grad = g.createLinearGradient(0, 4, 0, 116);
     grad.addColorStop(0, "#fff3d6");
@@ -46,6 +63,7 @@ export function createScene(view, onAsset) {
     g.fill();
   });
   const rays = paintRays();
+  const seedArt = paintSeed();
   const balloons = [
     paintBalloon("#2b6a5b", "#f4ead8", "#8ec3b5"),
     paintBalloon("#e58f6a", "#fbe6cf", "#f3b98f"),
@@ -84,6 +102,8 @@ export function createScene(view, onAsset) {
   let v = view;
   let field = [];
   let hills = [];
+  let motes = [];
+  let seeds = [];
 
   function resize(next) {
     v = next;
@@ -112,6 +132,24 @@ export function createScene(view, onAsset) {
       seed,
       img: paintHill(color, base, seed),
     }));
+    // Morning light motes: the sunrise answer to the twinkling stars.
+    motes = Array.from({ length: v.desk ? 44 : 22 }, () => ({
+      x: r(),
+      y: r(),
+      size: 4 + r() * 7,
+      period: 2.6 + r() * 3,
+      phase: r() * 10,
+      rise: 3 + r() * 6,
+      depth: 0.2 + r() * 0.5,
+    }));
+    // Dandelion seeds riding the breeze.
+    seeds = Array.from({ length: v.desk ? 9 : 5 }, (_, i) => ({
+      x: (i + r() * 0.6) / (v.desk ? 9 : 5),
+      y: 0.35 + r() * 0.5,
+      speed: 14 + r() * 12,
+      size: 14 + r() * 8,
+      phase: r() * TAU,
+    }));
   }
 
   function paintHill(color, base, seed) {
@@ -134,6 +172,7 @@ export function createScene(view, onAsset) {
 
   const sy = (wy, f) => (wy - f.cam) * v.H + (1 - f.enter) * v.H * 0.12;
   const seen = (y, r) => y > -r && y < v.H + r;
+  const wrap = (a, n) => ((a % n) + n) % n;
 
   function drawSun(g, f) {
     const R = v.desk ? clamp(v.H * 0.09, 58, 92) : clamp(v.W * 0.13, 44, 76);
@@ -151,16 +190,16 @@ export function createScene(view, onAsset) {
     // Thin halo rings: the morning echo of the orbits in the midnight sky.
     g.lineWidth = 1;
     [1.75, 2.6, 3.7].forEach((k, i) => {
-      const breathe = 1 + Math.sin(f.t * 0.35 - i * 0.9) * 0.02;
+      const grow = 1 + Math.sin(f.t * 0.35 - i * 0.9) * 0.02;
       g.globalAlpha = f.enter * (0.75 - i * 0.2);
       g.strokeStyle = "#e9ab7c";
       g.beginPath();
-      g.arc(x, y, R * k * breathe, 0, TAU);
+      g.arc(x, y, R * k * grow, 0, TAU);
       g.stroke();
       const a = f.t * (0.12 - i * 0.03) + i * 2.2;
       g.fillStyle = i === 1 ? "#2b6a5b" : "#e08e5e";
       g.beginPath();
-      g.arc(x + Math.cos(a) * R * k * breathe, y + Math.sin(a) * R * k * breathe, 2.4, 0, TAU);
+      g.arc(x + Math.cos(a) * R * k * grow, y + Math.sin(a) * R * k * grow, 2.4, 0, TAU);
       g.fill();
     });
     g.globalAlpha = f.enter * 0.5;
@@ -171,6 +210,20 @@ export function createScene(view, onAsset) {
     drawAt(g, haloSoft, x, y, R * 8);
     g.globalAlpha = f.enter * (0.35 + 0.45 * warm);
     drawAt(g, haloWarm, x, y, big * 1.25, big * 0.8);
+    g.globalAlpha = 1;
+  }
+
+  // Light motes drift slowly upward and twinkle in turn; they wrap round the
+  // screen, so the field never runs out. Back pass: behind clouds and hills.
+  function drawMotes(g, f) {
+    motes.forEach((m) => {
+      const y = wrap(m.y * v.H - f.t * m.rise - f.cam * v.H * 0.3 * m.depth, v.H + 40) - 20;
+      const x = m.x * v.W + Math.sin(f.t * 0.25 + m.phase) * 12 - f.px * 8 * m.depth;
+      const tw = Math.pow(breathe(f.t, m.period, m.phase), 2);
+      if (tw < 0.03) return;
+      g.globalAlpha = f.enter * 0.55 * tw;
+      drawAt(g, mote, x, y, m.size * (0.7 + 0.5 * tw));
+    });
     g.globalAlpha = 1;
   }
 
@@ -202,23 +255,40 @@ export function createScene(view, onAsset) {
       const y = v.H - h + f.cam * v.H * 0.35 * l.depth + (1 - f.enter) * h * 0.5;
       if (y > v.H) return;
       g.globalAlpha = f.enter;
-      // Windmills stand on the middle hill, in front of it and behind the
-      // nearest one (this pass paints nearest first, underneath).
+      // This pass paints nearest first, underneath: the objects on a hill
+      // go first, then the mist lying on it, then the hill itself.
       if (l.depth === 0.7) drawWindmills(g, f, l, y, h);
       if (l.depth === 0.7) drawTrain(g, f, l, y, h);
       if (l.depth === 1) drawShore(g, f, l, y, h);
       if (l.depth === 0.5) drawObservatory(g, f, l, y, h);
+      if (l.depth < 1) drawMist(g, f, l, y, h);
       g.globalAlpha = f.enter;
       g.drawImage(l.img, -30 - f.px * 10 * l.depth, y, v.W + 60, h + 2);
     });
     g.globalAlpha = 1;
   }
 
+  // Morning mist: soft bands drifting along the foot of the far hills,
+  // thickening and thinning slowly. Each band wraps off one edge and back
+  // in at the other, so the drift never ends.
+  function drawMist(g, f, hill, top, h) {
+    const w = v.W * (v.desk ? 0.42 : 0.7);
+    const span = v.W + w;
+    const line = top + h - v.H * hill.base;
+    for (let i = 0; i < 3; i++) {
+      const x = wrap(i * (span / 3) + f.t * (5 + i * 2) * (hill.depth + 0.3), span) - w / 2;
+      const y = line + (i - 1) * 9 + Math.sin(f.t * 0.2 + i * 2 + hill.seed) * 4;
+      g.globalAlpha = f.enter * (0.3 + 0.3 * breathe(f.t, 12, i * 4 + hill.seed));
+      drawAt(g, haloSoft, x, y, w, 34 + i * 6);
+    }
+  }
+
+  // S2 Windmills on the middle hill: all turn the same way at the same
+  // constant rate (a turn every 5.7 s), each a little out of step.
   function drawWindmills(g, f, hill, top, h) {
     const wm = art.use("windmill", f);
     if (!wm) return;
     const [tower, blades] = wm.a;
-    const shift = -30 - f.px * 10 * hill.depth;
     const spots = v.desk
       ? [
           [v.gapX - 46, 0.95],
@@ -229,91 +299,142 @@ export function createScene(view, onAsset) {
           [v.W * 0.14, 0.7],
           [v.W * 0.86, 0.6],
         ];
+    const turn = (f.t / 5.7) * TAU;
     spots.forEach(([x, size], i) => {
-      const local = x - shift;
-      const ground =
-        top + h - v.H * (hill.base + (fbm(local / 260 + hill.seed, hill.seed, 0, 4) - 0.5) * 0.2);
+      const ground = groundAt(hill, top, h, x, f);
       const s = (v.desk ? 0.62 : 0.46) * size;
       g.globalAlpha = f.enter * wm.k;
-      drawAt(g, blades, x, ground + (26 - 124) * s, 140 * s, 140 * s, f.t * 1.1 + i * 0.8);
+      drawAt(g, blades, x, ground + (26 - 124) * s, 140 * s, 140 * s, turn + [0, 0.55, 1.2][i]);
       g.drawImage(tower, x - 35 * s, ground - 124 * s, 70 * s, 130 * s);
     });
   }
 
-  // Zeppelin: the morning echo of the ring station.
+  // S1 Zeppelin, the morning echo of the ring station: it cruises left to
+  // right along its height, bobbing gently and pitching with the bob as if
+  // riding the breeze; the propeller turns constantly. 30 s across, then a
+  // 6 s pause off screen.
   function drawZeppelin(g, f) {
     const z = art.use("zeppelin", f);
+    const pass = cycle(f.t, 36, 0, 30);
     const s = v.desk ? 0.85 : 0.55;
-    const y = sy(1.75, f) + Math.sin(f.t * 0.3) * 10 - f.py * 12;
-    if (!z || !seen(y, 120 * s)) return;
-    const x = (v.desk ? v.gapX : v.W * 0.6) + Math.sin(f.t * 0.07) * 30 - f.px * 12;
+    const bob = (f.t / 6) * TAU;
+    const y = sy(1.75, f) + Math.sin(bob) * 8 - f.py * 12;
+    if (!z || !pass || !seen(y, 120 * s)) return;
+    const x = mix(-150 * s, v.W + 150 * s, pass.k) - f.px * 12;
     g.save();
     g.globalAlpha = f.enter * z.k;
     g.translate(x, y);
-    g.rotate(Math.sin(f.t * 0.25) * 0.03);
+    g.rotate(Math.cos(bob) * 0.028 + Math.sin((f.t / 13) * TAU) * 0.012);
     g.scale(s, s);
     g.drawImage(z.a, -130, -55, 260, 110);
     // The propeller behind the gondola, a spinning blur.
-    const spin = Math.abs(Math.cos(f.t * 20));
+    const spin = Math.abs(Math.cos((f.t * TAU) * 5));
     g.fillStyle = "rgba(122,106,90,0.55)";
     g.beginPath();
     g.ellipse(-22, 39, 1.6, 9 * spin + 1, 0, 0, TAU);
     g.fill();
     g.restore();
+    g.globalAlpha = 1;
   }
 
-  function drawWhaleAt(g, f, it, x, y, s, facing) {
+  // Gull silhouette, shared by the island gulls; `flap` runs -1..1.
+  function gull(g, x, y, w, flap) {
+    g.beginPath();
+    g.moveTo(x - w, y - flap * w * 0.55);
+    g.quadraticCurveTo(x - w * 0.45, y - w * 0.38 - flap * w * 0.33, x, y);
+    g.quadraticCurveTo(x + w * 0.45, y - w * 0.38 - flap * w * 0.33, x + w, y - flap * w * 0.55);
+    g.stroke();
+  }
+
+  // S9 Floating island at the right edge, rising and sinking very slowly.
+  // A thin waterfall spills off its lip, gulls circle it (passing behind
+  // and in front), and a cloud whale swims back and forth beside it with a
+  // soft undulation, its tail beating against the body's phase. The whale
+  // turns round in place at each end instead of flipping.
+  function drawIsland(g, f) {
+    const isl = art.use("island", f);
+    const s = v.desk ? 0.62 : 0.44;
+    const y = sy(2.7, f) + Math.sin((f.t / 10) * TAU) * 5 - f.py * 6;
+    if (!isl || !seen(y, 300 * s)) return;
+    const x = (v.desk ? Math.max(v.right + 70 * s, v.W - 72 * s) : v.W * 0.8) - f.px * 6;
+    const a = f.enter * isl.k;
+    const birds = [0, 1, 2].map((i) => {
+      const ang = (f.t / 16) * TAU + (i * TAU) / 3;
+      return {
+        x: x + Math.cos(ang) * 175 * s,
+        y: y - 60 * s + Math.sin(ang) * 30 * s + Math.sin(f.t * 0.8 + i) * 4,
+        z: Math.sin(ang),
+        flap: Math.sin(f.t * 7 + i * 2) * (0.4 + 0.6 * breathe(f.t, 4, i * 1.3)),
+      };
+    });
+    g.strokeStyle = "#6f8587";
+    g.lineCap = "round";
+    g.lineWidth = 1.4;
+    const drawGulls = (front) =>
+      birds.forEach((b) => {
+        if (b.z >= 0 !== front) return;
+        g.globalAlpha = a * (front ? 0.85 : 0.5);
+        gull(g, b.x, b.y, (7 + b.z * 1.5) * (v.desk ? 1 : 0.8), b.flap);
+      });
+    drawGulls(false);
+
+    const wh = art.use("whale", f);
+    if (wh) {
+      const ph = (f.t / 38) * TAU;
+      const swim = (f.t / 6) * TAU;
+      g.globalAlpha = f.enter * wh.k * 0.9;
+      drawWhaleAt(
+        g,
+        wh,
+        x - (150 + (0.5 + 0.5 * Math.sin(ph)) * 220) * s,
+        y - 120 * s + Math.sin(ph * 2) * 14 * s + Math.sin(swim) * 5 * s,
+        s * 0.7,
+        clamp(-Math.cos(ph) * 4, -1, 1),
+        swim,
+      );
+    }
+
+    g.globalAlpha = a * 0.92;
+    g.drawImage(isl.a, x - 110 * s, y - 100 * s, 220 * s, 200 * s);
+    // Waterfall off the left lip: dashes stream down, fading as they fall.
+    const lx = x - 94 * s;
+    const ly = y - 27 * s;
+    const fall = 96 * s;
+    const water = g.createLinearGradient(0, ly, 0, ly + fall);
+    water.addColorStop(0, "rgba(150,198,214,0.95)");
+    water.addColorStop(1, "rgba(150,198,214,0)");
+    g.strokeStyle = water;
+    g.setLineDash([5 * s + 2, 4 * s + 2]);
+    [0, 1].forEach((i) => {
+      g.lineWidth = (2.2 - i * 0.8) * (v.desk ? 1 : 0.8);
+      g.lineDashOffset = -f.t * (34 + i * 9);
+      g.globalAlpha = a * (0.8 - i * 0.3);
+      g.beginPath();
+      g.moveTo(lx + i * 2.5, ly);
+      g.quadraticCurveTo(lx - 6 * s + i * 2, ly + fall * 0.4, lx - 8 * s + i * 3, ly + fall);
+      g.stroke();
+    });
+    g.setLineDash([]);
+    g.globalAlpha = a * (0.35 + 0.25 * breathe(f.t, 2.4));
+    drawAt(g, haloSoft, lx - 7 * s, ly + fall * 0.85, 34 * s, 18 * s);
+    drawGulls(true);
+    g.globalAlpha = 1;
+  }
+
+  function drawWhaleAt(g, it, x, y, s, facing, swim) {
     const [body, tail] = it.a;
     g.save();
     g.translate(x, y);
+    g.rotate(Math.cos(swim) * 0.04);
     g.scale(s * facing, s);
     g.translate(-160, -70);
     g.save();
     g.translate(40, 70);
-    g.rotate(Math.sin(f.t * 0.9) * 0.18);
+    g.rotate(-Math.sin(swim + 0.6) * 0.2);
     g.drawImage(tail, -86, -50, 90, 100);
     g.restore();
     g.drawImage(body, 0, 0, 320, 140);
     g.restore();
-  }
-
-  // Floating island at the right edge (the sun owns the middle gap), with
-  // a cloud whale swimming back and forth beside it, far and hazy.
-  function drawIsland(g, f) {
-    const isl = art.use("island", f);
-    const s = v.desk ? 0.62 : 0.44;
-    const y = sy(2.7, f) + Math.sin(f.t * 0.4) * 8 - f.py * 6;
-    if (!isl || !seen(y, 300 * s)) return;
-    const x = (v.desk ? Math.max(v.right + 70 * s, v.W - 72 * s) : v.W * 0.8) - f.px * 6;
-    g.globalAlpha = f.enter * isl.k * 0.92;
-    g.drawImage(isl.a, x - 110 * s, y - 100 * s, 220 * s, 200 * s);
-    const wh = art.use("whale", f);
-    if (wh) {
-      const a = f.t * 0.05 + 0.6;
-      g.globalAlpha = f.enter * wh.k * 0.9;
-      drawWhaleAt(
-        g,
-        f,
-        wh,
-        x - (150 + (0.5 + 0.5 * Math.sin(a)) * 220) * s,
-        y - 120 * s + Math.sin(a * 2) * 18 * s,
-        s * 0.7,
-        Math.cos(a) >= 0 ? -1 : 1,
-      );
-    }
-    g.globalAlpha = 1;
-  }
-
-  // When an object first came into view, in real seconds; forgotten once it
-  // leaves, so its short show plays again on the next visit.
-  const firsts = {};
-  function since(name, f, shown) {
-    if (!shown) {
-      delete firsts[name];
-      return -1;
-    }
-    if (firsts[name] === undefined) firsts[name] = f.real;
-    return f.real - firsts[name];
   }
 
   // Ground height of a hill at screen x (the same profile paintHill draws).
@@ -326,128 +447,243 @@ export function createScene(view, onAsset) {
   // These sit in the back pass, which paints nearest first: each object's
   // front parts are drawn before what lies behind them.
 
-  // Observatory on the far hill: the dome turns a little, then rests.
+  // S3 Observatory on the far hill: the dome turns round its axis without
+  // stopping (one turn every 22 s). The slit and the telescope peeking from
+  // it travel with the dome, narrowing toward the edges and passing round
+  // the back, so the telescope seems to scan the sky.
   function drawObservatory(g, f, hill, top, h) {
     const ob = art.use("observatory", f);
-    const age = since("observatory", f, !!ob && shownTop(top));
-    if (age < 0) return;
+    if (!ob || !shownTop(top)) return;
     const s = v.desk ? 0.6 : 0.45;
     const x = v.desk ? Math.max(v.left / 2, 60) : v.W * 0.42;
     const y = groundAt(hill, top, h, x, f) + 4 * s;
-    const turn = mix(-7, 8, smooth(0.3, 2.6, age));
+    const th = (f.t / 22) * TAU;
+    const facing = Math.cos(th);
+    const sx = 45 + Math.sin(th) * 27;
+    const show = smooth(0, 0.3, facing);
     g.save();
     g.translate(x, y);
     g.scale(s, s);
     g.translate(-45, -78);
+    if (show > 0.01) {
+      g.globalAlpha = f.enter * ob.k * show;
+      g.strokeStyle = "#8aa0ae";
+      g.lineWidth = 5 * (0.5 + 0.5 * facing);
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(sx, 24);
+      g.lineTo(sx + 6 + Math.sin(th) * 10, 6);
+      g.stroke();
+      g.save();
+      g.beginPath();
+      g.arc(45, 42, 34, Math.PI, TAU);
+      g.clip();
+      g.fillStyle = "#9fb2c0";
+      g.fillRect(sx - 5 * facing, 4, 10 * facing, 40);
+      g.restore();
+    }
     g.globalAlpha = f.enter * ob.k;
-    // Telescope peeking out of the slit.
-    g.strokeStyle = "#8aa0ae";
-    g.lineWidth = 5;
-    g.lineCap = "round";
-    g.beginPath();
-    g.moveTo(45 + turn, 24);
-    g.lineTo(45 + turn + 14, 6);
-    g.stroke();
-    g.save();
-    g.beginPath();
-    g.arc(45, 42, 34, Math.PI, TAU);
-    g.clip();
-    g.fillStyle = "#9fb2c0";
-    g.fillRect(40 + turn, 4, 10, 40);
-    g.restore();
     g.drawImage(ob.a, 0, 0, 90, 80);
     g.restore();
     g.globalAlpha = 1;
   }
 
-  // Small train on the middle hill: runs for a few seconds, then stops.
+  // S10 Small train on the middle hill: it runs at a steady speed along a
+  // fixed stretch of track and reverses at each end. Its position is a
+  // rounded triangle wave, so the speed is constant between the ends and it
+  // eases into and out of every reversal. The wheels turn by the distance
+  // covered; the chimney chuffs while moving and the steam stays behind,
+  // spreading and fading.
+  const TRAIN_LAP = 32;
   function drawTrain(g, f, hill, top, h) {
     const tr = art.use("train", f);
-    const age = since("train", f, !!tr && shownTop(top));
-    if (age < 0) return;
+    if (!tr || !shownTop(top)) return;
     const [loco, car] = tr.a;
     const s = v.desk ? 0.5 : 0.38;
     const from = v.desk ? v.gapX + 40 : v.W * 0.62;
     const to = v.desk ? v.gapX - 130 : v.W * 0.3;
-    const run = smooth(0.3, 5.3, age);
-    const head = mix(from, to, run);
-    const moving = 1 - smooth(4.6, 5.3, age);
+    const cars = v.desk ? 4 : 3;
+    const K = 0.985;
+    const headAt = (t) => {
+      const tri = Math.asin(K * Math.sin((t / TRAIN_LAP) * TAU)) / Math.asin(K);
+      return mix(to, from, 0.5 + 0.5 * tri);
+    };
+    const moving = (t) => {
+      const p = (t / TRAIN_LAP) * TAU;
+      return clamp(Math.abs(Math.cos(p)) / Math.sqrt(1 - K * K * Math.sin(p) ** 2));
+    };
+    const head = headAt(f.t);
     const ground = (x) => groundAt(hill, top, h, x, f);
-    const place = (x, w, ht, img) => {
+    const place = (x, w, ht, img, wheels) => {
       const ang = Math.atan2(ground(x + 6) - ground(x - 6), 12);
       g.save();
       g.translate(x, ground(x) - 1);
       g.rotate(ang);
+      // Spokes first: this pass paints the top layer first.
+      g.strokeStyle = "rgba(243,239,230,0.9)";
+      g.lineWidth = 0.9;
+      wheels.forEach(([cx, cy, r]) => {
+        const turn = x / (r * s);
+        const wx = (cx - w / 2) * s;
+        const wy = (cy - ht) * s;
+        g.beginPath();
+        for (let k = 0; k < 2; k++) {
+          const a = turn + (k * Math.PI) / 2;
+          g.moveTo(wx - Math.cos(a) * r * s * 0.8, wy - Math.sin(a) * r * s * 0.8);
+          g.lineTo(wx + Math.cos(a) * r * s * 0.8, wy + Math.sin(a) * r * s * 0.8);
+        }
+        g.stroke();
+      });
       g.drawImage(img, (-w / 2) * s, -ht * s, w * s, ht * s);
       g.restore();
     };
-    g.globalAlpha = f.enter * tr.k;
-    // Steam puffs over everything.
-    for (let i = 0; i < 5; i++) {
-      const k = (age * 1.2 + i / 5) % 1;
-      const a = moving * (1 - k) * 0.7;
-      if (a < 0.02) continue;
-      g.globalAlpha = f.enter * tr.k * a;
-      drawAt(g, haloSoft, head - 22 * s + k * 40 * s, ground(head) - 44 * s - k * 30 * s, (10 + k * 26) * s * 2);
+    // Steam: one puff every 0.36 s, left where it was blown, rising,
+    // spreading and fading over 2.5 s.
+    const LIFE = 2.5;
+    const N = 7;
+    for (let i = 0; i < N; i++) {
+      const age = wrap(f.t / LIFE + i / N, 1);
+      const at = f.t - age * LIFE;
+      const strength = moving(at);
+      const alpha = strength * (1 - age) * smooth(0, 0.08, age) * 0.7;
+      if (alpha < 0.02) continue;
+      const px = headAt(at) - 22 * s + Math.sin(age * 4 + i) * 4 * s;
+      g.globalAlpha = f.enter * tr.k * alpha;
+      drawAt(g, haloSoft, px, ground(px) - 44 * s - age * 34 * s, (12 + age * 30) * s * 2);
     }
     g.globalAlpha = f.enter * tr.k;
-    place(head, 80, 44, loco);
-    for (let i = 0; i < 3; i++) place(head + (70 + i * 62) * s, 60, 40, car);
+    place(head, 80, 44, loco, [[16, 38, 5], [32, 38, 5], [56, 38, 5], [68, 38, 4]]);
+    for (let i = 0; i < cars; i++)
+      place(head + (70 + i * 62) * s, 60, 40, car, [[14, 35, 4.4], [46, 35, 4.4]]);
     // The track.
     g.strokeStyle = "rgba(154,115,80,0.45)";
     g.lineWidth = 1.4;
     g.beginPath();
-    for (let x = to - 40; x <= from + 240 * s; x += 8) g.lineTo(x, ground(x) - 0.5);
+    for (let x = to - 40; x <= from + (70 + cars * 62) * s; x += 8) g.lineTo(x, ground(x) - 0.5);
     g.stroke();
     g.globalAlpha = 1;
   }
 
-  // On the near hill: a cottage whose windows glow warm for a moment, and
-  // a small lake with a sailing boat that drifts a little, then rests.
+  // On the near hill: S5 a cottage whose windows glow with a slow warm pulse,
+  // whose tree sways in a light wind, with smoke curling from the chimney
+  // and two butterflies in the garden; and S11 a small lake whose boat rocks
+  // on the ripples, the sail following the hull a beat later.
   function drawShore(g, f, hill, top, h) {
-    const shown = shownTop(top);
+    if (!shownTop(top)) return;
     const ground = (x) => groundAt(hill, top, h, x, f);
     const co = art.use("cottage", f);
-    const cAge = since("cottage", f, !!co && shown);
-    if (cAge >= 0) {
+    if (co) {
       const s = v.desk ? 0.55 : 0.4;
       const x = v.desk ? v.W - 60 : v.W * 0.84;
       const y = ground(x) + 6 * s;
-      const warm = smooth(0.3, 0.9, cAge) * (1 - smooth(2.4, 3.6, cAge));
+      const a = f.enter * co.k;
       g.save();
       g.translate(x, y);
       g.scale(s, s);
       g.translate(-70, -86);
-      if (warm > 0.01) {
-        g.globalAlpha = f.enter * co.k * warm * 0.7;
-        drawAt(g, haloWarm, 51.5, 61.5, 40);
-        drawAt(g, haloWarm, 84.5, 61.5, 40);
-        g.globalAlpha = f.enter * co.k * warm;
-        g.fillStyle = "#ffd59a";
-        g.fillRect(46, 56, 11, 11);
-        g.fillRect(79, 56, 11, 11);
+      // Smoke from the chimney (sprite 84,22): one puff every 0.9 s.
+      for (let i = 0; i < 5; i++) {
+        const k = wrap(f.t / 4.5 + i / 5, 1);
+        g.globalAlpha = a * 0.5 * (1 - k) * smooth(0, 0.12, k);
+        drawAt(g, smoke, 84 + k * 22 + Math.sin(k * 5 + i) * 4, 18 - k * 40, 10 + k * 26);
       }
-      g.globalAlpha = f.enter * co.k;
+      // Butterflies criss-crossing over the fence.
+      [["#e58f6a", 0], ["#5f86a8", 2.6]].forEach(([color, p]) => {
+        const bx = 20 + Math.sin(f.t * 0.6 + p) * 22 + Math.sin(f.t * 1.7 + p) * 5;
+        const by = 56 + Math.sin(f.t * 1.1 + p * 1.3) * 10;
+        const open = 0.25 + 0.75 * Math.abs(Math.sin(f.t * 11 + p));
+        g.globalAlpha = a * 0.9;
+        g.fillStyle = color;
+        g.beginPath();
+        g.ellipse(bx - 2.2 * open, by, 2.6 * open, 2.2, -0.4, 0, TAU);
+        g.ellipse(bx + 2.2 * open, by, 2.6 * open, 2.2, 0.4, 0, TAU);
+        g.fill();
+      });
+      const warm = 0.55 + 0.35 * breathe(f.t, 4.8);
+      g.globalAlpha = a * warm * 0.7;
+      drawAt(g, haloWarm, 51.5, 61.5, 34 + 10 * warm);
+      drawAt(g, haloWarm, 84.5, 61.5, 34 + 10 * warm);
+      g.globalAlpha = a * warm;
+      g.fillStyle = "#ffd59a";
+      g.fillRect(46, 56, 11, 11);
+      g.fillRect(79, 56, 11, 11);
+      g.globalAlpha = a;
+      // The tree's crown, swaying from its trunk (sprite 112,62).
+      const sway = Math.sin((f.t / 3.4) * TAU) * 0.03 + Math.sin((f.t / 1.6) * TAU + 1) * 0.008;
+      g.save();
+      g.beginPath();
+      g.rect(98, 0, 42, 62);
+      g.clip();
+      g.translate(112, 62);
+      g.transform(1, 0, sway, 1, 0, 0);
+      g.translate(-112, -62);
       g.drawImage(co.a, 0, 0, 140, 90);
+      g.restore();
+      g.save();
+      g.beginPath();
+      g.rect(0, 0, 140, 90);
+      g.rect(98, 0, 42, 62);
+      g.clip("evenodd");
+      g.drawImage(co.a, 0, 0, 140, 90);
+      g.restore();
       g.restore();
     }
     const bt = art.use("boat", f);
-    const bAge = since("boat", f, !!bt && shown);
-    if (bAge >= 0) {
+    if (bt) {
       const s = v.desk ? 0.55 : 0.42;
       const lx = v.desk ? v.gapX - 10 : v.W * 0.3;
       const rx = 64 * s;
       const ry = 8 * s;
       const ly = Math.max(ground(lx - rx), ground(lx), ground(lx + rx)) + ry * 1.8;
-      const bx = lx + mix(-24, 12, smooth(0.3, 3.5, bAge)) * s;
-      g.globalAlpha = f.enter * bt.k;
-      g.drawImage(bt.a, bx - 25 * s, ly - 50 * s, 50 * s, 54 * s);
-      g.globalAlpha = f.enter * bt.k * 0.6;
+      const bx = lx + Math.sin((f.t / 14) * TAU) * 12 * s;
+      const rock = (f.t / 3.6) * TAU;
+      const hull = Math.sin(rock) * 0.06;
+      const sail = Math.sin(rock - 0.9) * 0.07;
+      const a = f.enter * bt.k;
+      g.globalAlpha = a;
+      // Hull (sprite y ≥ 42), pivoting on the waterline (sprite 25,46).
+      g.save();
+      g.translate(bx, ly - 4 * s);
+      g.rotate(hull);
+      g.beginPath();
+      g.rect(-25 * s, -4 * s, 50 * s, 12 * s);
+      g.clip();
+      g.drawImage(bt.a, -25 * s, -46 * s, 50 * s, 54 * s);
+      g.restore();
+      // Mast and sails, leaning from the mast foot (sprite 25,42).
+      g.save();
+      g.translate(bx, ly - 4 * s);
+      g.rotate(hull);
+      g.translate(0, -4 * s);
+      g.rotate(sail);
+      g.beginPath();
+      g.rect(-25 * s, -42 * s, 50 * s, 42 * s);
+      g.clip();
+      g.drawImage(bt.a, -25 * s, -42 * s, 50 * s, 54 * s);
+      g.restore();
+      // Ripples spreading from the hull, and sparkles on the water.
+      g.strokeStyle = "#ffffff";
+      g.lineWidth = 1;
+      for (let i = 0; i < 3; i++) {
+        const k = wrap(f.t / 3.2 + i / 3, 1);
+        const r = (16 + k * 34) * s;
+        g.globalAlpha = a * 0.55 * (1 - k) * smooth(0, 0.1, k);
+        g.beginPath();
+        g.ellipse(bx, ly, r, r * 0.17, 0, 0, TAU);
+        g.stroke();
+      }
+      [-0.7, -0.25, 0.35, 0.75].forEach((o, i) => {
+        const tw = Math.pow(breathe(f.t, 2.3 + i * 0.4, i * 0.9), 6);
+        if (tw < 0.03) return;
+        g.globalAlpha = a * tw;
+        drawAt(g, spark, lx + o * rx, ly + Math.sin(i * 2) * ry * 0.4, 9 * tw + 3);
+      });
+      g.globalAlpha = a * 0.6;
       g.fillStyle = "#f3f8f8";
       g.beginPath();
       g.ellipse(lx - rx * 0.25, ly - ry * 0.3, rx * 0.5, ry * 0.25, 0, 0, TAU);
       g.fill();
-      g.globalAlpha = f.enter * bt.k;
+      g.globalAlpha = a;
       g.fillStyle = "#bcd9e0";
       g.beginPath();
       g.ellipse(lx, ly, rx, ry, 0, 0, TAU);
@@ -460,9 +696,11 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // Radio tower near Contact: the top light blinks a few times while the
-  // "Send an email" button is on screen.
+  // S4 Radio tower near Contact. While the "Send an email" button is on
+  // screen the top light breathes in and out every 1.6 s like an active
+  // transmitter; away from it the light eases down to a dim standby glow.
   let sendBtn;
+  let towerLive = 0;
   function drawTower(g, f) {
     const tw = art.use("tower", f);
     const s = v.desk ? 0.7 : 0.5;
@@ -472,78 +710,161 @@ export function createScene(view, onAsset) {
     const x = (v.desk ? v.W - 56 : v.W * 0.9) - f.px * 8;
     sendBtn ??= document.querySelector(".btn--send");
     const b = sendBtn?.getBoundingClientRect();
-    const age = since("tower", f, !!b && b.width > 0 && b.bottom > 0 && b.top < v.H);
+    const live = !!(b && b.width > 0 && b.bottom > 0 && b.top < v.H);
+    towerLive += ((live ? 1 : 0) - towerLive) * (1 - Math.exp(-f.dt * 1.8));
+    const pulse = Math.pow(breathe(f.t, 1.6), 1.5);
+    const on = mix(0.18, 0.2 + 0.8 * pulse, towerLive);
     g.globalAlpha = f.enter * tw.k;
     g.drawImage(tw.a, x - 30 * s, top, 60 * s, 220 * s);
-    if (age >= 0) {
-      const n = (age - 0.3) / 0.7;
-      const on = n > 0 && n < 4 ? Math.pow(Math.sin(Math.PI * (n % 1)), 2) : 0;
-      if (on > 0.01) {
-        g.globalAlpha = f.enter * tw.k * on;
-        drawAt(g, beacon, x, top + 3 * s, 40 * s);
-      }
+    g.globalAlpha = f.enter * tw.k * on;
+    drawAt(g, beacon, x, top + 3 * s, (30 + 22 * pulse * towerLive) * s);
+    // A faint ring going out with each pulse.
+    if (towerLive > 0.05) {
+      const k = wrap(f.t / 1.6 + 0.5, 1);
+      g.globalAlpha = f.enter * tw.k * towerLive * 0.35 * (1 - k);
+      g.strokeStyle = "#e58f6a";
+      g.lineWidth = 1;
+      g.beginPath();
+      g.arc(x, top + 3 * s, (8 + k * 40) * s, 0, TAU);
+      g.stroke();
     }
     g.globalAlpha = 1;
   }
 
-  // Weather balloon, biplane and paraglider: occasional SVG visitors.
+  // Screen visitors. Height bands, top to bottom: jet, birds, biplane and
+  // paraglider (one timetable), paper plane. The weather balloon owns the
+  // left margin.
   function drawFlyers(g, f) {
-    const wb = visit("weather", f, [26, 48]);
+    // S6 Weather balloon: climbs slowly up the left margin and sinks back,
+    // a 30 s ease-in-out cycle, its payload swinging like a pendulum under
+    // a balloon that turns a hair; a soft glint crosses its skin.
     const wbArt = art.use("weather", f);
-    if (wb && wbArt) {
+    if (wbArt) {
       const s = v.desk ? 0.55 : 0.42;
-      const x = mix(v.W * 0.08, v.W * 0.92, wb.seed) + Math.sin(f.t * 0.7) * 10 - f.px * 10;
-      const y = mix(v.H + 90, -110, wb.k) - f.py * 10;
+      const x = (v.desk ? Math.max(v.left / 2, 36) : v.W * 0.1) - f.px * 10;
+      const y = mix(v.H * 0.76, v.H * 0.2, breathe(f.t, 30)) - f.py * 10;
+      const swing = Math.sin((f.t / 4.2) * TAU) * 0.07 + Math.sin((f.t / 9) * TAU) * 0.02;
+      g.save();
       g.globalAlpha = f.enter * wbArt.k;
-      drawAt(g, wbArt.a, x, y, 70 * s, 150 * s, Math.sin(f.t * 1.1) * 0.06);
+      g.translate(x, y);
+      g.rotate(swing);
+      g.scale(s, s);
+      g.drawImage(wbArt.a, -35, -34, 70, 150);
+      // A faint rim so the white skin reads against the pale sky.
+      g.strokeStyle = "rgba(122,140,146,0.55)";
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.arc(0, 0, 30, 0, TAU);
+      g.stroke();
+      const glint = Math.pow(breathe(f.t, 5.5, 1), 8);
+      if (glint > 0.02) {
+        g.globalAlpha = f.enter * wbArt.k * glint;
+        drawAt(g, spark, -11, -14, 26);
+      }
+      g.restore();
     }
 
-    const bp = visit("biplane", f, [30, 56]);
+    // S7 Biplane: crosses left to right through the air with a light rise
+    // and fall, nose following the slope, a small wing rock on top; the
+    // propeller turns fast and steadily.
+    const BAND = 46;
+    const bp = cycle(f.t, BAND, 0, 13);
     const bpArt = art.use("biplane", f);
     if (bp && bpArt) {
       const s = v.desk ? 0.62 : 0.44;
-      const dir = bp.seed < 0.5 ? 1 : -1;
-      const x = mix(dir > 0 ? -120 : v.W + 120, dir > 0 ? v.W + 120 : -120, bp.k) - f.px * 12;
-      const y = v.H * (0.15 + bp.seed * 0.35) + Math.sin(bp.k * TAU * 2) * 20 - f.py * 12;
+      const bob = (f.t / 3.2) * TAU;
+      const x = mix(-120, v.W + 120, bp.k) - f.px * 12;
+      const y = v.H * (0.33 + hash(bp.n) * 0.05) + Math.sin(bob) * 12 - f.py * 12;
       g.save();
       g.globalAlpha = f.enter * bpArt.k;
       g.translate(x, y);
-      g.rotate(Math.cos(bp.k * TAU * 2) * 0.08 * dir);
-      g.scale(s * dir, s);
+      g.rotate(-Math.cos(bob) * 0.07 + Math.sin((f.t / 1.3) * TAU) * 0.02);
+      g.scale(s, s);
       g.drawImage(bpArt.a, -90, -45, 180, 90);
-      const spin = Math.abs(Math.cos(f.t * 24));
+      const spin = Math.abs(Math.cos(f.t * TAU * 9));
       g.fillStyle = "rgba(90,80,70,0.45)";
       g.beginPath();
       g.ellipse(76, 2, 1.8, 16 * spin + 2, 0, 0, TAU);
       g.fill();
+      g.fillStyle = "rgba(90,80,70,0.1)";
+      g.beginPath();
+      g.ellipse(76, 2, 1.4, 17, 0, 0, TAU);
+      g.fill();
       g.restore();
     }
 
-    const pg = visit("glider", f, [34, 64]);
+    // S8 Paraglider: drifts right to left with a lazy banking weave. The
+    // pilot swings under the wing as a pendulum, a beat behind the wing's
+    // own tilt.
+    const pg = cycle(f.t, BAND, 16, 28);
     const pgArt = art.use("glider", f);
     if (pg && pgArt) {
       const s = v.desk ? 0.5 : 0.38;
-      const dir = pg.seed < 0.5 ? 1 : -1;
-      // Drifts across, with one lazy turn in the middle.
-      const turn = smooth(0.4, 0.68, pg.k) * TAU;
-      const x =
-        mix(dir > 0 ? -90 : v.W + 90, dir > 0 ? v.W + 90 : -90, pg.k) +
-        Math.sin(turn) * 70 * dir -
-        f.px * 10;
-      const y =
-        mix(v.H * 0.12, v.H * 0.42, pg.k) * (0.7 + pg.seed * 0.5) -
-        (1 - Math.cos(turn)) * 34 -
-        f.py * 10;
-      g.globalAlpha = f.enter * pgArt.k;
-      drawAt(g, pgArt.a, x, y, 140 * s, 150 * s, Math.cos(turn) * 0.1 * dir - 0.04 * dir);
+      const weave = pg.k * TAU * 1.5;
+      const x = mix(v.W + 90, -90, pg.k) + Math.sin(weave) * 30 - f.px * 10;
+      const y = v.H * 0.42 + Math.sin(pg.k * TAU) * v.H * 0.04 - (1 - Math.cos(weave)) * 10 - f.py * 10;
+      const sw = (f.t / 3.8) * TAU;
+      const wing = Math.cos(weave) * 0.08 + Math.sin(sw) * 0.05;
+      const pilot = Math.sin(sw - 0.9) * 0.14;
+      g.save();
+      g.globalAlpha = f.enter * pgArt.k * edges(pg.k, 0.04);
+      g.translate(x, y);
+      g.scale(s, s);
+      g.rotate(wing);
+      // Lines and pilot (sprite y ≥ 44), hung from the wing (sprite 70,40).
+      g.save();
+      g.translate(0, 10);
+      g.rotate(pilot);
+      g.translate(0, -10);
+      g.beginPath();
+      g.rect(-70, 14, 140, 110);
+      g.clip();
+      g.drawImage(pgArt.a, -70, -30, 140, 150);
+      g.restore();
+      g.beginPath();
+      g.rect(-70, -30, 140, 44);
+      g.clip();
+      g.drawImage(pgArt.a, -70, -30, 140, 150);
+      g.restore();
+    }
+
+    // High jet: a tiny glint far up, drawing a contrail that spreads and
+    // fades behind it, right to left.
+    const jt = cycle(f.t, 38, 8, 15);
+    if (jt) {
+      const s = v.desk ? 1 : 0.7;
+      const x = mix(v.W + 40, -v.W * 0.6, jt.k);
+      const y = v.H * (0.07 + hash(jt.n) * 0.04) + jt.k * v.H * 0.03;
+      const len = v.W * 0.6;
+      const trail = g.createLinearGradient(x, y, x + len, y - v.H * 0.03 * 0.6);
+      trail.addColorStop(0, "rgba(255,255,255,0.85)");
+      trail.addColorStop(0.5, "rgba(255,255,255,0.3)");
+      trail.addColorStop(1, "rgba(255,255,255,0)");
+      g.globalAlpha = f.enter;
+      g.fillStyle = trail;
+      g.beginPath();
+      g.moveTo(x + 6 * s, y - 1);
+      g.lineTo(x + len, y - v.H * 0.018 - 6 * s);
+      g.lineTo(x + len, y - v.H * 0.018 + 6 * s);
+      g.lineTo(x + 6 * s, y + 1);
+      g.fill();
+      g.fillStyle = "#8a9a9c";
+      g.beginPath();
+      g.moveTo(x - 5 * s, y);
+      g.lineTo(x + 5 * s, y - 1.6 * s);
+      g.lineTo(x + 5 * s, y + 1.6 * s);
+      g.fill();
+      g.globalAlpha = f.enter * (0.4 + 0.6 * breathe(f.t, 1.2));
+      drawAt(g, spark, x, y, 10 * s);
     }
     g.globalAlpha = 1;
   }
 
+  // Hot-air balloons, fixed along the flight. Each burner fires on its own
+  // 6 s rhythm: a warm flare under the envelope and a small lift.
   function drawBalloons(g, f) {
     const edge = v.right + Math.max((v.W - v.right) / 2, 30);
-    const left = v.desk ? Math.max(v.left / 2, 26) : 34;
-    const x = v.desk ? [edge, v.gapX, left, edge, v.gapX] : [v.W - 46, 40, v.W - 60, 44, v.W - 50];
+    const x = v.desk ? [edge, v.gapX, edge, edge, v.gapX] : [v.W - 46, 40, v.W - 60, 44, v.W - 50];
     [
       [0.3, 1, 0],
       [1.35, 0.9, 1],
@@ -552,18 +873,18 @@ export function createScene(view, onAsset) {
       [5.45, 0.9, 0],
     ].forEach(([wy, size, kind], i) => {
       const s = (v.desk ? 118 : 74) * size;
-      const y = sy(wy, f) + Math.sin(f.t * 0.32 + i * 2) * 14 - f.py * 14 * size;
+      const burn = bell(wrap(f.t / 6 + i * 0.37, 1) / 0.18);
+      const lift = smooth(0, 1, breathe(f.t, 6, i * 2.22 + 1.2)) * 6;
+      const y = sy(wy, f) + Math.sin(f.t * 0.32 + i * 2) * 12 - lift - f.py * 14 * size;
       if (!seen(y, s)) return;
+      const bx = x[i] + Math.sin(f.t * 0.17 + i) * 12 - f.px * 14 * size;
+      const tilt = Math.sin(f.t * 0.4 + i) * 0.035;
       g.globalAlpha = f.enter;
-      drawAt(
-        g,
-        balloons[kind],
-        x[i] + Math.sin(f.t * 0.17 + i) * 12 - f.px * 14 * size,
-        y,
-        s * 0.72,
-        s,
-        Math.sin(f.t * 0.4 + i) * 0.035,
-      );
+      drawAt(g, balloons[kind], bx, y, s * 0.72, s, tilt);
+      if (burn > 0.02) {
+        g.globalAlpha = f.enter * burn * 0.85;
+        drawAt(g, flare, bx - tilt * s * 0.3, y + s * 0.27, s * 0.3);
+      }
     });
     g.globalAlpha = 1;
   }
@@ -608,34 +929,25 @@ export function createScene(view, onAsset) {
     g.restore();
   }
 
-  // ---- Visitors: short events on their own timers.
-  const visits = {
-    birds: { next: 1.5, start: -1, len: 30 },
-    plane: { next: 6, start: -1, len: 15 },
-    weather: { next: 10, start: -1, len: 24 },
-    biplane: { next: 16, start: -1, len: 14 },
-    glider: { next: 23, start: -1, len: 28 },
-  };
-
-  function visit(name, f, wait) {
-    const e = visits[name];
-    if (e.start < 0 && f.t > e.next) {
-      e.start = f.t;
-      e.seed = Math.random();
-    }
-    if (e.start < 0) return null;
-    const k = (f.t - e.start) / e.len;
-    if (k < 1) return { k, seed: e.seed };
-    e.start = -1;
-    e.next = f.t + mix(wait[0], wait[1], Math.random());
-    return null;
+  // Dandelion seeds float left to right, rising a little as they go and
+  // turning slowly; each wraps from the right edge back to the left.
+  function drawSeeds(g, f) {
+    const span = v.W + 80;
+    seeds.forEach((d) => {
+      const u = wrap(d.x * span + f.t * d.speed, span);
+      const x = u - 40 - f.px * 16;
+      const y = v.H * d.y - (u / span) * v.H * 0.18 + Math.sin(f.t * 0.9 + d.phase) * 10 - f.py * 16;
+      g.globalAlpha = f.enter * 0.85 * smooth(0, 60, u) * (1 - smooth(span - 60, span, u));
+      drawAt(g, seedArt, x, y, d.size, d.size, Math.sin(f.t * 0.7 + d.phase) * 0.5);
+    });
+    g.globalAlpha = 1;
   }
 
   function drawBirds(g, f, k, seed) {
     const s = v.desk ? 1 : 0.75;
     const x0 = mix(-160, v.W + 160, k);
-    const y0 = v.H * (0.14 + seed * 0.22) + Math.sin(k * 7) * 26;
-    g.strokeStyle = "#4a5f62";
+    const y0 = v.H * (0.16 + seed * 0.1) + Math.sin(k * 7) * 20;
+    g.strokeStyle = INK;
     g.lineCap = "round";
     g.lineJoin = "round";
     for (let i = 0; i < 9; i++) {
@@ -661,8 +973,8 @@ export function createScene(view, onAsset) {
     const r = v.desk ? 62 : 40;
     return [
       mix(-90, v.W + 90, k) + Math.sin(loop) * r,
-      v.H * (0.5 - seed * 0.2) -
-        Math.sin(k * 5) * v.H * 0.07 -
+      v.H * (0.56 - seed * 0.06) -
+        Math.sin(k * 5) * v.H * 0.05 -
         (1 - Math.cos(loop)) * r,
     ];
   }
@@ -708,6 +1020,7 @@ export function createScene(view, onAsset) {
   function back(g, f) {
     drawHills(g, f);
     drawClouds(g, f, 0, 0.6);
+    drawMotes(g, f);
     drawSun(g, f);
   }
 
@@ -719,11 +1032,13 @@ export function createScene(view, onAsset) {
     drawBalloons(g, f);
     drawKite(g, f);
     drawTower(g, f);
-    const b = visit("birds", f, [8, 20]);
-    if (b) drawBirds(g, f, b.k, b.seed);
-    const p = visit("plane", f, [14, 28]);
-    if (p) drawPlane(g, p.k, p.seed);
+    // Birds and the paper plane share a 28 s timetable.
+    const b = cycle(f.t, 28, 2, 16);
+    if (b) drawBirds(g, f, b.k, hash(b.n));
+    const p = cycle(f.t, 28, 17, 11);
+    if (p) drawPlane(g, p.k, hash(p.n + 5));
     drawFlyers(g, f);
+    drawSeeds(g, f);
   }
 
   const scatters = [];
@@ -744,7 +1059,7 @@ export function createScene(view, onAsset) {
 
   function taps(g, f) {
     const s = v.desk ? 1 : 0.75;
-    g.strokeStyle = "#4a5f62";
+    g.strokeStyle = INK;
     g.lineCap = "round";
     g.lineJoin = "round";
     g.lineWidth = 1.7 * s;
@@ -792,6 +1107,37 @@ function paintRays() {
       g.moveTo(0, 0);
       g.lineTo(Math.cos(a - w) * len, Math.sin(a - w) * len);
       g.lineTo(Math.cos(a + w) * len, Math.sin(a + w) * len);
+      g.fill();
+    }
+  });
+}
+
+// A dandelion seed: a short stalk under a clock of fine filaments.
+function paintSeed() {
+  return sprite(24, 24, (g) => {
+    g.strokeStyle = "rgba(122,106,90,0.75)";
+    g.lineWidth = 0.7;
+    g.beginPath();
+    g.moveTo(12, 11);
+    g.lineTo(12.4, 22);
+    g.stroke();
+    g.fillStyle = "#9a7350";
+    g.beginPath();
+    g.ellipse(12.4, 21.5, 0.9, 1.8, 0, 0, TAU);
+    g.fill();
+    for (let i = 0; i < 11; i++) {
+      const a = Math.PI + (i / 10) * Math.PI;
+      const x = 12 + Math.cos(a) * 8;
+      const y = 11 + Math.sin(a) * 7;
+      g.strokeStyle = "rgba(140,128,116,0.5)";
+      g.lineWidth = 0.5;
+      g.beginPath();
+      g.moveTo(12, 11);
+      g.lineTo(x, y);
+      g.stroke();
+      g.fillStyle = "rgba(255,255,255,0.95)";
+      g.beginPath();
+      g.arc(x, y, 1, 0, TAU);
       g.fill();
     }
   });

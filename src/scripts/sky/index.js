@@ -1,8 +1,10 @@
 // The background sky: one loop, two scenes (midnight for dark, sunrise for
-// light). There is a single motion behaviour for everyone: the sky moves only
-// after something happens (page load, scroll, theme change, pointer), its own
-// clock slows to a halt within five seconds, and then the loop stops entirely
-// until the next interaction. No idle timers, no idle frames (WCAG 2.2.2).
+// light). By default the sky animates continuously; every object loops
+// seamlessly on the scene clock. The loop only pauses while the tab is hidden.
+// Visitors who ask for reduced motion get the calm behaviour instead: the sky
+// moves only after something happens (page load, scroll, theme change,
+// pointer), its clock slows to a halt within five seconds, and then the loop
+// stops entirely until the next interaction (WCAG 2.2.2).
 import { clamp, easeOut, makeCanvas, smooth } from "./kit.js";
 
 const LOAD = {
@@ -26,6 +28,7 @@ const LEAVE_TO = 0.45;
 
 export function initSky(el, isDark) {
   const desktop = window.matchMedia("(min-width: 1024px)");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const layers = {};
   el.querySelectorAll("[data-sky]").forEach((wrap) => {
@@ -194,7 +197,7 @@ export function initSky(el, isDark) {
       ptr.x = ptr.tx;
       ptr.y = ptr.ty;
     }
-    const speed = 1 - smooth(RUN, STOP, now - awakeAt);
+    const speed = calm.matches ? 1 - smooth(RUN, STOP, now - awakeAt) : 1;
 
     let fading = false;
     all.forEach((l) => {
@@ -305,10 +308,14 @@ export function initSky(el, isDark) {
     wake(false);
   });
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) return;
+    if (!document.hidden) {
+      wake(false);
+      return;
+    }
     cancelAnimationFrame(raf);
     raf = 0;
   });
+  calm.addEventListener?.("change", () => wake(true));
 
   window.addEventListener("scroll", () => wake(true), { passive: true });
 

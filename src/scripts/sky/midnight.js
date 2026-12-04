@@ -14,6 +14,11 @@ import {
   noise,
   ramp,
   rng,
+  bell,
+  breathe,
+  cycle,
+  edges,
+  hash,
   rows,
   smooth,
   sprite,
@@ -41,6 +46,12 @@ import whaleUrl from "../../assets/sky/whale-space.svg?url";
 
 const IVORY = "236,233,226";
 const TEAL = "142,195,181";
+
+// Star spots painted on whale-space.svg (sprite coordinates).
+const WHALE_SPOTS = [
+  [96, 64], [130, 52], [158, 70], [184, 46], [210, 62], [236, 48],
+  [118, 78], [248, 74], [70, 70], [196, 84], [276, 58],
+];
 
 export function createScene(view, onAsset) {
   const rand = rng(20261203);
@@ -434,8 +445,10 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // Ring station between the asteroid belt and the black hole: the wheel
-  // turns, the core and its solar wings stay put, rim lights blink.
+  // M1 Ring station between the asteroid belt and the black hole: the wheel
+  // turns clockwise at a constant rate (one turn every 30 s, so the end of a
+  // turn is the start of the next), the core and its solar wings stay put,
+  // and the red and green rim lights breathe in turn.
   function drawStation(g, f) {
     const st = use("station", f);
     const R = v.desk ? clamp(v.W * 0.07, 84, 120) : clamp(v.W * 0.2, 60, 86);
@@ -443,7 +456,7 @@ export function createScene(view, onAsset) {
     if (!st || !seen(y, R * 1.8)) return;
     const [ring, core] = st.a;
     const x = (v.desk ? v.gapX : v.W * 0.72) - f.px * 12;
-    const spin = f.t * 0.14;
+    const spin = ((f.t / 30) % 1) * TAU;
     const flat = 0.42;
     g.save();
     g.translate(x, y);
@@ -464,8 +477,9 @@ export function createScene(view, onAsset) {
     half(true);
     for (let i = 0; i < 4; i++) {
       const a = spin + (i * TAU) / 4 + 0.4;
-      const on = smooth(0.55, 0.9, Math.sin(f.t * 2.6 + i * 1.9) * 0.5 + 0.5);
-      g.globalAlpha = st.k * f.enter * (0.25 + 0.75 * on);
+      // Red and green half a beat apart: a soft 1.8 s fade in and out.
+      const on = Math.pow(breathe(f.t, 1.8, i % 2 ? 0.9 : 0), 1.6);
+      g.globalAlpha = st.k * f.enter * (0.2 + 0.8 * on);
       drawAt(
         g,
         i % 2 ? greenLight : redLight,
@@ -478,174 +492,228 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // Pulsar between the ice planet and the horizon: two beams sweep round
-  // like a lighthouse and come to rest when the sky does.
+  // M2 Pulsar between the ice planet and the horizon: two opposite beams
+  // sweep round like a lighthouse at a constant rate (a turn every 8 s). The
+  // core flares each time a beam passes the side nearest the viewer (pointing
+  // down-left, toward the content), and each beam leaves a fading afterglow
+  // so it never reads as a stiff rotating line.
   function drawPulsar(g, f) {
     const L = v.desk ? 260 : 170;
     const y = sy(4.92, f) - f.py * 9;
     if (!seen(y, L)) return;
     const x = (v.desk ? v.gapX + 30 : v.W * 0.7) - f.px * 9;
-    const a = 0.5 + f.t * 0.8;
+    const a = 0.5 + ((f.t / 8) % 1) * TAU;
+    const NEAR = 2.3;
+    // Both beams count, so the core flares twice per turn.
+    const face = Math.pow(Math.abs(Math.cos(a - NEAR)), 10);
+    const beamPath = (len, half) => {
+      g.beginPath();
+      g.moveTo(0, -1.2);
+      g.lineTo(len, -len * half);
+      g.lineTo(len, len * half);
+      g.lineTo(0, 1.2);
+      g.fill();
+    };
     g.save();
     g.translate(x, y);
-    g.globalAlpha = f.enter;
     [0, Math.PI].forEach((side) => {
-      g.save();
-      g.rotate(a + side);
-      const beam = g.createLinearGradient(0, 0, L, 0);
-      beam.addColorStop(0, "rgba(214,228,255,0.6)");
-      beam.addColorStop(0.35, "rgba(170,200,255,0.2)");
-      beam.addColorStop(1, "rgba(170,200,255,0)");
-      g.fillStyle = beam;
-      g.beginPath();
-      g.moveTo(0, -1.5);
-      g.lineTo(L, -L * 0.07);
-      g.lineTo(L, L * 0.07);
-      g.lineTo(0, 1.5);
-      g.fill();
-      g.restore();
+      // Afterglow: older positions of the beam, fainter and shorter.
+      for (let s = 4; s >= 0; s--) {
+        g.save();
+        g.rotate(a + side - s * 0.07);
+        const fade = s ? 0.22 * (1 - s / 5) : 1;
+        const beam = g.createLinearGradient(0, 0, L, 0);
+        beam.addColorStop(0, `rgba(214,228,255,${(0.55 * fade).toFixed(3)})`);
+        beam.addColorStop(0.3, `rgba(170,200,255,${(0.18 * fade).toFixed(3)})`);
+        beam.addColorStop(0.75, `rgba(170,200,255,${(0.04 * fade).toFixed(3)})`);
+        beam.addColorStop(1, "rgba(170,200,255,0)");
+        g.fillStyle = beam;
+        g.globalAlpha = f.enter;
+        beamPath(L * (1 - s * 0.06), 0.07);
+        g.restore();
+      }
     });
-    drawAt(g, pulsarGlow, 0, 0, 74);
+    g.globalAlpha = f.enter * (0.6 + 0.4 * face);
+    drawAt(g, pulsarGlow, 0, 0, 62 + 30 * face);
+    g.globalAlpha = f.enter;
     g.fillStyle = "#f4f8ff";
     g.beginPath();
-    g.arc(0, 0, 2.4, 0, TAU);
+    g.arc(0, 0, 2.2 + 0.8 * face, 0, TAU);
     g.fill();
     g.restore();
     g.globalAlpha = 1;
   }
 
-  // Space whale: the farthest visitor, faint and very slow.
+  // M7 Space whale: the farthest layer, faint and very slow. It swims left
+  // to right with a gentle vertical undulation; the tail beats against the
+  // body's phase, and the star spots on its skin twinkle in turn like a
+  // living constellation. Shares its timetable with the jellyfish (M14).
+  const WHALE = { period: 60, start: 0, len: 50 };
   function drawWhale(g, f) {
     const art = use("whale", f);
-    const w = visit("whale", f, [70, 130]);
+    const w = cycle(f.t, WHALE.period, WHALE.start, WHALE.len);
     if (!art || !w) return;
     const [body, tail] = art.a;
-    const s = (v.desk ? 1 : 0.62) * (0.9 + w.seed * 0.3);
+    const s = (v.desk ? 1 : 0.62) * (0.92 + hash(w.n) * 0.16);
     const span = 320 * s;
+    const swim = (f.t / 6.5) * TAU;
     const x = mix(-span * 0.7, v.W + span * 0.7, w.k) - f.px * 4;
-    const y = v.H * (0.18 + w.seed * 0.3) + Math.sin(w.k * TAU * 1.5) * 18 - f.py * 4;
+    const y = v.H * (0.24 + hash(w.n + 7) * 0.06) + Math.sin(swim) * 10 * s - f.py * 4;
+    const a = 0.4 * art.k * f.enter * edges(w.k, 0.06);
     g.save();
-    g.globalAlpha = 0.42 * art.k * f.enter * smooth(0, 0.06, w.k) * (1 - smooth(0.94, 1, w.k));
+    g.globalAlpha = a;
     g.translate(x, y);
-    g.rotate(Math.cos(w.k * TAU * 1.5) * 0.05);
+    // Nose follows the rise and fall (the slope of the undulation).
+    g.rotate(Math.cos(swim) * 0.045);
     g.scale(s, s);
     g.translate(-160, -70);
     g.save();
     g.translate(40, 70);
-    g.rotate(Math.sin(f.t * 0.9) * 0.18);
+    g.rotate(-Math.sin(swim + 0.6) * 0.2);
     g.drawImage(tail, -86, -50, 90, 100);
     g.restore();
     g.drawImage(body, 0, 0, 320, 140);
+    WHALE_SPOTS.forEach(([sx, sy2], i) => {
+      const tw = Math.pow(breathe(f.t, 3.2 + (i % 3) * 0.7, i * 1.37), 2);
+      g.globalAlpha = a * tw;
+      drawAt(g, softStar, sx, sy2, 10 + 8 * tw);
+    });
     g.restore();
     g.globalAlpha = 1;
   }
 
-  // Satellite, rocket and astronaut: occasional visitors drawn from SVG.
+  // Satellite (M4), rocket (M5) and astronaut (M6). The satellite and the
+  // rocket cross diagonally, so they share one 26 s timetable and are never
+  // on screen together; the astronaut keeps to its own band lower down.
+  const CROSS = 26;
   function drawCraft(g, f) {
-    const sat = visit("satellite", f, [32, 60]);
+    // M4 Satellite: always the same diagonal, top-left to lower-right,
+    // turning slowly on its own axis. When a panel faces the light (upper
+    // left) it gives a soft flash. 15 s across, 11 s off screen.
+    const sat = cycle(f.t, CROSS, 0, 15);
     const satArt = use("satellite", f);
     if (sat && satArt) {
       const s = v.desk ? 0.6 : 0.42;
-      const dir = sat.seed < 0.5 ? 1 : -1;
-      const x = mix(dir > 0 ? -90 : v.W + 90, dir > 0 ? v.W + 90 : -90, sat.k) - f.px * 8;
-      const y = v.H * (0.12 + sat.seed * 0.5) + sat.k * v.H * 0.1 - f.py * 8;
-      const rot = f.t * 0.35 + sat.seed * 6;
+      const x = mix(-100, v.W + 100, sat.k) - f.px * 8;
+      const y = mix(v.H * 0.1, v.H * 0.42, sat.k) - f.py * 8;
+      const rot = (f.t / 9) * TAU;
       const a = f.enter * satArt.k;
       g.globalAlpha = a;
       drawAt(g, satArt.a, x, y, 150 * s, 70 * s, rot);
-      // The panels catch the sun now and then.
-      const glint = Math.pow(Math.max(0, Math.cos(rot * 2)), 24);
-      if (glint > 0.02) {
-        g.globalAlpha = a * glint;
-        drawAt(g, softStar, x + Math.cos(rot) * 46 * s, y + Math.sin(rot) * 46 * s, 44);
-      }
+      const LIGHT = -2.4;
+      [0, Math.PI].forEach((side) => {
+        const glint = Math.pow(Math.max(0, Math.cos(rot + side - LIGHT)), 14);
+        if (glint < 0.02) return;
+        g.globalAlpha = a * glint * 0.8;
+        drawAt(
+          g,
+          softStar,
+          x + Math.cos(rot + side) * 46 * s,
+          y + Math.sin(rot + side) * 46 * s,
+          30 + 26 * glint,
+        );
+      });
     }
 
-    const rk = visit("rocket", f, [36, 64]);
+    // M5 Rocket: a diagonal climb, lower-left to upper-right, whose entry
+    // angle shifts a little every pass. The hull shivers vertically with the
+    // engine's beat and the flame flickers on the same beat; the smoke trail
+    // spreads and fades behind it.
+    const rk = cycle(f.t, CROSS, 17, 7);
     const rkArt = use("rocket", f);
     if (rk && rkArt) {
       const s = v.desk ? 0.62 : 0.46;
-      const dir = rk.seed < 0.5 ? 1 : -1;
+      const from = 0.8 + (hash(rk.n) - 0.5) * 0.12;
+      const to = 0.12 + (hash(rk.n + 3) - 0.5) * 0.12;
       const at = (k) => [
-        mix(dir > 0 ? -60 : v.W + 60, dir > 0 ? v.W + 60 : -60, k) - f.px * 8,
-        mix(v.H * (0.78 + rk.seed * 0.15), v.H * (0.06 + rk.seed * 0.2), k) - f.py * 8,
+        mix(-70, v.W + 70, k) - f.px * 8,
+        mix(v.H * from, v.H * to, k) - f.py * 8,
       ];
       const [x, y] = at(rk.k);
       const [bx, by] = at(rk.k - 0.01);
-      // Smoke left along the path: older puffs wider and fainter.
-      for (let i = 1; i <= 14; i++) {
-        const k = rk.k - i * 0.012;
+      // Smoke: older puffs wider and fainter, the oldest gone entirely.
+      for (let i = 1; i <= 16; i++) {
+        const k = rk.k - i * 0.011;
         if (k < 0) break;
         const [px, py] = at(k);
-        g.globalAlpha = f.enter * rkArt.k * 0.16 * (1 - i / 15);
-        drawAt(g, softStar, px, py, (16 + i * 6) * s);
+        const age = i / 17;
+        g.globalAlpha = f.enter * rkArt.k * 0.15 * (1 - age) * (1 - age);
+        drawAt(g, softStar, px, py + i * 0.6, (14 + i * 6) * s);
       }
+      const beat = Math.sin(f.t * TAU * 7);
+      const flick = 0.82 + 0.12 * beat + 0.06 * Math.sin(f.t * TAU * 11.3);
       g.save();
       g.globalAlpha = f.enter * rkArt.k;
-      g.translate(x + Math.sin(f.t * 47) * 0.7, y);
+      g.translate(x, y + beat * 0.8);
       g.rotate(Math.atan2(y - by, x - bx) + Math.PI / 2);
       g.scale(s, s);
-      const flick = 0.8 + 0.4 * (0.5 + 0.5 * Math.sin(f.t * 31));
       const flame = g.createLinearGradient(0, 46, 0, 46 + 44 * flick);
       flame.addColorStop(0, "rgba(255,240,200,0.95)");
-      flame.addColorStop(0.35, "rgba(255,170,90,0.8)");
+      flame.addColorStop(0.35, `rgba(255,170,90,${(0.6 + 0.25 * flick).toFixed(3)})`);
       flame.addColorStop(1, "rgba(255,120,60,0)");
       g.fillStyle = flame;
       g.beginPath();
       g.moveTo(-6, 45);
       g.quadraticCurveTo(0, 45 + 52 * flick, 6, 45);
       g.fill();
+      g.globalAlpha = f.enter * rkArt.k * 0.35 * flick;
+      drawAt(g, lampGlow, 0, 50, 34 * flick);
+      g.globalAlpha = f.enter * rkArt.k;
       g.drawImage(rkArt.a, -22, -50, 44, 100);
       g.restore();
     }
 
-    const as = visit("astronaut", f, [50, 90]);
+    // M6 Astronaut (the one from the 404 page): turns slowly and steadily
+    // about its own axis while drifting right to left. The tether hangs off
+    // the suit and waves with a lag behind the body's turn, more at the end.
+    const as = cycle(f.t, 44, 6, 36);
     const asArt = use("astronaut", f);
     if (as && asArt) {
       const s = v.desk ? 0.62 : 0.45;
-      const dir = as.seed < 0.5 ? 1 : -1;
-      const x = mix(dir > 0 ? -90 : v.W + 90, dir > 0 ? v.W + 90 : -90, as.k) - f.px * 10;
-      const y = v.H * (0.2 + as.seed * 0.45) + Math.sin(as.k * 5) * 30 - f.py * 10;
+      const x = mix(v.W + 100, -100, as.k) - f.px * 10;
+      const y = v.H * 0.52 + Math.sin(as.k * TAU) * v.H * 0.035 - f.py * 10;
+      const rot = (f.t / 24) * TAU;
       g.globalAlpha = f.enter * asArt.k;
-      // A loose tether trailing behind.
+      // The tether leaves from the waist (sprite 60,84 → 0,24 about centre).
+      const hx = x - Math.sin(rot) * 24 * s;
+      const hy = y + Math.cos(rot) * 24 * s;
       g.strokeStyle = "rgba(142,195,181,0.55)";
       g.lineWidth = 1.2;
       g.setLineDash([3, 4]);
       g.beginPath();
-      g.moveTo(x, y);
-      for (let i = 1; i <= 12; i++)
-        g.lineTo(x - dir * i * 11 * s, y + Math.sin(f.t * 1.4 + i * 0.7) * i * 1.2);
+      g.moveTo(hx, hy);
+      let px = hx;
+      let py = hy;
+      for (let i = 1; i <= 14; i++) {
+        // Each link points a little more behind (to the right, where the
+        // astronaut came from) and follows the turn a little later.
+        const lag = rot - i * 0.32;
+        const ang = 0.35 + Math.sin(lag) * 0.35 * (i / 14) + Math.sin(f.t * 0.9 - i * 0.5) * 0.12;
+        px += Math.cos(ang) * 10 * s;
+        py += Math.sin(ang) * 10 * s;
+        g.lineTo(px, py);
+      }
       g.stroke();
       g.setLineDash([]);
-      drawAt(g, asArt.a, x, y, 120 * s, 120 * s, f.t * 0.22 * dir + as.seed * 4);
+      drawAt(g, asArt.a, x, y, 120 * s, 120 * s, rot);
     }
     g.globalAlpha = 1;
   }
 
-  // When an object first came into view, in real seconds; forgotten once it
-  // leaves, so its short show plays again on the next visit.
-  const firsts = {};
-  function since(name, f, shown) {
-    if (!shown) {
-      delete firsts[name];
-      return -1;
-    }
-    if (firsts[name] === undefined) firsts[name] = f.real;
-    return f.real - firsts[name];
-  }
-
-  // Eclipse at the right edge: a dark disk in front of a far star, its
-  // corona around it; the diamond ring flashes once as it comes into view.
+  // M3 Eclipse at the right edge: a dark disk in front of a far star. The
+  // corona breathes (±6 % every 4 s) and a single bright bead travels slowly
+  // round its rim, brightening and fading so it reads as an occasional
+  // glint, while the eclipse itself keeps its shape.
   function drawEclipse(g, f) {
     const r = v.desk ? clamp(v.H * 0.05, 32, 48) : 24;
     const x = (v.desk ? v.W - Math.max((v.W - v.right) / 2, r * 1.4) : v.W - r * 1.6) - f.px * 14;
     const y = sy(1.2, f) - f.py * 14;
-    const age = since("eclipse", f, seen(y, r * 4));
-    if (age < 0) return;
-    g.globalAlpha = f.enter * 0.8;
-    drawAt(g, coronaGlow, x, y, r * 6.5);
+    if (!seen(y, r * 4)) return;
+    const breath = 1 + 0.06 * Math.sin((f.t / 4) * TAU);
+    g.globalAlpha = f.enter * (0.72 + 0.12 * (breath - 1) / 0.06);
+    drawAt(g, coronaGlow, x, y, r * 6.5 * breath);
     g.globalAlpha = f.enter * 0.75;
-    drawAt(g, streamers, x, y, r * 7, r * 7, f.t * 0.01 + 0.3);
+    drawAt(g, streamers, x, y, r * 7 * breath, r * 7 * breath, f.t * 0.01 + 0.3);
     g.globalAlpha = f.enter;
     g.fillStyle = "#04060a";
     g.beginPath();
@@ -654,39 +722,55 @@ export function createScene(view, onAsset) {
     g.strokeStyle = "rgba(255,244,226,0.7)";
     g.lineWidth = 1.2;
     g.stroke();
-    const flash = smooth(0.25, 0.7, age) * (1 - smooth(0.9, 2.4, age));
-    if (flash > 0.01) {
-      const dx = x + Math.cos(-0.75) * r;
-      const dy = y + Math.sin(-0.75) * r;
-      g.globalAlpha = f.enter * flash;
-      drawAt(g, diamond, dx, dy, r * 3.2);
-      drawAt(g, diamond, dx, dy, r * 6 * flash, 3, 0.2);
-      drawAt(g, diamond, dx, dy, r * 4 * flash, 2, 0.2 + Math.PI / 2);
+    // One lap of the rim every 20 s; bright for about a third of each 6.5 s.
+    const ang = -0.75 + (f.t / 20) * TAU;
+    const glint = Math.pow(breathe(f.t, 6.5), 4);
+    if (glint > 0.01) {
+      const dx = x + Math.cos(ang) * r;
+      const dy = y + Math.sin(ang) * r;
+      g.globalAlpha = f.enter * glint;
+      drawAt(g, diamond, dx, dy, r * 2.6);
+      drawAt(g, diamond, dx, dy, r * 4.4 * glint, 2.5, ang + Math.PI / 2);
     }
     g.globalAlpha = 1;
   }
 
-  // Mining asteroid in the belt: work lights come on and the drill turns
-  // for a few seconds, then the site goes quiet.
+  // M12 Mining asteroid in the belt, always at work: the drill turns at a
+  // constant rate, the two work lamps blink in a short machine rhythm (on,
+  // off, on, pause), dust puffs where the bit meets the rock, and the docked
+  // cargo craft rocks very slightly against its arm.
   function drawMine(g, f) {
     const m = use("mine", f);
     const s = v.desk ? 0.8 : 0.55;
     const x = (v.desk ? v.gapX : v.W * 0.25) - f.px * 11;
     const y = sy(1.55, f) + Math.sin(f.t * 0.25) * 6 - f.py * 11;
-    const age = since("mine", f, !!m && seen(y, 110 * s));
-    if (age < 0) return;
-    const work = smooth(0.4, 1, age) * (1 - smooth(3.4, 4.2, age));
-    const lamp = 0.3 + 0.7 * smooth(0.2, 0.6, age) * (1 - smooth(3.6, 4.4, age));
+    if (!m || !seen(y, 110 * s)) return;
     g.save();
     g.translate(x, y);
     g.rotate(-0.12);
     g.scale(s, s);
     g.globalAlpha = f.enter * m.k;
+    // Rock and rig, without the cargo craft (sprite x ≥ 196).
+    g.save();
+    g.beginPath();
+    g.rect(-110, -75, 196, 150);
+    g.clip();
     g.drawImage(m.a, -110, -75, 220, 150);
-    // The drill head on top of the rig.
+    g.restore();
+    // The cargo craft, pivoting on its docking arm (sprite 186,68).
+    g.save();
+    g.translate(76, -7);
+    g.rotate(Math.sin((f.t / 5) * TAU) * 0.025);
+    g.translate(0, Math.sin((f.t / 5) * TAU + 1.2) * 0.6);
+    g.beginPath();
+    g.rect(10, -68, 34, 150);
+    g.clip();
+    g.drawImage(m.a, -186, -68, 220, 150);
+    g.restore();
+    // The drill head on top of the rig: one turn every 0.8 s.
     g.save();
     g.translate(0, -67);
-    g.rotate(26 * smooth(0.4, 4.2, age));
+    g.rotate(((f.t / 0.8) % 1) * TAU);
     g.strokeStyle = "#ece9e2";
     g.lineWidth = 2;
     g.beginPath();
@@ -699,11 +783,16 @@ export function createScene(view, onAsset) {
     g.restore();
     // Dust where the drill meets the rock.
     for (let i = 0; i < 4; i++) {
-      const k = (age * 1.3 + i / 4) % 1;
-      g.globalAlpha = f.enter * m.k * work * (1 - k) * 0.5;
+      const k = (f.t * 0.9 + i / 4) % 1;
+      g.globalAlpha = f.enter * m.k * bell(k) * 0.45;
       drawAt(g, softStar, (i % 2 ? 1 : -1) * k * 18, -36 - k * 10, 8 + k * 16);
     }
-    [[-36, -47], [44, -39]].forEach(([lx, ly]) => {
+    // Work lamps: two short soft-edged pulses then a rest, every 1.6 s; the
+    // second lamp runs half a cycle behind the first.
+    [[-36, -47, 0], [44, -39, 0.8]].forEach(([lx, ly, off]) => {
+      const k = (((f.t + off) % 1.6) + 1.6) % 1.6;
+      const on = Math.max(bell(k / 0.32), bell((k - 0.44) / 0.32));
+      const lamp = 0.25 + 0.75 * on;
       g.globalAlpha = f.enter * m.k * lamp;
       drawAt(g, lampGlow, lx, ly, 16 + 30 * lamp);
     });
@@ -711,47 +800,57 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // Solar sail: the silver sheet billows once, then settles.
+  // M13 Solar sail: the silver sheet fills and slackens in the solar wind
+  // (a slow 7 s breath of scale and skew), and a highlight slides across its
+  // face with the swell. Everything moves slowly and continuously.
   function drawSail(g, f) {
     const sl = use("sail", f);
     const s = v.desk ? 0.7 : 0.5;
     const x = (v.desk ? v.gapX : v.W * 0.7) + Math.sin(f.t * 0.05) * 20 - f.px * 9;
     const y = sy(3, f) - f.py * 9;
-    const age = since("sail", f, !!sl && seen(y, 130 * s));
-    if (age < 0) return;
-    const run = smooth(0.3, 2.6, age);
-    const puff = Math.sin(Math.PI * run);
+    if (!sl || !seen(y, 130 * s)) return;
+    const puff = breathe(f.t, 7);
+    const lean = Math.sin((f.t / 7) * TAU);
     g.save();
     g.translate(x, y);
     g.rotate(0.5 + Math.sin(f.t * 0.08) * 0.05);
-    g.scale(s * (1 + 0.08 * puff), s * (1 + 0.05 * puff));
+    g.transform(1, 0, 0.04 * lean, 1, 0, 0);
+    g.scale(s * (1 + 0.07 * puff), s * (1 + 0.04 * puff));
     g.globalAlpha = f.enter * sl.k;
     g.drawImage(sl.a, -90, -90, 180, 180);
-    if (puff > 0.02) {
-      g.globalAlpha = f.enter * sl.k * puff * 0.5;
-      drawAt(g, softStar, -40 + 80 * run, -20 + 40 * run, 130);
-    }
+    // The sheen, clipped to the diamond so it never spills off the sail.
+    g.beginPath();
+    g.moveTo(0, -86);
+    g.lineTo(86, 0);
+    g.lineTo(0, 86);
+    g.lineTo(-86, 0);
+    g.closePath();
+    g.clip();
+    g.globalAlpha = f.enter * sl.k * (0.22 + 0.3 * puff);
+    drawAt(g, softStar, -46 + 92 * puff, -30 + 60 * puff, 150);
     g.restore();
     g.globalAlpha = 1;
   }
 
-  // Space telescope: the gold mirror segments catch the light one by one.
+  // M10 Space telescope: a glint runs round the gold mirror segment by
+  // segment, always in the same direction, like an optical calibration.
+  // Each segment shines briefly with a soft fade; one sweep every 5.4 s.
   function drawTelescope(g, f) {
     const tl = use("telescope", f);
     const s = v.desk ? 0.72 : 0.5;
     const x = (v.desk ? v.gapX : v.W * 0.3) - f.px * 10;
     const y = sy(3.88, f) + Math.sin(f.t * 0.2) * 5 - f.py * 10;
-    const age = since("telescope", f, !!tl && seen(y, 100 * s));
-    if (age < 0) return;
+    if (!tl || !seen(y, 100 * s)) return;
     g.save();
     g.translate(x, y);
     g.rotate(-0.18);
     g.scale(s, s);
     g.globalAlpha = f.enter * tl.k;
     g.drawImage(tl.a, -100, -85, 200, 170);
+    const SWEEP = 5.4;
     MIRROR.forEach(([mx, my], i) => {
-      const k = age - 0.5 - i * 0.14;
-      const on = smooth(0, 0.12, k) * (1 - smooth(0.12, 0.55, k));
+      const k = ((((f.t - i * 0.2) % SWEEP) + SWEEP) % SWEEP) / 0.7;
+      const on = bell(k);
       if (on < 0.01) return;
       g.globalAlpha = f.enter * tl.k * on;
       drawAt(g, goldGlint, mx, my - 23, 30);
@@ -760,10 +859,13 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // Relay dish near the end of the page: it turns a little to face the
-  // "Send an email" button while the Contact section is on screen.
+  // M9 Relay dish near the end of the page. While the "Send an email" button
+  // is on screen the dish turns to face it and sweeps a small arc around it,
+  // like hunting for a signal; the sweep is a sine, so it slows into each end
+  // before turning back. Off screen it settles to a still, neutral pose.
   let sendBtn;
   let dishAim = -0.35;
+  let dishHunt = 0;
   function drawDish(g, f) {
     const d = use("dish", f);
     const s = v.desk ? 0.62 : 0.46;
@@ -776,11 +878,15 @@ export function createScene(view, onAsset) {
     sendBtn ??= document.querySelector(".btn--send");
     const b = sendBtn?.getBoundingClientRect();
     let want = -0.35;
-    if (b && b.width > 0 && b.bottom > 0 && b.top < v.H) {
+    const live = !!(b && b.width > 0 && b.bottom > 0 && b.top < v.H);
+    if (live) {
       const dx = (b.left + b.width / 2 - px) * face;
       want = clamp(Math.atan2(b.top + b.height / 2 - py, dx), -1.2, 1.2);
     }
-    dishAim += (want - dishAim) * (1 - Math.exp(-f.dt * 1.6));
+    const ease = 1 - Math.exp(-f.dt * 1.6);
+    dishAim += (want - dishAim) * ease;
+    dishHunt += ((live ? 1 : 0) - dishHunt) * ease;
+    const sweep = dishHunt * 0.13 * Math.sin((f.t / 4.5) * TAU);
     const [bus, head] = d.a;
     g.save();
     g.translate(x, y);
@@ -788,90 +894,115 @@ export function createScene(view, onAsset) {
     g.globalAlpha = f.enter * d.k;
     g.drawImage(bus, -100, -45, 200, 90);
     g.translate(0, -27);
-    g.rotate(dishAim);
+    g.rotate(dishAim + sweep);
     g.drawImage(head, -8, -55, 110, 110);
     g.restore();
     g.globalAlpha = 1;
   }
 
-  // Rover on the planet below: it rolls a few metres, leaving wheel tracks,
-  // then stops. Drawn in the back pass, just above the limb.
+  // M8 Rover on the planet below, drawn in the back pass just above the limb.
+  // It drives back and forth over a fixed stretch: position is a cosine, so
+  // it eases out before each end, turns round in place (its width passes
+  // through zero) and eases off again. The wheels turn by exactly the
+  // distance travelled, the headlamp blinks twice at each turn, and the
+  // tracks behind it fade with age, so the ground keeps renewing itself.
+  const ROVER_LAP = 18;
   function drawRover(g, f) {
     const rv = use("rover", f);
     const h = v.H * 0.62;
     const R = Math.max(v.W * 1.05, 900);
     const cx = v.W * 0.5;
     const top = sy(5.45, f);
-    const age = since("rover", f, !!rv && top + h * 0.52 < v.H);
-    if (age < 0) return;
+    if (!rv || top + h * 0.52 > v.H) return;
     const s = v.desk ? 0.5 : 0.38;
-    const dist = v.desk ? 64 : 44;
+    const dist = v.desk ? 130 : 80;
     const x0 = (v.desk ? v.gapX + 30 : v.W * 0.68) - dist / 2;
-    const x = x0 + dist * smooth(0.4, 4.2, age);
+    const ph = (f.t / ROVER_LAP) * TAU;
+    const at = (p) => x0 + dist * (0.5 - 0.5 * Math.cos(p));
+    const x = at(ph);
+    // Velocity ∝ sin: its sign is the heading, and near zero it is turning.
+    const face = clamp(Math.sin(ph) * 5, -1, 1);
+    const turning = 1 - smooth(0.05, 0.35, Math.abs(Math.sin(ph)));
     const ground = (px) => top + h * 0.52 + R - Math.sqrt(R * R - (px - cx) ** 2);
     const tilt = Math.atan((x - cx) / Math.sqrt(R * R - (x - cx) ** 2));
-    g.globalAlpha = f.enter * rv.k;
+    // Tracks: dots where the rear wheels were over the last 9 s, oldest
+    // faintest (this pass paints nearest first, so before the rover).
+    g.fillStyle = "rgb(160,214,208)";
+    for (let i = 1; i <= 36; i++) {
+      const age = i / 36;
+      const p = ph - ((age * 9) / ROVER_LAP) * TAU;
+      const tx = at(p) - Math.sign(Math.sin(p) || 1) * 22 * s;
+      g.globalAlpha = f.enter * rv.k * 0.4 * (1 - age) * (1 - age);
+      g.fillRect(tx - 0.8, ground(tx) - 2, 1.6, 1);
+      g.fillRect(tx - 0.8, ground(tx) + 1, 1.6, 1);
+    }
     g.save();
     g.translate(x, ground(x));
     g.rotate(tilt);
-    g.scale(s, s);
-    g.globalAlpha = f.enter * rv.k * (0.6 + 0.4 * smooth(0.1, 0.5, age));
-    drawAt(g, lampGlow, 36, -26, 26);
+    g.scale(s * face, s);
+    const blink = turning * bell(((f.t * 1.6) % 1) / 0.5);
+    g.globalAlpha = f.enter * rv.k * (0.55 + 0.45 * blink);
+    drawAt(g, lampGlow, 36, -26, 24 + 22 * blink);
     g.globalAlpha = f.enter * rv.k;
     g.drawImage(rv.a, -50, -57, 100, 60);
-    g.restore();
-    // Tracks behind it (this pass paints nearest first, so after the rover).
-    if (x - x0 > 4) {
-      g.strokeStyle = "rgba(160,214,208,0.4)";
-      g.lineWidth = 1;
-      g.setLineDash([2, 3]);
+    // Spokes on the three near hubs; rolling distance over wheel radius.
+    const roll = ((x - x0) / (7 * s)) * Math.sign(face || 1);
+    g.strokeStyle = "rgba(34,38,47,0.85)";
+    g.lineWidth = 1.2;
+    [-28, 0, 28].forEach((hx) => {
       g.beginPath();
-      [-1.5, 1.5].forEach((o) => {
-        g.moveTo(x0 - 22 * s, ground(x0) + o);
-        g.lineTo(x - 22 * s, ground(x) + o);
-      });
+      for (let k = 0; k < 3; k++) {
+        const a = roll + (k * TAU) / 3;
+        g.moveTo(hx + Math.cos(a) * 2.6, -7 + Math.sin(a) * 2.6);
+        g.lineTo(hx + Math.cos(a) * 6.2, -7 + Math.sin(a) * 6.2);
+      }
       g.stroke();
-      g.setLineDash([]);
-    }
+    });
+    g.restore();
     g.globalAlpha = 1;
   }
 
-  // Far probe: drifts very slowly toward the dark, shrinking as it goes.
+  // M11 Far probe: drifts very slowly up and to the right toward the dark,
+  // with a micro wobble about its axis (never a full turn). It shrinks and
+  // dims as it nears the far edge, then a new pass begins from the start.
   function drawProbe(g, f) {
-    const p = visit("probe", f, [60, 110]);
+    const p = cycle(f.t, 48, 22, 42);
     const pa = use("probe", f);
     if (!p || !pa) return;
-    const dir = p.seed < 0.5 ? 1 : -1;
-    const s = (v.desk ? 0.55 : 0.4) * (1 - 0.55 * p.k);
-    const x = mix(dir > 0 ? v.W * 0.05 : v.W * 0.95, dir > 0 ? v.W * 0.6 : v.W * 0.4, p.k) - f.px * 5;
-    const y = v.H * (0.15 + p.seed * 0.35) + p.k * v.H * 0.08 - f.py * 5;
-    g.globalAlpha = f.enter * pa.k * smooth(0, 0.08, p.k) * (1 - smooth(0.7, 1, p.k));
-    drawAt(g, pa.a, x, y, 150 * s, 100 * s, dir * (p.k * 0.3 - 0.2));
+    const s = (v.desk ? 0.55 : 0.4) * (1 - 0.5 * p.k);
+    const x = mix(v.W * 0.06, v.W * 0.62, p.k) - f.px * 5;
+    const y = mix(v.H * 0.17, v.H * 0.06, p.k) - f.py * 5;
+    const wobble = Math.sin((f.t / 7) * TAU) * 0.04 + Math.sin((f.t / 4.3) * TAU) * 0.015;
+    g.globalAlpha = f.enter * pa.k * smooth(0, 0.08, p.k) * (1 - 0.85 * smooth(0.35, 1, p.k));
+    drawAt(g, pa.a, x, y, 150 * s, 100 * s, -0.15 + wobble);
     g.globalAlpha = 1;
   }
 
-  // Space jellyfish, the whale's companions: a few pulses upward, then they
-  // hang in place.
+  // M14 Space jellyfish, the whale's companions (same timetable, a little
+  // later and shorter). Each pulses on a 2.6 s beat (bell narrows, brightens
+  // and lifts), and its tentacles follow with a delay down their length, so
+  // a wave runs down them. Each is a beat-fraction apart from the others,
+  // and the group drifts very slowly so it never sits still.
   function drawJellies(g, f) {
-    const j = visit("jelly", f, [70, 120]);
+    const j = cycle(f.t, WHALE.period, WHALE.start + 6, WHALE.len - 8);
     const ja = use("jelly", f);
     if (!j || !ja) return;
     const s = v.desk ? 0.6 : 0.45;
-    const T = j.k * visits.jelly.len;
-    const fade = smooth(0, 0.1, j.k) * (1 - smooth(0.85, 1, j.k));
-    const x0 = (v.desk ? v.gapX : v.W * 0.5) + (j.seed - 0.5) * 120 - f.px * 6;
-    const y0 = v.H * (0.6 + j.seed * 0.2) - f.py * 6;
+    const fade = edges(j.k, 0.12);
+    const x0 = (v.desk ? v.gapX : v.W * 0.5) + Math.sin((f.t / 40) * TAU) * 40 - f.px * 6;
+    const y0 = v.H * 0.74 + Math.cos((f.t / 34) * TAU) * 14 - f.py * 6;
+    const BEAT = 2.6;
     for (let i = 0; i < (v.desk ? 3 : 2); i++) {
-      const q = clamp((T / 14) * 3 - i * 0.35, 0, 3);
-      const n = Math.min(Math.floor(q), 2);
-      const fr = q - n;
-      const rise = (n + smooth(0, 0.6, fr)) * 26 * s;
-      const sq = q < 3 ? Math.sin(Math.PI * smooth(0, 0.5, fr)) : 0;
-      const x = x0 + (i - 1) * 64 * s + Math.sin(f.t * 0.5 + i) * 4;
-      const y = y0 + [0, -34, 20][i] * s - rise + Math.sin(f.t * 0.8 + i) * 4;
+      const lag = [0, 0.85, 1.6][i];
+      const beat = (f.t + lag) / BEAT;
+      // Quick squeeze, slower release: an eased 0..1 per beat.
+      const fr = beat - Math.floor(beat);
+      const sq = fr < 0.35 ? smooth(0, 0.35, fr) : 1 - smooth(0.35, 1, fr);
+      const x = x0 + (i - 1) * 66 * s + Math.sin(f.t * 0.3 + i * 2) * 6;
+      const y = y0 + [0, -38, 22][i] * s - sq * 5 * s + Math.sin(f.t * 0.45 + i) * 5;
       const k = (i === 1 ? 1 : 0.8) * s;
-      g.globalAlpha = f.enter * ja.k * fade * 0.35;
-      drawAt(g, tealGlow, x, y, 110 * k);
+      g.globalAlpha = f.enter * ja.k * fade * (0.28 + 0.2 * sq);
+      drawAt(g, tealGlow, x, y, 110 * k * (1 + 0.08 * sq));
       g.globalAlpha = f.enter * ja.k * fade * 0.7;
       g.strokeStyle = "rgba(170,222,208,0.55)";
       g.lineWidth = 1;
@@ -879,15 +1010,18 @@ export function createScene(view, onAsset) {
         g.beginPath();
         const bx = x + (-20 + t * 10) * k * (1 - 0.15 * sq);
         g.moveTo(bx, y + 12 * k);
-        for (let seg = 1; seg <= 10; seg++)
+        for (let seg = 1; seg <= 10; seg++) {
+          // The pulse reaches segment `seg` later: phase delay down the length.
+          const ph = (beat - seg * 0.06) * TAU;
           g.lineTo(
-            bx + Math.sin(f.t * 1.2 + t + seg * 0.5) * seg * 1.1 * k,
-            y + 12 * k + seg * 7 * k * (1 + 0.15 * sq),
+            bx + (Math.sin(ph + t) * 0.8 + Math.sin(f.t * 0.7 + t + seg * 0.4) * 0.5) * seg * k,
+            y + 12 * k + seg * 7 * k * (1 + 0.1 * Math.sin(ph)),
           );
+        }
         g.stroke();
       }
-      g.globalAlpha = f.enter * ja.k * fade * 0.85;
-      drawAt(g, ja.a, x, y, 80 * k * (1 - 0.15 * sq), 60 * k * (1 + 0.1 * sq));
+      g.globalAlpha = f.enter * ja.k * fade * (0.7 + 0.25 * sq);
+      drawAt(g, ja.a, x, y, 80 * k * (1 - 0.14 * sq), 60 * k * (1 + 0.1 * sq));
     }
     g.globalAlpha = 1;
   }
@@ -903,12 +1037,6 @@ export function createScene(view, onAsset) {
     ufo: { next: 5, start: -1, len: 15 },
     comet: { next: 14, start: -1, len: 11 },
     meteor: { next: 1.2, start: -1, len: 1 },
-    whale: { next: 2, start: -1, len: 70 },
-    satellite: { next: 9, start: -1, len: 24 },
-    rocket: { next: 19, start: -1, len: 7 },
-    astronaut: { next: 26, start: -1, len: 30 },
-    probe: { next: 12, start: -1, len: 50 },
-    jelly: { next: 33, start: -1, len: 28 },
   };
 
   function visit(name, f, wait, begin) {

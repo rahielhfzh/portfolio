@@ -77,3 +77,26 @@ export function ramp(stops, v) {
   }
   return stops[0][1];
 }
+
+// Motion helpers. Every loop below is a pure function of the scene clock, so
+// the end of one cycle is exactly the start of the next: nothing resets.
+// 0 → 1 → 0 over `period` seconds, easing in and out at both ends.
+export const breathe = (t, period, phase = 0) => 0.5 - 0.5 * Math.cos(((t + phase) / period) * TAU);
+// A soft bell 0 → 1 → 0 while 0 ≤ k ≤ 1, zero elsewhere.
+export const bell = (k) => (k <= 0 || k >= 1 ? 0 : Math.pow(Math.sin(Math.PI * k), 2));
+// Repeating timetable: in every `period` the object is out for `len` seconds
+// starting at `start`. Returns progress k (0..1) and the cycle number, or null
+// while it waits off screen. Objects that share a period never overlap.
+export function cycle(t, period, start, len) {
+  const u = t - start;
+  const n = Math.floor(u / period);
+  const k = (u - n * period) / len;
+  return k < 1 ? { k, n } : null;
+}
+// Stable pseudo-random 0..1 per cycle, for small per-pass variations.
+export const hash = (n) => {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+// Edge fade: in over the first `a`, out over the last `b` of a pass.
+export const edges = (k, a, b = a) => smooth(0, a, k) * (1 - smooth(1 - b, 1, k));
