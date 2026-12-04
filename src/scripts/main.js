@@ -314,8 +314,71 @@
     '<path d="M2.5 11 21.5 3l-6 18-3.6-7.2Z" fill="currentColor" fill-opacity=".18"/>' +
     '<path d="M11.9 13.8 21.5 3"/></svg>';
 
+  // At midnight a shooting star leaves the button on a curve and bursts into
+  // three sparks where it fades.
+  var launchStar = function (button) {
+    var box = button.getBoundingClientRect();
+    var x0 = box.right - 8;
+    var y0 = box.top - 4;
+    var star = document.createElement("span");
+    star.className = "star-fly";
+    star.setAttribute("aria-hidden", "true");
+    star.style.left = x0 + "px";
+    star.style.top = y0 + "px";
+    document.body.appendChild(star);
+    var done = function () {
+      star.remove();
+    };
+    star
+      .animate(
+        [
+          { transform: "translate(0, 0) rotate(-20deg) scale(0.5)", opacity: 0 },
+          { transform: "translate(50px, -40px) rotate(-30deg) scale(1)", opacity: 1, offset: 0.2 },
+          { transform: "translate(170px, -80px) rotate(-12deg) scale(1)", opacity: 1, offset: 0.6 },
+          { transform: "translate(270px, -140px) rotate(-34deg) scale(0.9)", opacity: 1 },
+        ],
+        { duration: 1500, easing: "cubic-bezier(0.3, 0.6, 0.4, 1)" },
+      )
+      .finished.then(function () {
+        done();
+        [-40, 30, 110].forEach(function (deg) {
+          var spark = document.createElement("span");
+          spark.className = "star-spark";
+          spark.setAttribute("aria-hidden", "true");
+          spark.style.left = x0 + 270 + "px";
+          spark.style.top = y0 - 140 + "px";
+          document.body.appendChild(spark);
+          var a = (deg * Math.PI) / 180;
+          spark
+            .animate(
+              [
+                { transform: "translate(0, 0) scale(1)", opacity: 1 },
+                {
+                  transform:
+                    "translate(" + Math.cos(a) * 26 + "px, " + Math.sin(a) * 26 + "px) scale(0.3)",
+                  opacity: 0,
+                },
+              ],
+              { duration: 520, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+            )
+            .finished.then(
+              function () {
+                spark.remove();
+              },
+              function () {
+                spark.remove();
+              },
+            );
+        });
+      }, done);
+  };
+
   var launchPlane = function (button) {
-    if (isDark() || !document.body.animate) return;
+    if (!document.body.animate) return;
+    if (isDark()) {
+      launchStar(button);
+      return;
+    }
     var box = button.getBoundingClientRect();
     var plane = document.createElement("span");
     plane.className = "plane-fly";

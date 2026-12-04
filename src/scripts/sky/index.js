@@ -5,7 +5,7 @@
 // moves only after something happens (page load, scroll, theme change,
 // pointer), its clock slows to a halt within five seconds, and then the loop
 // stops entirely until the next interaction (WCAG 2.2.2).
-import { clamp, easeOut, makeCanvas, smooth } from "./kit.js";
+import { clamp, easeOut, gust, makeCanvas, smooth } from "./kit.js";
 
 const LOAD = {
   midnight: () => import("./midnight.js"),
@@ -58,7 +58,20 @@ export function initSky(el, isDark) {
   let awakeAt = performance.now();
   let fadeUntil = 0;
   let tapUntil = 0;
-  const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+  const ptr = { x: 0, y: 0, tx: 0, ty: 0, cx: -1e4, cy: -1e4 };
+  // General 17: whether the "Send an email" button is on screen, eased, and
+  // where it is, shared by every object that reacts to it.
+  let sendBtn = null;
+  let live = 0;
+  let btn = null;
+  function readButton(dt) {
+    if (!sendBtn || !sendBtn.isConnected) sendBtn = document.querySelector(".btn--send");
+    const b = sendBtn && sendBtn.getBoundingClientRect();
+    const on = !!(b && b.width > 0 && b.bottom > 0 && b.top < view.H);
+    btn = on ? b : btn;
+    live += ((on ? 1 : 0) - live) * (1 - Math.exp(-dt * 1.6));
+    if (live < 0.001) live = 0;
+  }
 
   function measure() {
     const W = el.clientWidth;
@@ -157,6 +170,13 @@ export function initSky(el, isDark) {
       enter: easeOut(l.enter),
       // Planet surfaces pause while a phone scrolls, to keep scrolling smooth.
       hold: scrolling && !view.desk,
+      // General 16: the shared periodic breeze (0..1).
+      gust: gust(l.t),
+      live,
+      btn,
+      // General 18: the pointer in CSS pixels (far away when there is none).
+      mx: ptr.cx,
+      my: ptr.cy,
     };
     l.scene.objects(ctx, f);
     ctx.globalCompositeOperation = "destination-out";
@@ -198,6 +218,7 @@ export function initSky(el, isDark) {
       ptr.y = ptr.ty;
     }
     const speed = calm.matches ? 1 - smooth(RUN, STOP, now - awakeAt) : 1;
+    readButton(dt);
 
     let fading = false;
     all.forEach((l) => {
@@ -339,9 +360,14 @@ export function initSky(el, isDark) {
       (ev) => {
         ptr.tx = (ev.clientX / view.W - 0.5) * 2;
         ptr.ty = (ev.clientY / view.H - 0.5) * 2;
+        ptr.cx = ev.clientX;
+        ptr.cy = ev.clientY;
         wake(false);
       },
       { passive: true },
     );
+    document.documentElement.addEventListener("pointerleave", () => {
+      ptr.cx = ptr.cy = -1e4;
+    });
   }
 }

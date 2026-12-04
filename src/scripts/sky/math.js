@@ -100,3 +100,32 @@ export const hash = (n) => {
 };
 // Edge fade: in over the first `a`, out over the last `b` of a pass.
 export const edges = (k, a, b = a) => smooth(0, a, k) * (1 - smooth(1 - b, 1, k));
+
+// General 16, periodic breeze shared by both skies: every GUST seconds the
+// wind rises in 0.4 s and settles over 2.5 s. Pure functions of the clock.
+export const GUST = 8;
+export const gust = (t) => {
+  const k = ((t % GUST) + GUST) % GUST;
+  return smooth(0, 0.4, k) * (1 - smooth(0.4, 2.9, k));
+};
+// Integral of gust(t): extra distance travelled by anything the wind pushes,
+// so pushed objects stay a pure function of the clock (no stored velocity).
+const GUST_N = 320;
+const GUST_SUM = (() => {
+  const a = new Float32Array(GUST_N + 1);
+  const step = GUST / GUST_N;
+  for (let i = 1; i <= GUST_N; i++)
+    a[i] = a[i - 1] + ((gust((i - 1) * step) + gust(i * step)) / 2) * step;
+  return a;
+})();
+export const gustTravel = (t) => {
+  const n = Math.floor(t / GUST);
+  const k = ((t - n * GUST) / GUST) * GUST_N;
+  const i = Math.min(GUST_N - 1, k | 0);
+  return n * GUST_SUM[GUST_N] + GUST_SUM[i] + (GUST_SUM[i + 1] - GUST_SUM[i]) * (k - i);
+};
+// Damped spring kicked at each gust onset: dips, overshoots and settles.
+export const gustKick = (t) => {
+  const k = ((t % GUST) + GUST) % GUST;
+  return Math.exp(-k * 2.2) * Math.sin(k * TAU * 0.9) * smooth(0, 0.15, k);
+};

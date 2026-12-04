@@ -233,7 +233,7 @@ export function createScene(view, onAsset) {
   }
 
   // World position (in viewport heights) to screen y.
-  const sy = (wy, f) => (wy - f.cam) * v.H + (1 - f.enter) * v.H * 0.1;
+  const sy = (wy, f) => (wy - f.cam) * v.H + (1 - f.enter) * v.H * 0.12;
   const seen = (y, r) => y > -r && y < v.H + r;
 
   function drawStars(g, f) {
@@ -1174,7 +1174,7 @@ export function createScene(view, onAsset) {
 
   function tap(x, y, now) {
     hits.push({ x, y, at: now, d: mix(200, 340, Math.random()) * (v.desk ? 1 : 0.7) });
-    if (hits.length > 4) hits.shift();
+    if (hits.length > 3) hits.shift();
     return 1.6;
   }
 
