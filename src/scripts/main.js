@@ -2,17 +2,17 @@
   "use strict";
 
   var root = document.documentElement;
-  var reduceMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
   var $$ = function (sel, ctx) {
     return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
   };
-  var scrollBehavior = reduceMotion ? "auto" : "smooth";
+  var scrollBehavior = "smooth";
 
   if (!("IntersectionObserver" in window)) {
     $$(".reveal").forEach(function (el) {
       el.classList.add("is-in");
+    });
+    $$(".tally").forEach(function (el) {
+      el.classList.add("is-done");
     });
     return;
   }
@@ -76,11 +76,7 @@
   var items = $$(".reveal");
   root.classList.add("reveal-ready");
 
-  if (reduceMotion) {
-    items.forEach(function (el) {
-      el.classList.add("is-in");
-    });
-  } else {
+  {
     var revealObserver = new IntersectionObserver(
       function (entries) {
         entries
@@ -100,6 +96,62 @@
       revealObserver.observe(el);
     });
   }
+
+  // Impact figures count up once, the first time they come into view.
+  var countUp = function (el) {
+    var run = el.querySelector(".tally-run");
+    var m = /^(\D*)([\d.,]*\d)(.*)$/.exec(el.dataset.count || "");
+    if (!m || !run) {
+      el.classList.add("is-done");
+      return;
+    }
+    var digits = m[2];
+    var target = parseFloat(digits.replace(/,/g, ""));
+    var decimals = (digits.split(".")[1] || "").length;
+    var format = new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+      useGrouping: digits.indexOf(",") > -1,
+    });
+    var start = performance.now();
+    var step = function (now) {
+      var k = Math.min((now - start) / 1400, 1);
+      var eased = 1 - Math.pow(1 - k, 3);
+      run.textContent = m[1] + format.format(target * eased) + m[3];
+      if (k < 1) window.requestAnimationFrame(step);
+      else el.classList.add("is-done");
+    };
+    window.requestAnimationFrame(step);
+  };
+
+  var counters = $$(".tally[data-count]");
+  if (counters.length) {
+    var countObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          countObserver.unobserve(e.target);
+          countUp(e.target);
+        });
+      },
+      { threshold: 0.6 },
+    );
+    counters.forEach(function (el) {
+      countObserver.observe(el);
+    });
+  }
+
+  // A click on empty sky (not on any content) reaches the background scene.
+  var EMPTY_SKY = "html, body, .wrap, .main, .aside, .section, .certs, .notfound";
+  document.addEventListener("click", function (ev) {
+    if (ev.button !== 0 || ev.defaultPrevented) return;
+    var t = ev.target;
+    if (!t || !t.matches || !t.matches(EMPTY_SKY)) return;
+    if (String(window.getSelection ? window.getSelection() : "")) return;
+    document.dispatchEvent(
+      new CustomEvent("skytap", { detail: { x: ev.clientX, y: ev.clientY } }),
+    );
+  });
 
   var sideLinks = $$(".nav a[data-section]");
   var barEl = document.querySelector(".bar");
@@ -146,8 +198,7 @@
   updateProgress();
 
   if (
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-    !reduceMotion
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches
   ) {
     var frame = 0;
 
@@ -257,9 +308,46 @@
     }
   }
 
+  // At sunrise, copying the address sends a paper plane off the button.
+  var PLANE =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">' +
+    '<path d="M2.5 11 21.5 3l-6 18-3.6-7.2Z" fill="currentColor" fill-opacity=".18"/>' +
+    '<path d="M11.9 13.8 21.5 3"/></svg>';
+
+  var launchPlane = function (button) {
+    if (isDark() || !document.body.animate) return;
+    var box = button.getBoundingClientRect();
+    var plane = document.createElement("span");
+    plane.className = "plane-fly";
+    plane.setAttribute("aria-hidden", "true");
+    plane.innerHTML = PLANE;
+    plane.style.left = box.right - 10 + "px";
+    plane.style.top = box.top - 6 + "px";
+    document.body.appendChild(plane);
+    plane
+      .animate(
+        [
+          { transform: "translate(0, 0) rotate(0deg) scale(0.6)", opacity: 0 },
+          { transform: "translate(40px, -36px) rotate(-8deg) scale(1)", opacity: 1, offset: 0.2 },
+          { transform: "translate(150px, -70px) rotate(10deg) scale(1)", opacity: 1, offset: 0.6 },
+          { transform: "translate(260px, -150px) rotate(-14deg) scale(0.8)", opacity: 0 },
+        ],
+        { duration: 1500, easing: "cubic-bezier(0.3, 0.6, 0.4, 1)" },
+      )
+      .finished.then(
+        function () {
+          plane.remove();
+        },
+        function () {
+          plane.remove();
+        },
+      );
+  };
+
   $$(".copy[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () {
       copyText(b.dataset.copy);
+      launchPlane(b);
     });
   });
 
@@ -494,14 +582,14 @@
 
   var pulseDot = document.querySelector(".status i");
 
-  if (pulseDot && !reduceMotion) {
-    setInterval(function () {
-      if (document.hidden) return;
-
-      pulseDot.classList.remove("is-pulsing");
-      void pulseDot.offsetWidth;
-      pulseDot.classList.add("is-pulsing");
-    }, 5000);
+  if (pulseDot) {
+    [200, 2600].forEach(function (at) {
+      setTimeout(function () {
+        pulseDot.classList.remove("is-pulsing");
+        void pulseDot.offsetWidth;
+        pulseDot.classList.add("is-pulsing");
+      }, at);
+    });
   }
 
   var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -516,8 +604,8 @@
     });
   };
 
-  var setTheme = function (next) {
-    if (!reduceMotion) {
+  var setTheme = function (next, instant) {
+    if (!instant) {
       root.classList.add("theme-switching");
       clearTimeout(setTheme.t);
       setTheme.t = setTimeout(function () {
@@ -537,13 +625,81 @@
 
     applyThemeMeta();
     document.dispatchEvent(
-      new CustomEvent("themechange", { detail: { dark: next === "dark" } }),
+      new CustomEvent("themechange", {
+        detail: { dark: next === "dark", instant: !!instant },
+      }),
     );
   };
 
+  var switching = false;
+
+  var switchTheme = function (button) {
+    if (switching) return;
+    var next = isDark() ? "light" : "dark";
+    if (!document.startViewTransition || document.hidden) {
+      setTheme(next);
+      return;
+    }
+    switching = true;
+
+    var icon = button.querySelector(".icon") || button;
+    var box = icon.getBoundingClientRect();
+    var x = box.left + box.width / 2;
+    var y = box.top + box.height / 2;
+    var radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    document.dispatchEvent(new CustomEvent("themeleave"));
+
+    setTimeout(function () {
+      root.classList.add("theme-instant");
+      var done = function () {
+        root.classList.remove("theme-instant");
+        switching = false;
+      };
+      var vt;
+      try {
+        vt = document.startViewTransition(function () {
+          setTheme(next, true);
+        });
+      } catch (e) {
+        setTheme(next, true);
+        done();
+        return;
+      }
+      vt.ready
+        .then(function () {
+          root.animate(
+            {
+              clipPath: [
+                "circle(0px at " + x + "px " + y + "px)",
+                "circle(" + radius + "px at " + x + "px " + y + "px)",
+              ],
+            },
+            {
+              duration: 850,
+              easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            },
+          );
+        })
+        .catch(function () { });
+      vt.finished.then(done, done);
+    }, 320);
+  };
+
   $$("[data-theme-toggle]").forEach(function (b) {
+    var preload = function () {
+      document.dispatchEvent(
+        new CustomEvent("themepreload", { detail: { dark: !isDark() } }),
+      );
+    };
+    b.addEventListener("pointerenter", preload);
+    b.addEventListener("focus", preload);
     b.addEventListener("click", function () {
-      setTheme(isDark() ? "light" : "dark");
+      switchTheme(b);
     });
   });
 

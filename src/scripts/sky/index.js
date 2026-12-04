@@ -1,7 +1,9 @@
 // The background sky: one loop, two scenes (midnight for dark, sunrise for
-// light). Only the scene of the active theme is loaded and drawn; both run
-// together just for the crossfade.
-import { clamp, easeOut, makeCanvas } from "./kit.js";
+// light). There is a single motion behaviour for everyone: the sky moves only
+// after something happens (page load, scroll, theme change, pointer), its own
+// clock slows to a halt within five seconds, and then the loop stops entirely
+// until the next interaction. No idle timers, no idle frames (WCAG 2.2.2).
+import { clamp, easeOut, makeCanvas, smooth } from "./kit.js";
 
 const LOAD = {
   midnight: () => import("./midnight.js"),
@@ -14,12 +16,16 @@ const VEIL = { midnight: 0.84, sunrise: 0.76 };
 // How far the camera travels over a whole page, in viewport heights.
 export const TRAVEL = 5;
 const FADE = 1.3;
+// The scene clock runs at full speed for RUN ms after a wake, then eases to a
+// stop by STOP ms.
+const RUN = 3000;
+const STOP = 4800;
+// The outgoing scene sets (sun sinks, stars dim) before a theme reveal.
+const LEAVE = 0.32;
+const LEAVE_TO = 0.45;
 
 export function initSky(el, isDark) {
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const desktop = window.matchMedia("(min-width: 1024px)");
-  const saveData = !!(navigator.connection && navigator.connection.saveData);
-  const isStill = () => motion.matches || saveData;
 
   const layers = {};
   el.querySelectorAll("[data-sky]").forEach((wrap) => {
@@ -30,7 +36,7 @@ export function initSky(el, isDark) {
       canvas,
       ctx: canvas.getContext("2d"),
       scene: null,
-      loading: false,
+      loading: null,
       enter: 0,
       t: 0,
     };
@@ -39,17 +45,16 @@ export function initSky(el, isDark) {
   if (!all.length || !all[0].ctx) return;
 
   let view;
-  // 0 is full quality; each step up saves more work on slow devices.
-  let level = 0;
   let active;
+  let leaving = false;
   let raf = 0;
-  let timer = 0;
-  let busy = false;
-  let last = 0;
   let lastDraw = 0;
-  let slow = 0;
+  let real = 0;
   let maxScroll = 1;
   let cam = null;
+  let awakeAt = performance.now();
+  let fadeUntil = 0;
+  let tapUntil = 0;
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
 
   function measure() {
@@ -80,12 +85,12 @@ export function initSky(el, isDark) {
       gapX: split ? (aside.right + main.left) / 2 : W / 2,
       right: split ? main.right : columns[0][1],
       left: columns[0][0],
-      dpr: Math.min(window.devicePixelRatio || 1, 1.5) * (level ? 0.75 : 1),
+      dpr: Math.min(window.devicePixelRatio || 1, 1.5),
     };
     view.veil = makeVeil(view);
     readScroll();
     all.forEach((l) => {
-      if (l.scene) fit(l);
+      if (l.scene && (l === active || l.enter > 0)) fit(l);
     });
   }
 
@@ -130,25 +135,25 @@ export function initSky(el, isDark) {
   const progress = () =>
     maxScroll > 40 ? clamp(window.scrollY / maxScroll) : 0;
 
-  function draw(l, dt) {
+  function draw(l, dt, scrolling) {
     const { ctx } = l;
     const { W, H, dpr } = view;
-    l.t += dt;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
     ctx.clearRect(0, 0, W, H);
     const f = {
       t: l.t,
+      // Real seconds, for fades that must finish even after the clock stops.
+      real,
       dt,
       s: cam,
       cam: cam * TRAVEL,
       px: ptr.x,
       py: ptr.y,
       enter: easeOut(l.enter),
-      still: isStill(),
-      // Planet surfaces pause while a phone scrolls, or on slow devices.
-      hold: level > 1 || (busy && lite()),
+      // Planet surfaces pause while a phone scrolls, to keep scrolling smooth.
+      hold: scrolling && !view.desk,
     };
     l.scene.objects(ctx, f);
     ctx.globalCompositeOperation = "destination-out";
@@ -157,76 +162,72 @@ export function initSky(el, isDark) {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
     if (l.scene.front) l.scene.front(ctx, f);
+    if (l.scene.taps) l.scene.taps(ctx, f);
     // The backdrop slides in underneath, so it is painted nearest layer first.
     ctx.globalCompositeOperation = "destination-over";
     l.scene.back(ctx, f);
   }
 
-  function drawStill() {
-    if (cam === null || isStill()) cam = 0;
-    all.forEach((l) => {
-      if (!l.scene || l !== active) return;
-      l.enter = 1;
-      // A fixed moment, so every repaint shows the same picture.
-      l.t = 20;
-      draw(l, 0);
-    });
-  }
-
-  // At rest the loop sleeps between frames (about 30 fps on desktop, 24 on
-  // phones). While the camera moves or the theme changes it runs at full rate
-  // on desktop and at half rate on phones, where scrolling must stay smooth.
-  const rest = () => (level > 2 ? 66 : view.desk ? 33 : 42);
-  const lite = () => !view.desk || level > 1;
-
   function frame(now) {
-    const gap = now - last;
-    last = now;
-
-    if (busy && lite() && now - lastDraw < 29) {
+    raf = 0;
+    // Phones draw at most ~30 fps, so scrolling keeps its frame budget.
+    if (!view.desk && now - lastDraw < 29) {
       raf = requestAnimationFrame(frame);
       return;
     }
+    // The camera follows real time, so it never trails behind on slow
+    // devices; the scene clock is capped to avoid jumps.
+    const span = Math.min((now - lastDraw) / 1000, 0.25);
+    const dt = Math.min(span, 0.05);
+    lastDraw = now;
+    real += dt;
 
     const target = progress();
+    cam += (target - cam) * (1 - Math.exp(-span * 7));
     const scrolling = Math.abs(target - cam) > 0.0004;
-    const fading = all.some(
-      (l) => l.scene && (l === active ? l.enter < 1 : l.enter > 0),
-    );
-    // The camera follows real time, so it never trails behind on slow devices;
-    // the scene clock is capped to avoid jumps.
-    const real = (now - lastDraw) / 1000;
-    const dt = Math.min(real, 0.05);
-    lastDraw = now;
-
-    cam += (target - cam) * (1 - Math.exp(-real * 7));
-    if (Math.abs(target - cam) < 0.0004) cam = target;
+    if (!scrolling) cam = target;
     ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 2.5));
     ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 2.5));
+    const pointing =
+      Math.abs(ptr.tx - ptr.x) + Math.abs(ptr.ty - ptr.y) > 0.002;
+    if (!pointing) {
+      ptr.x = ptr.tx;
+      ptr.y = ptr.ty;
+    }
+    const speed = 1 - smooth(RUN, STOP, now - awakeAt);
 
-    const started = performance.now();
+    let fading = false;
     all.forEach((l) => {
       if (!l.scene) return;
       const was = l.enter;
-      l.enter = clamp(l.enter + (l === active ? dt : -dt) / FADE);
-      if (l === active || l.enter > 0) draw(l, dt);
+      const goal = l !== active ? 0 : leaving ? LEAVE_TO : 1;
+      const rate = leaving && l === active ? (1 - LEAVE_TO) / LEAVE : 1 / FADE;
+      l.enter =
+        l.enter < goal
+          ? Math.min(goal, l.enter + dt * rate)
+          : Math.max(goal, l.enter - dt * rate);
+      if (l.enter !== goal) fading = true;
+      l.t += dt * speed;
+      if (l === active || l.enter > 0) draw(l, dt, scrolling);
       else if (was > 0) release(l);
     });
-    adapt(performance.now() - started, gap - (busy ? 0 : rest() - 8));
 
-    busy = scrolling || fading;
-    if (busy) raf = requestAnimationFrame(frame);
-    else
-      timer = setTimeout(() => {
-        timer = 0;
-        raf = requestAnimationFrame(frame);
-      }, rest() - 12);
+    if (
+      scrolling ||
+      pointing ||
+      fading ||
+      speed > 0 ||
+      now < fadeUntil ||
+      now < tapUntil
+    )
+      raf = requestAnimationFrame(frame);
   }
 
-  function wake() {
-    if (!timer) return;
-    clearTimeout(timer);
-    timer = 0;
+  // Starts the loop if it is stopped. `ambient` also restarts the scene clock.
+  function wake(ambient) {
+    if (ambient) awakeAt = performance.now();
+    if (raf || document.hidden || !view) return;
+    lastDraw = performance.now() - 17;
     raf = requestAnimationFrame(frame);
   }
 
@@ -235,77 +236,95 @@ export function initSky(el, isDark) {
     l.canvas.width = l.canvas.height = 1;
   }
 
-  // If frames keep coming in late, step down: resolution first, then rate.
-  function adapt(cost, gap) {
-    if (gap > 250) return;
-    slow = clamp(slow + (cost > 12 || gap > 30 ? 1 : -0.5), 0, 60);
-    if (slow < 60 || level > 2) return;
-    slow = 0;
-    level++;
-    if (level === 1) measure();
+  function load(l) {
+    if (l.scene) return Promise.resolve(l);
+    if (!l.loading)
+      l.loading = LOAD[l.name]().then(
+        (m) => {
+          l.scene = m.createScene(view, () => {
+            // A finished texture fades in over ~1.2 s of real time.
+            fadeUntil = performance.now() + 1700;
+            if (l === active) wake(false);
+          });
+          return l;
+        },
+        (err) => {
+          // Offline or blocked: the CSS gradient stays; retry next time.
+          l.loading = null;
+          throw err;
+        },
+      );
+    return l.loading;
   }
 
-  function run() {
-    cancelAnimationFrame(raf);
-    clearTimeout(timer);
-    raf = timer = 0;
-    if (cam === null) cam = progress();
-    if (isStill()) drawStill();
-    else if (!document.hidden) {
-      last = lastDraw = performance.now();
-      raf = requestAnimationFrame(frame);
-    }
+  function show(l) {
+    if (l !== active) return;
+    fit(l);
+    l.wrap.classList.add("is-ready");
+    wake(true);
   }
 
-  function activate(dark) {
+  // `instant` comes from the circular reveal: the old picture is already a
+  // snapshot, so the outgoing scene is dropped at once.
+  function activate(dark, instant) {
     active = layers[dark ? "midnight" : "sunrise"];
+    leaving = false;
+    if (instant)
+      all.forEach((l) => {
+        if (l !== active && l.enter > 0) {
+          l.enter = 0;
+          release(l);
+        }
+      });
+    if (cam === null) cam = progress();
     const l = active;
-    if (l.scene) {
-      fit(l);
-      run();
-      return;
-    }
-    run();
-    if (l.loading) return;
-    l.loading = true;
-    LOAD[l.name]().then(
-      (m) => {
-        l.scene = m.createScene(view, () => {
-          if (isStill()) drawStill();
-        });
-        fit(l);
-        l.wrap.classList.add("is-ready");
-        run();
-      },
-      () => {
-        // Offline or blocked: the CSS gradient stays; retry on next switch.
-        l.loading = false;
-      },
-    );
+    if (l.scene) show(l);
+    else load(l).then(show, () => {});
   }
 
   measure();
   activate(isDark());
 
-  document.addEventListener("themechange", (ev) => activate(ev.detail.dark));
-  document.addEventListener("visibilitychange", run);
-  motion.addEventListener("change", () => {
-    cam = null;
-    run();
+  document.addEventListener("themechange", (ev) =>
+    activate(ev.detail.dark, ev.detail.instant),
+  );
+  document.addEventListener("themeleave", () => {
+    if (!active || !active.scene) return;
+    leaving = true;
+    wake(false);
+  });
+  document.addEventListener("themepreload", (ev) => {
+    load(layers[ev.detail.dark ? "midnight" : "sunrise"]).catch(() => {});
+  });
+  // A tap on empty sky: a meteor at midnight, a startled flock at sunrise.
+  document.addEventListener("skytap", (ev) => {
+    const l = active;
+    if (!l || !l.scene || !l.scene.tap || l.enter < 0.5) return;
+    const secs = l.scene.tap(ev.detail.x, ev.detail.y, real);
+    tapUntil = performance.now() + secs * 1000;
+    wake(false);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    cancelAnimationFrame(raf);
+    raf = 0;
   });
 
-  window.addEventListener("scroll", wake, { passive: true });
+  window.addEventListener("scroll", () => wake(true), { passive: true });
 
   let resizing = 0;
   window.addEventListener("resize", () => {
     clearTimeout(resizing);
     resizing = setTimeout(() => {
       measure();
-      if (isStill()) drawStill();
+      wake(false);
     }, 150);
   });
   if ("ResizeObserver" in window)
-    new ResizeObserver(readScroll).observe(document.body);
+    new ResizeObserver(() => {
+      readScroll();
+      wake(false);
+    }).observe(document.body);
 
   if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     document.addEventListener(
@@ -313,6 +332,7 @@ export function initSky(el, isDark) {
       (ev) => {
         ptr.tx = (ev.clientX / view.W - 0.5) * 2;
         ptr.ty = (ev.clientY / view.H - 0.5) * 2;
+        wake(false);
       },
       { passive: true },
     );

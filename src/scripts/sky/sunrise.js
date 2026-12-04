@@ -9,11 +9,29 @@ import {
   glow,
   makeCanvas,
   mix,
-  paintPixels,
   rng,
   smooth,
   sprite,
+  store,
+  svgSprite,
+  texture,
 } from "./kit.js";
+// Objects are hand-drawn SVG files, rasterised once when first needed.
+import biplaneUrl from "../../assets/sky/biplane.svg?url";
+import boatUrl from "../../assets/sky/boat.svg?url";
+import cottageUrl from "../../assets/sky/cottage.svg?url";
+import observatoryUrl from "../../assets/sky/observatory.svg?url";
+import towerUrl from "../../assets/sky/radio-tower.svg?url";
+import trainCarUrl from "../../assets/sky/train-car.svg?url";
+import trainLocoUrl from "../../assets/sky/train-loco.svg?url";
+import islandUrl from "../../assets/sky/island.svg?url";
+import gliderUrl from "../../assets/sky/paraglider.svg?url";
+import weatherUrl from "../../assets/sky/weather-balloon.svg?url";
+import whaleTailUrl from "../../assets/sky/whale-cloud-tail.svg?url";
+import whaleUrl from "../../assets/sky/whale-cloud.svg?url";
+import bladesUrl from "../../assets/sky/windmill-blades.svg?url";
+import windmillUrl from "../../assets/sky/windmill.svg?url";
+import zeppelinUrl from "../../assets/sky/zeppelin.svg?url";
 
 export function createScene(view, onAsset) {
   const haloWarm = glow("255,206,150", [[0, 0.95], [0.2, 0.6], [0.5, 0.2], [1, 0]]);
@@ -33,13 +51,35 @@ export function createScene(view, onAsset) {
     paintBalloon("#e58f6a", "#fbe6cf", "#f3b98f"),
     paintBalloon("#5f86a8", "#f3efe6", "#a9c4d6"),
   ];
+  // Cloud shapes are prebuilt textures (textures.js).
   const clouds = [];
-  [11, 27, 43].forEach((seed, i) =>
-    paintCloud(seed).then((c) => {
-      clouds[i] = { img: c, born: null };
+  [0, 1, 2].forEach((i) =>
+    texture(`cloud-${i}`).then((img) => {
+      clouds[i] = { img, born: null };
       onAsset();
-    }),
+    }, () => {}),
   );
+
+  const art = store(onAsset);
+  art.load("zeppelin", () => svgSprite(zeppelinUrl, 260, 110));
+  art.load("windmill", () =>
+    Promise.all([svgSprite(windmillUrl, 70, 130), svgSprite(bladesUrl, 140, 140)]),
+  );
+  art.load("island", () => svgSprite(islandUrl, 220, 200));
+  art.load("whale", () =>
+    Promise.all([svgSprite(whaleUrl, 320, 140), svgSprite(whaleTailUrl, 90, 100)]),
+  );
+  art.load("weather", () => svgSprite(weatherUrl, 70, 150));
+  art.load("biplane", () => svgSprite(biplaneUrl, 180, 90));
+  art.load("glider", () => svgSprite(gliderUrl, 140, 150));
+  art.load("observatory", () => svgSprite(observatoryUrl, 90, 80));
+  art.load("train", () =>
+    Promise.all([svgSprite(trainLocoUrl, 80, 44), svgSprite(trainCarUrl, 60, 40)]),
+  );
+  art.load("cottage", () => svgSprite(cottageUrl, 140, 90));
+  art.load("boat", () => svgSprite(boatUrl, 50, 54));
+  art.load("tower", () => svgSprite(towerUrl, 60, 220));
+  const beacon = glow("255,140,110", [[0, 1], [0.25, 0.5], [1, 0]]);
 
   let v = view;
   let field = [];
@@ -68,6 +108,8 @@ export function createScene(view, onAsset) {
       ["#d2e1df", 0.08, 1, 33],
     ].map(([color, base, depth, seed]) => ({
       depth,
+      base,
+      seed,
       img: paintHill(color, base, seed),
     }));
   }
@@ -137,14 +179,14 @@ export function createScene(view, onAsset) {
       if (c.depth < from || c.depth >= to) return;
       const it = clouds[c.kind];
       if (!it) return;
-      if (it.born === null) it.born = f.t;
+      if (it.born === null) it.born = f.real;
       const h = c.w * 0.46;
       const y = (c.y - f.cam * c.depth) * v.H - f.py * 14 * c.depth;
       if (!seen(y, h)) return;
       const span = v.W + c.w * 2;
       const x = ((c.x * span + f.t * c.speed) % span) - c.w - f.px * 14 * c.depth;
       g.globalAlpha =
-        f.enter * (0.55 + 0.4 * c.depth) * (f.still ? 1 : clamp((f.t - it.born) / 1.5));
+        f.enter * (0.55 + 0.4 * c.depth) * clamp((f.real - it.born) / 1.5);
       g.save();
       g.translate(x, y);
       g.scale(c.flip, 1);
@@ -160,8 +202,341 @@ export function createScene(view, onAsset) {
       const y = v.H - h + f.cam * v.H * 0.35 * l.depth + (1 - f.enter) * h * 0.5;
       if (y > v.H) return;
       g.globalAlpha = f.enter;
+      // Windmills stand on the middle hill, in front of it and behind the
+      // nearest one (this pass paints nearest first, underneath).
+      if (l.depth === 0.7) drawWindmills(g, f, l, y, h);
+      if (l.depth === 0.7) drawTrain(g, f, l, y, h);
+      if (l.depth === 1) drawShore(g, f, l, y, h);
+      if (l.depth === 0.5) drawObservatory(g, f, l, y, h);
+      g.globalAlpha = f.enter;
       g.drawImage(l.img, -30 - f.px * 10 * l.depth, y, v.W + 60, h + 2);
     });
+    g.globalAlpha = 1;
+  }
+
+  function drawWindmills(g, f, hill, top, h) {
+    const wm = art.use("windmill", f);
+    if (!wm) return;
+    const [tower, blades] = wm.a;
+    const shift = -30 - f.px * 10 * hill.depth;
+    const spots = v.desk
+      ? [
+          [v.gapX - 46, 0.95],
+          [v.gapX + 44, 0.75],
+          [v.W - 64, 0.85],
+        ]
+      : [
+          [v.W * 0.14, 0.7],
+          [v.W * 0.86, 0.6],
+        ];
+    spots.forEach(([x, size], i) => {
+      const local = x - shift;
+      const ground =
+        top + h - v.H * (hill.base + (fbm(local / 260 + hill.seed, hill.seed, 0, 4) - 0.5) * 0.2);
+      const s = (v.desk ? 0.62 : 0.46) * size;
+      g.globalAlpha = f.enter * wm.k;
+      drawAt(g, blades, x, ground + (26 - 124) * s, 140 * s, 140 * s, f.t * 1.1 + i * 0.8);
+      g.drawImage(tower, x - 35 * s, ground - 124 * s, 70 * s, 130 * s);
+    });
+  }
+
+  // Zeppelin: the morning echo of the ring station.
+  function drawZeppelin(g, f) {
+    const z = art.use("zeppelin", f);
+    const s = v.desk ? 0.85 : 0.55;
+    const y = sy(1.75, f) + Math.sin(f.t * 0.3) * 10 - f.py * 12;
+    if (!z || !seen(y, 120 * s)) return;
+    const x = (v.desk ? v.gapX : v.W * 0.6) + Math.sin(f.t * 0.07) * 30 - f.px * 12;
+    g.save();
+    g.globalAlpha = f.enter * z.k;
+    g.translate(x, y);
+    g.rotate(Math.sin(f.t * 0.25) * 0.03);
+    g.scale(s, s);
+    g.drawImage(z.a, -130, -55, 260, 110);
+    // The propeller behind the gondola, a spinning blur.
+    const spin = Math.abs(Math.cos(f.t * 20));
+    g.fillStyle = "rgba(122,106,90,0.55)";
+    g.beginPath();
+    g.ellipse(-22, 39, 1.6, 9 * spin + 1, 0, 0, TAU);
+    g.fill();
+    g.restore();
+  }
+
+  function drawWhaleAt(g, f, it, x, y, s, facing) {
+    const [body, tail] = it.a;
+    g.save();
+    g.translate(x, y);
+    g.scale(s * facing, s);
+    g.translate(-160, -70);
+    g.save();
+    g.translate(40, 70);
+    g.rotate(Math.sin(f.t * 0.9) * 0.18);
+    g.drawImage(tail, -86, -50, 90, 100);
+    g.restore();
+    g.drawImage(body, 0, 0, 320, 140);
+    g.restore();
+  }
+
+  // Floating island at the right edge (the sun owns the middle gap), with
+  // a cloud whale swimming back and forth beside it, far and hazy.
+  function drawIsland(g, f) {
+    const isl = art.use("island", f);
+    const s = v.desk ? 0.62 : 0.44;
+    const y = sy(2.7, f) + Math.sin(f.t * 0.4) * 8 - f.py * 6;
+    if (!isl || !seen(y, 300 * s)) return;
+    const x = (v.desk ? Math.max(v.right + 70 * s, v.W - 72 * s) : v.W * 0.8) - f.px * 6;
+    g.globalAlpha = f.enter * isl.k * 0.92;
+    g.drawImage(isl.a, x - 110 * s, y - 100 * s, 220 * s, 200 * s);
+    const wh = art.use("whale", f);
+    if (wh) {
+      const a = f.t * 0.05 + 0.6;
+      g.globalAlpha = f.enter * wh.k * 0.9;
+      drawWhaleAt(
+        g,
+        f,
+        wh,
+        x - (150 + (0.5 + 0.5 * Math.sin(a)) * 220) * s,
+        y - 120 * s + Math.sin(a * 2) * 18 * s,
+        s * 0.7,
+        Math.cos(a) >= 0 ? -1 : 1,
+      );
+    }
+    g.globalAlpha = 1;
+  }
+
+  // When an object first came into view, in real seconds; forgotten once it
+  // leaves, so its short show plays again on the next visit.
+  const firsts = {};
+  function since(name, f, shown) {
+    if (!shown) {
+      delete firsts[name];
+      return -1;
+    }
+    if (firsts[name] === undefined) firsts[name] = f.real;
+    return f.real - firsts[name];
+  }
+
+  // Ground height of a hill at screen x (the same profile paintHill draws).
+  const groundAt = (hill, top, h, x, f) => {
+    const local = x + 30 + f.px * 10 * hill.depth;
+    return top + h - v.H * (hill.base + (fbm(local / 260 + hill.seed, hill.seed, 0, 4) - 0.5) * 0.2);
+  };
+  const shownTop = (top) => top < v.H * 0.98;
+
+  // These sit in the back pass, which paints nearest first: each object's
+  // front parts are drawn before what lies behind them.
+
+  // Observatory on the far hill: the dome turns a little, then rests.
+  function drawObservatory(g, f, hill, top, h) {
+    const ob = art.use("observatory", f);
+    const age = since("observatory", f, !!ob && shownTop(top));
+    if (age < 0) return;
+    const s = v.desk ? 0.6 : 0.45;
+    const x = v.desk ? Math.max(v.left / 2, 60) : v.W * 0.42;
+    const y = groundAt(hill, top, h, x, f) + 4 * s;
+    const turn = mix(-7, 8, smooth(0.3, 2.6, age));
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    g.translate(-45, -78);
+    g.globalAlpha = f.enter * ob.k;
+    // Telescope peeking out of the slit.
+    g.strokeStyle = "#8aa0ae";
+    g.lineWidth = 5;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(45 + turn, 24);
+    g.lineTo(45 + turn + 14, 6);
+    g.stroke();
+    g.save();
+    g.beginPath();
+    g.arc(45, 42, 34, Math.PI, TAU);
+    g.clip();
+    g.fillStyle = "#9fb2c0";
+    g.fillRect(40 + turn, 4, 10, 40);
+    g.restore();
+    g.drawImage(ob.a, 0, 0, 90, 80);
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  // Small train on the middle hill: runs for a few seconds, then stops.
+  function drawTrain(g, f, hill, top, h) {
+    const tr = art.use("train", f);
+    const age = since("train", f, !!tr && shownTop(top));
+    if (age < 0) return;
+    const [loco, car] = tr.a;
+    const s = v.desk ? 0.5 : 0.38;
+    const from = v.desk ? v.gapX + 40 : v.W * 0.62;
+    const to = v.desk ? v.gapX - 130 : v.W * 0.3;
+    const run = smooth(0.3, 5.3, age);
+    const head = mix(from, to, run);
+    const moving = 1 - smooth(4.6, 5.3, age);
+    const ground = (x) => groundAt(hill, top, h, x, f);
+    const place = (x, w, ht, img) => {
+      const ang = Math.atan2(ground(x + 6) - ground(x - 6), 12);
+      g.save();
+      g.translate(x, ground(x) - 1);
+      g.rotate(ang);
+      g.drawImage(img, (-w / 2) * s, -ht * s, w * s, ht * s);
+      g.restore();
+    };
+    g.globalAlpha = f.enter * tr.k;
+    // Steam puffs over everything.
+    for (let i = 0; i < 5; i++) {
+      const k = (age * 1.2 + i / 5) % 1;
+      const a = moving * (1 - k) * 0.7;
+      if (a < 0.02) continue;
+      g.globalAlpha = f.enter * tr.k * a;
+      drawAt(g, haloSoft, head - 22 * s + k * 40 * s, ground(head) - 44 * s - k * 30 * s, (10 + k * 26) * s * 2);
+    }
+    g.globalAlpha = f.enter * tr.k;
+    place(head, 80, 44, loco);
+    for (let i = 0; i < 3; i++) place(head + (70 + i * 62) * s, 60, 40, car);
+    // The track.
+    g.strokeStyle = "rgba(154,115,80,0.45)";
+    g.lineWidth = 1.4;
+    g.beginPath();
+    for (let x = to - 40; x <= from + 240 * s; x += 8) g.lineTo(x, ground(x) - 0.5);
+    g.stroke();
+    g.globalAlpha = 1;
+  }
+
+  // On the near hill: a cottage whose windows glow warm for a moment, and
+  // a small lake with a sailing boat that drifts a little, then rests.
+  function drawShore(g, f, hill, top, h) {
+    const shown = shownTop(top);
+    const ground = (x) => groundAt(hill, top, h, x, f);
+    const co = art.use("cottage", f);
+    const cAge = since("cottage", f, !!co && shown);
+    if (cAge >= 0) {
+      const s = v.desk ? 0.55 : 0.4;
+      const x = v.desk ? v.W - 60 : v.W * 0.84;
+      const y = ground(x) + 6 * s;
+      const warm = smooth(0.3, 0.9, cAge) * (1 - smooth(2.4, 3.6, cAge));
+      g.save();
+      g.translate(x, y);
+      g.scale(s, s);
+      g.translate(-70, -86);
+      if (warm > 0.01) {
+        g.globalAlpha = f.enter * co.k * warm * 0.7;
+        drawAt(g, haloWarm, 51.5, 61.5, 40);
+        drawAt(g, haloWarm, 84.5, 61.5, 40);
+        g.globalAlpha = f.enter * co.k * warm;
+        g.fillStyle = "#ffd59a";
+        g.fillRect(46, 56, 11, 11);
+        g.fillRect(79, 56, 11, 11);
+      }
+      g.globalAlpha = f.enter * co.k;
+      g.drawImage(co.a, 0, 0, 140, 90);
+      g.restore();
+    }
+    const bt = art.use("boat", f);
+    const bAge = since("boat", f, !!bt && shown);
+    if (bAge >= 0) {
+      const s = v.desk ? 0.55 : 0.42;
+      const lx = v.desk ? v.gapX - 10 : v.W * 0.3;
+      const rx = 64 * s;
+      const ry = 8 * s;
+      const ly = Math.max(ground(lx - rx), ground(lx), ground(lx + rx)) + ry * 1.8;
+      const bx = lx + mix(-24, 12, smooth(0.3, 3.5, bAge)) * s;
+      g.globalAlpha = f.enter * bt.k;
+      g.drawImage(bt.a, bx - 25 * s, ly - 50 * s, 50 * s, 54 * s);
+      g.globalAlpha = f.enter * bt.k * 0.6;
+      g.fillStyle = "#f3f8f8";
+      g.beginPath();
+      g.ellipse(lx - rx * 0.25, ly - ry * 0.3, rx * 0.5, ry * 0.25, 0, 0, TAU);
+      g.fill();
+      g.globalAlpha = f.enter * bt.k;
+      g.fillStyle = "#bcd9e0";
+      g.beginPath();
+      g.ellipse(lx, ly, rx, ry, 0, 0, TAU);
+      g.fill();
+      g.fillStyle = "#cfe0d6";
+      g.beginPath();
+      g.ellipse(lx, ly + 1.5, rx + 5, ry + 3, 0, 0, TAU);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+
+  // Radio tower near Contact: the top light blinks a few times while the
+  // "Send an email" button is on screen.
+  let sendBtn;
+  function drawTower(g, f) {
+    const tw = art.use("tower", f);
+    const s = v.desk ? 0.7 : 0.5;
+    const base = sy(5.94, f) - f.py * 8;
+    const top = base - 220 * s;
+    if (!tw || !seen(top, 220 * s)) return;
+    const x = (v.desk ? v.W - 56 : v.W * 0.9) - f.px * 8;
+    sendBtn ??= document.querySelector(".btn--send");
+    const b = sendBtn?.getBoundingClientRect();
+    const age = since("tower", f, !!b && b.width > 0 && b.bottom > 0 && b.top < v.H);
+    g.globalAlpha = f.enter * tw.k;
+    g.drawImage(tw.a, x - 30 * s, top, 60 * s, 220 * s);
+    if (age >= 0) {
+      const n = (age - 0.3) / 0.7;
+      const on = n > 0 && n < 4 ? Math.pow(Math.sin(Math.PI * (n % 1)), 2) : 0;
+      if (on > 0.01) {
+        g.globalAlpha = f.enter * tw.k * on;
+        drawAt(g, beacon, x, top + 3 * s, 40 * s);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+
+  // Weather balloon, biplane and paraglider: occasional SVG visitors.
+  function drawFlyers(g, f) {
+    const wb = visit("weather", f, [26, 48]);
+    const wbArt = art.use("weather", f);
+    if (wb && wbArt) {
+      const s = v.desk ? 0.55 : 0.42;
+      const x = mix(v.W * 0.08, v.W * 0.92, wb.seed) + Math.sin(f.t * 0.7) * 10 - f.px * 10;
+      const y = mix(v.H + 90, -110, wb.k) - f.py * 10;
+      g.globalAlpha = f.enter * wbArt.k;
+      drawAt(g, wbArt.a, x, y, 70 * s, 150 * s, Math.sin(f.t * 1.1) * 0.06);
+    }
+
+    const bp = visit("biplane", f, [30, 56]);
+    const bpArt = art.use("biplane", f);
+    if (bp && bpArt) {
+      const s = v.desk ? 0.62 : 0.44;
+      const dir = bp.seed < 0.5 ? 1 : -1;
+      const x = mix(dir > 0 ? -120 : v.W + 120, dir > 0 ? v.W + 120 : -120, bp.k) - f.px * 12;
+      const y = v.H * (0.15 + bp.seed * 0.35) + Math.sin(bp.k * TAU * 2) * 20 - f.py * 12;
+      g.save();
+      g.globalAlpha = f.enter * bpArt.k;
+      g.translate(x, y);
+      g.rotate(Math.cos(bp.k * TAU * 2) * 0.08 * dir);
+      g.scale(s * dir, s);
+      g.drawImage(bpArt.a, -90, -45, 180, 90);
+      const spin = Math.abs(Math.cos(f.t * 24));
+      g.fillStyle = "rgba(90,80,70,0.45)";
+      g.beginPath();
+      g.ellipse(76, 2, 1.8, 16 * spin + 2, 0, 0, TAU);
+      g.fill();
+      g.restore();
+    }
+
+    const pg = visit("glider", f, [34, 64]);
+    const pgArt = art.use("glider", f);
+    if (pg && pgArt) {
+      const s = v.desk ? 0.5 : 0.38;
+      const dir = pg.seed < 0.5 ? 1 : -1;
+      // Drifts across, with one lazy turn in the middle.
+      const turn = smooth(0.4, 0.68, pg.k) * TAU;
+      const x =
+        mix(dir > 0 ? -90 : v.W + 90, dir > 0 ? v.W + 90 : -90, pg.k) +
+        Math.sin(turn) * 70 * dir -
+        f.px * 10;
+      const y =
+        mix(v.H * 0.12, v.H * 0.42, pg.k) * (0.7 + pg.seed * 0.5) -
+        (1 - Math.cos(turn)) * 34 -
+        f.py * 10;
+      g.globalAlpha = f.enter * pgArt.k;
+      drawAt(g, pgArt.a, x, y, 140 * s, 150 * s, Math.cos(turn) * 0.1 * dir - 0.04 * dir);
+    }
     g.globalAlpha = 1;
   }
 
@@ -237,6 +612,9 @@ export function createScene(view, onAsset) {
   const visits = {
     birds: { next: 1.5, start: -1, len: 30 },
     plane: { next: 6, start: -1, len: 15 },
+    weather: { next: 10, start: -1, len: 24 },
+    biplane: { next: 16, start: -1, len: 14 },
+    glider: { next: 23, start: -1, len: 28 },
   };
 
   function visit(name, f, wait) {
@@ -336,19 +714,66 @@ export function createScene(view, onAsset) {
   const front = (g, f) => drawClouds(g, f, 0.6, 2);
 
   function objects(g, f) {
+    drawIsland(g, f);
+    drawZeppelin(g, f);
     drawBalloons(g, f);
     drawKite(g, f);
-    if (f.still) drawBirds(g, f, 0.52, 0.3);
-    else {
-      const b = visit("birds", f, [8, 20]);
-      if (b) drawBirds(g, f, b.k, b.seed);
-      const p = visit("plane", f, [14, 28]);
-      if (p) drawPlane(g, p.k, p.seed);
+    drawTower(g, f);
+    const b = visit("birds", f, [8, 20]);
+    if (b) drawBirds(g, f, b.k, b.seed);
+    const p = visit("plane", f, [14, 28]);
+    if (p) drawPlane(g, p.k, p.seed);
+    drawFlyers(g, f);
+  }
+
+  const scatters = [];
+
+  function tap(x, y, now) {
+    const birds = [];
+    for (let i = 0; i < 6; i++)
+      birds.push({
+        a: -Math.PI / 2 + (i - 2.5) * 0.45 + (Math.random() - 0.5) * 0.3,
+        sp: mix(150, 240, Math.random()),
+        ph: Math.random() * TAU,
+        w: mix(7, 9.5, Math.random()),
+      });
+    scatters.push({ x, y, at: now, birds });
+    if (scatters.length > 3) scatters.shift();
+    return 2.4;
+  }
+
+  function taps(g, f) {
+    const s = v.desk ? 1 : 0.75;
+    g.strokeStyle = "#4a5f62";
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    g.lineWidth = 1.7 * s;
+    for (let i = scatters.length - 1; i >= 0; i--) {
+      const sc = scatters[i];
+      const k = f.real - sc.at;
+      if (k > 2.3) {
+        scatters.splice(i, 1);
+        continue;
+      }
+      g.globalAlpha = f.enter * smooth(0, 0.1, k) * (1 - smooth(1.3, 2.3, k));
+      const travel = (1 - Math.exp(-k * 1.4)) / 1.4;
+      sc.birds.forEach((b) => {
+        const x = sc.x + Math.cos(b.a) * b.sp * travel * s;
+        const y = sc.y + Math.sin(b.a) * b.sp * travel * s - k * k * 10;
+        const flap = Math.sin(k * 15 + b.ph);
+        const w = b.w * s;
+        g.beginPath();
+        g.moveTo(x - w, y - flap * 5 * s);
+        g.quadraticCurveTo(x - w * 0.45, y - 3.5 * s - flap * 3 * s, x, y);
+        g.quadraticCurveTo(x + w * 0.45, y - 3.5 * s - flap * 3 * s, x + w, y - flap * 5 * s);
+        g.stroke();
+      });
     }
+    g.globalAlpha = 1;
   }
 
   resize(view);
-  return { resize, objects, front, back };
+  return { resize, objects, front, back, tap, taps };
 }
 
 function paintRays() {
@@ -369,37 +794,6 @@ function paintRays() {
       g.lineTo(Math.cos(a + w) * len, Math.sin(a + w) * len);
       g.fill();
     }
-  });
-}
-
-// White crowns, peach undersides lit by the low sun.
-function paintCloud(seed) {
-  const w = 320;
-  const h = 148;
-  const r = rng(seed);
-  const puffs = Array.from({ length: 9 }, (_, i) => {
-    const t = (i + 0.5) / 9;
-    const size = (0.16 + 0.2 * Math.sin(t * Math.PI)) * (0.75 + r() * 0.5);
-    return [0.14 + t * 0.72, 0.68 - size * 0.85, size];
-  });
-  return paintPixels(w, h, (px, py) => {
-    const x = px / w;
-    const y = py / h;
-    let d = 0;
-    puffs.forEach(([cx, cy, s]) => {
-      const q = Math.hypot((x - cx) * 2.16, y - cy) / (s * 1.35);
-      d = Math.max(d, 1 - q);
-    });
-    const n = fbm(px / 34 + seed, py / 26, 0.5, 5);
-    const body = d * 1.5 + (n - 0.5) * 1.15;
-    const a =
-      smooth(0.08, 0.6, body) *
-      (1 - smooth(0.62, 0.86, y + (n - 0.5) * 0.2)) *
-      smooth(0, 0.08, x) *
-      smooth(0, 0.08, 1 - x) *
-      smooth(0, 0.08, y);
-    const shade = smooth(0.3, 0.8, y + (0.5 - n) * 0.45);
-    return [mix(255, 250, shade), mix(255, 222, shade), mix(255, 204, shade), a * 245];
   });
 }
 

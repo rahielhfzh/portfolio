@@ -18,6 +18,20 @@
   --line: light-dark(#e1e3de, #252c2d);
   --line-strong: light-dark(#c9cdc7, #353d3e);
   --accent-wash: light-dark(rgba(43, 106, 91, 0.08), rgba(142, 195, 181, 0.1));
+  --spot: light-dark(rgba(255, 178, 96, 0.17), rgba(176, 204, 255, 0.11));
+  --night: 0;
+  --trail-v: repeating-linear-gradient(
+    to bottom,
+    var(--accent) 0 3px,
+    transparent 3px 6px
+  );
+  --trail-h: repeating-linear-gradient(
+    to right,
+    var(--accent) 0 4px,
+    transparent 4px 8px
+  );
+  --trail-head: var(--accent);
+  --trail-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1.5 11 6 1 10.5 3.2 6z'/%3E%3C/svg%3E");
 
   --atmos-grain: 0.03;
 
@@ -40,6 +54,33 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --night: 1;
+  --trail-v: linear-gradient(to bottom, transparent, var(--accent));
+  --trail-h: linear-gradient(to right, transparent, var(--accent));
+  --trail-head: radial-gradient(
+    circle,
+    #fff 0 1px,
+    var(--accent) 1.6px,
+    color-mix(in srgb, var(--accent) 35%, transparent) 2.6px,
+    transparent 4.4px
+  );
+  --trail-mask: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --night: 1;
+    --trail-v: linear-gradient(to bottom, transparent, var(--accent));
+    --trail-h: linear-gradient(to right, transparent, var(--accent));
+    --trail-head: radial-gradient(
+      circle,
+      #fff 0 1px,
+      var(--accent) 1.6px,
+      color-mix(in srgb, var(--accent) 35%, transparent) 2.6px,
+      transparent 4.4px
+    );
+    --trail-mask: none;
+}
 }
 
 * {
@@ -211,6 +252,7 @@ body {
   border: 0;
   background: none;
   cursor: pointer;
+  gap: 6px;
   font: 500 14px/1 var(--sans);
   color: var(--ink);
   transition: color var(--fast) var(--ease);
@@ -234,6 +276,37 @@ body {
 
 .theme-toggle:hover .icon {
   transform: rotate(-20deg);
+}
+
+.theme-icon {
+  overflow: visible;
+}
+
+.theme-icon-body,
+.theme-icon-rays {
+  transform-origin: 8px 8px;
+}
+
+.theme-icon-body {
+  transform: scale(calc(1 - 0.45 * var(--night)));
+  transition: transform 500ms var(--ease);
+}
+
+.theme-icon-bite {
+  transform: translate(
+    calc(var(--night) * 7px),
+    calc(var(--night) * -7px)
+  );
+  transition: transform 500ms var(--ease);
+}
+
+.theme-icon-rays {
+  opacity: var(--night);
+  transform: rotate(calc((1 - var(--night)) * -60deg))
+    scale(calc(0.5 + 0.5 * var(--night)));
+  transition:
+    transform 500ms var(--ease),
+    opacity 300ms var(--ease);
 }
 
 .theme-toggle--foot {
@@ -283,6 +356,22 @@ html.theme-switching *::after {
 
 html.theme-switching .atmos :is(.sky, .sky canvas) {
   transition: opacity 1200ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+html.theme-instant *:not(.theme-icon, .theme-icon *),
+html.theme-instant *::before,
+html.theme-instant *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
 }
 
 .atmos-grain {
@@ -470,6 +559,7 @@ html.theme-switching .atmos :is(.sky, .sky canvas) {
 }
 
 .nav a i {
+  position: relative;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -494,6 +584,62 @@ html.theme-switching .atmos :is(.sky, .sky canvas) {
 .nav a[aria-current="true"] i {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+.nav a i::before,
+.nav a i::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.nav a i::before {
+  background: repeating-conic-gradient(
+    var(--accent) 0 10deg,
+    transparent 10deg 45deg
+  );
+  mask: radial-gradient(
+    circle,
+    transparent 5px,
+    #000 5.5px 7px,
+    transparent 7.5px
+  );
+}
+
+.nav a i::after {
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: radial-gradient(
+    circle at 50% 1px,
+    var(--accent) 1.4px,
+    transparent 1.9px
+  );
+}
+
+.nav a[aria-current="true"] i::before {
+  opacity: calc(0.8 * (1 - var(--night)));
+  animation: nav-rays 700ms var(--ease) both;
+}
+
+.nav a[aria-current="true"] i::after {
+  opacity: var(--night);
+  animation: nav-orbit 1400ms var(--ease) both;
+}
+
+@keyframes nav-rays {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-45deg);
+  }
+}
+
+@keyframes nav-orbit {
+  from {
+    opacity: 0;
+    transform: rotate(-360deg);
+  }
 }
 
 .social {
@@ -633,7 +779,7 @@ html.theme-switching .atmos :is(.sky, .sky canvas) {
       radial-gradient(
         320px circle at calc(var(--mx, 50%) + 24px)
           calc(var(--my, 50%) - var(--oy)),
-        var(--accent-wash),
+        var(--spot),
         transparent 70%
       ),
       color-mix(in srgb, var(--accent-wash) 35%, transparent);
@@ -963,6 +1109,119 @@ td a .icon {
   margin-top: 32px;
 }
 
+.btn--send {
+  position: relative;
+}
+
+.signal {
+  position: absolute;
+  right: -10px;
+  top: -30px;
+  width: 40px;
+  height: 40px;
+  opacity: var(--night);
+  pointer-events: none;
+}
+
+.signal i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  border: 1.5px solid var(--accent);
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  border-top-right-radius: 100%;
+  transform-origin: bottom left;
+  opacity: 0;
+}
+
+.signal i:nth-child(1) {
+  width: 12px;
+  height: 12px;
+}
+
+.signal i:nth-child(2) {
+  width: 22px;
+  height: 22px;
+}
+
+.signal i:nth-child(3) {
+  width: 32px;
+  height: 32px;
+}
+
+.signal b {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+
+.btn--send:is(:hover, :focus-visible) .signal i {
+  animation: signal 900ms var(--ease) both;
+}
+
+.btn--send:is(:hover, :focus-visible) .signal i:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.btn--send:is(:hover, :focus-visible) .signal i:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.btn--send:is(:hover, :focus-visible) .signal b {
+  opacity: 1;
+  animation: signal-ping 700ms var(--ease) 420ms both;
+}
+
+@keyframes signal {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes signal-ping {
+  from {
+    transform: scale(1);
+  }
+
+  30% {
+    transform: scale(1.6);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+
+.plane-fly {
+  position: fixed;
+  z-index: 60;
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.plane-fly svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1053,6 +1312,40 @@ kbd {
   color: var(--ink);
   letter-spacing: -0.005em;
   font-variant-numeric: tabular-nums;
+}
+
+.tally {
+  display: inline-grid;
+}
+
+.tally > span {
+  grid-area: 1 / 1;
+}
+
+.tally-run {
+  visibility: hidden;
+}
+
+html.js .tally:not(.is-done) .tally-final {
+  opacity: 0;
+}
+
+html.js .tally:not(.is-done) .tally-run {
+  visibility: visible;
+}
+
+html.js:not(.reveal-ready) .tally .tally-final {
+  animation: reveal-failsafe 0s 3s forwards;
+}
+
+html.js:not(.reveal-ready) .tally .tally-run {
+  animation: tally-hide 0s 3s forwards;
+}
+
+@keyframes tally-hide {
+  to {
+    visibility: hidden;
+  }
 }
 
 .figures dd {
@@ -1333,9 +1626,26 @@ html[data-tech] .skill:not(.is-match) {
   top: calc(50% + 7px);
   width: 1px;
   height: 26px;
-  background: var(--line-strong);
+  background: var(--trail-v);
   transform-origin: top;
-  transform: scaleY(var(--p, 0));
+  /* Midnight stretches a fading tail; sunrise uncovers fixed dashes. */
+  transform: scaleY(calc(var(--night) * var(--p, 0) + 1 - var(--night)));
+  clip-path: inset(0 0 calc((1 - var(--night)) * (1 - var(--p, 0)) * 100%) 0);
+}
+
+.nav a:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 3.5px;
+  top: calc(50% + 7px + 26px * var(--p, 0));
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  background: var(--trail-head);
+  mask: var(--trail-mask) center / contain no-repeat;
+  transform: rotate(90deg);
+  opacity: calc(min(var(--p, 0) * 25, 1) * min((1 - var(--p, 0)) * 25, 1));
+  pointer-events: none;
 }
 
 .foot {
@@ -1452,43 +1762,42 @@ html[data-tech] .skill:not(.is-match) {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html.js .reveal:not(.is-in) {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  html.js:not(.reveal-ready) .reveal:not(.is-in) {
-    animation: reveal-failsafe 0s 3s forwards;
-  }
-
-  html.js .reveal.is-in {
-    animation: reveal 600ms var(--ease) var(--d, 0ms) backwards;
-  }
-
-  html.js .entry.reveal:not(:first-child) {
-    border-top-color: transparent;
-  }
-
-  html.js .entry.reveal:not(:first-child)::after {
-    content: "";
-    position: absolute;
-    top: -1px;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: var(--line);
-    transform-origin: left;
-  }
-
-  html.js .entry.reveal:not(.is-in):not(:first-child)::after {
-    transform: scaleX(0);
-  }
-
-  html.js .entry.reveal.is-in:not(:first-child)::after {
-    animation: line-draw 600ms var(--ease) var(--d, 0ms) backwards;
-  }
+html.js .reveal:not(.is-in) {
+  opacity: 0;
+  transform: translateY(8px);
 }
+
+html.js:not(.reveal-ready) .reveal:not(.is-in) {
+  animation: reveal-failsafe 0s 3s forwards;
+}
+
+html.js .reveal.is-in {
+  animation: reveal 600ms var(--ease) var(--d, 0ms) backwards;
+}
+
+html.js .entry.reveal:not(:first-child) {
+  border-top-color: transparent;
+}
+
+html.js .entry.reveal:not(:first-child)::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left;
+}
+
+html.js .entry.reveal:not(.is-in):not(:first-child)::after {
+  transform: scaleX(0);
+}
+
+html.js .entry.reveal.is-in:not(:first-child)::after {
+  animation: line-draw 600ms var(--ease) var(--d, 0ms) backwards;
+}
+
 
 @keyframes reveal {
   from {
@@ -1841,6 +2150,48 @@ div.cert-link {
   animation: viewer-fade 320ms var(--ease);
 }
 
+.viewer-ghost {
+  position: fixed;
+  z-index: 1;
+  margin: 0;
+  border-radius: 6px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.viewer.is-growing[open] {
+  animation: viewer-chrome 460ms var(--ease);
+}
+
+.viewer.is-growing[open] > :not(.viewer-ghost) {
+  animation: viewer-fade 460ms var(--ease) backwards;
+}
+
+.viewer.is-closing {
+  background-color: transparent;
+  border-color: transparent;
+  transition:
+    background-color 300ms var(--ease),
+    border-color 300ms var(--ease);
+}
+
+.viewer.is-closing > :not(.viewer-ghost) {
+  opacity: 0;
+  transition: opacity 180ms var(--ease);
+}
+
+.viewer.is-closing::backdrop {
+  opacity: 0;
+  transition: opacity 360ms var(--ease);
+}
+
+@keyframes viewer-chrome {
+  from {
+    background-color: transparent;
+    border-color: transparent;
+  }
+}
+
 @keyframes viewer-in {
   from {
     opacity: 0;
@@ -1981,19 +2332,6 @@ html.is-hidden .status i::after {
   animation-play-state: paused;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-
-  html {
-    scroll-behavior: auto;
-  }
-}
-
 @media (max-width: 1023px) {
   html {
     scroll-padding-top: 76px;
@@ -2087,10 +2425,28 @@ html.is-hidden .status i::after {
     right: 0;
     bottom: -1px;
     height: 1px;
-    background: var(--ink-2);
-    opacity: 0.5;
+    background: var(--trail-h);
+    opacity: 0.9;
     transform-origin: left;
-    transform: scaleX(var(--page));
+    transform: scaleX(calc(var(--night) * var(--page) + 1 - var(--night)));
+    clip-path: inset(
+      0 calc((1 - var(--night)) * (1 - var(--page)) * 100%) 0 0
+    );
+  }
+
+  .bar::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    bottom: -1px;
+    left: calc(var(--page) * 100%);
+    width: 10px;
+    height: 10px;
+    margin: 0 0 -4.5px -5px;
+    background: var(--trail-head);
+    mask: var(--trail-mask) center / contain no-repeat;
+    opacity: calc(min(var(--page) * 25, 1) * min((1 - var(--page)) * 25, 1));
+    pointer-events: none;
   }
 
   .tech-bar,

@@ -1,10 +1,10 @@
 ---
-import Icon from "./Icon.astro";
-
 interface Props {
   class?: string;
 }
 const { class: className } = Astro.props;
+// Each toggle needs its own mask id (the page has two toggles).
+const mask = `theme-bite-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
 <button
@@ -12,12 +12,27 @@ const { class: className } = Astro.props;
   class:list={["theme-toggle", className]}
   data-theme-toggle
 >
-  <span class="theme-to-light">
-    <Icon name="sun" />
-    Light mode
-  </span>
-  <span class="theme-to-dark">
-    <Icon name="moon" />
-    Dark mode
-  </span>
+  <svg class="icon theme-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <mask id={mask}>
+      <rect width="16" height="16" fill="#fff" />
+      <circle class="theme-icon-bite" cx="11.6" cy="4.4" r="4.6" fill="#000" />
+    </mask>
+    <circle
+      class="theme-icon-body"
+      cx="8"
+      cy="8"
+      r="5.5"
+      fill="currentColor"
+      mask={`url(#${mask})`}
+    />
+    <path
+      class="theme-icon-rays"
+      d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+    />
+  </svg>
+  <span class="theme-to-light">Light</span>
+  <span class="theme-to-dark">Dark</span>
 </button>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140">
+  <defs>
+    <g id="sail">
+      <rect x="68.5" y="6" width="3" height="58" fill="#7a6a5a"/>
+      <rect x="72" y="8" width="15" height="46" fill="#f8efe1" stroke="#bfa98a" stroke-width="0.8"/>
+      <path d="M72 19.5h15M72 31h15M72 42.5h15M79.5 8v46" stroke="#cdb99d" stroke-width="0.7"/>
+    </g>
+  </defs>
+  <use href="#sail"/>
+  <use href="#sail" transform="rotate(90 70 70)"/>
+  <use href="#sail" transform="rotate(180 70 70)"/>
+  <use href="#sail" transform="rotate(270 70 70)"/>
+  <circle cx="70" cy="70" r="6" fill="#6b5342"/>
+  <circle cx="70" cy="70" r="2.4" fill="#e8d9c2"/>
+</svg>

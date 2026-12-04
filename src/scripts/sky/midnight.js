@@ -1,53 +1,60 @@
 // Midnight: a flight through space. Scrolling moves the camera past a ringed
-// giant, a small solar system, an asteroid belt, a black hole, a living world
-// and an ice planet, and ends above the limb of a planet before dawn.
+// giant, a small solar system, an eclipse, an asteroid belt with a mine, a
+// black hole, a living world and an ice planet, and ends above the limb of a
+// planet before dawn, where a rover is out exploring.
 import {
   TAU,
   clamp,
   drawAt,
   easeOut,
-  fbm,
   glow,
   makeCanvas,
   makePlanet,
   mix,
   noise,
-  paintPixels,
   ramp,
   rng,
   rows,
   smooth,
   sprite,
+  store,
+  svgSprite,
+  texture,
+  texturePixels,
 } from "./kit.js";
+// Objects are hand-drawn SVG files, rasterised once when first needed.
+import mineUrl from "../../assets/sky/asteroid-mine.svg?url";
+import astronautUrl from "../../assets/sky/astronaut.svg?url";
+import dishBusUrl from "../../assets/sky/dish-bus.svg?url";
+import dishHeadUrl from "../../assets/sky/dish-head.svg?url";
+import jellyUrl from "../../assets/sky/jellyfish.svg?url";
+import probeUrl from "../../assets/sky/probe.svg?url";
+import roverUrl from "../../assets/sky/rover.svg?url";
+import sailUrl from "../../assets/sky/solar-sail.svg?url";
+import telescopeUrl from "../../assets/sky/telescope.svg?url";
+import rocketUrl from "../../assets/sky/rocket.svg?url";
+import satelliteUrl from "../../assets/sky/satellite.svg?url";
+import stationCoreUrl from "../../assets/sky/station-core.svg?url";
+import stationRingUrl from "../../assets/sky/station-ring.svg?url";
+import whaleTailUrl from "../../assets/sky/whale-space-tail.svg?url";
+import whaleUrl from "../../assets/sky/whale-space.svg?url";
 
 const IVORY = "236,233,226";
 const TEAL = "142,195,181";
 
 export function createScene(view, onAsset) {
   const rand = rng(20261203);
-  const assets = {};
   const detail = view.desk ? 1 : 0.6;
-  // Textures are only painted once the camera comes near their place.
+  // Assets are only fetched and prepared once the camera comes near their
+  // place (`at`, in viewport heights; null means always).
+  const art = store(onAsset);
   const plans = [];
   const add = (name, at, make) => plans.push({ name, at, make });
   const prepare = (cam) =>
     plans.forEach((p) => {
-      if (p.started) return;
-      if (p.at !== null && Math.abs(p.at - cam - 0.5) > 1.7) return;
-      p.started = true;
-      p.make().then((a) => {
-        assets[p.name] = { a, born: null };
-        onAsset();
-      });
+      if (p.at === null || Math.abs(p.at - cam - 0.5) < 1.7) art.load(p.name, p.make);
     });
-  // Assets finish at different times; each one fades in when it is ready.
-  const use = (name, f) => {
-    const it = assets[name];
-    if (!it) return null;
-    if (it.born === null) it.born = f.t;
-    const k = f.still ? 1 : clamp((f.t - it.born) / 1.2);
-    return { a: it.a, k };
-  };
+  const use = (name, f) => art.use(name, f);
 
   const softStar = glow(IVORY, [[0, 1], [0.12, 0.55], [0.35, 0.1], [1, 0]]);
   const sunGlow = glow("255,214,160", [[0, 1], [0.16, 0.6], [0.4, 0.14], [1, 0]]);
@@ -72,81 +79,42 @@ export function createScene(view, onAsset) {
   const ufo = paintUfo();
   const rocks = Array.from({ length: 5 }, () => paintRock(rand));
 
-  add("nebula", null, paintNebula);
-  add(
-    "giant",
-    0.24,
-    () => makePlanet({
-      tw: 384 * detail,
-      size: Math.round(300 * detail),
-      tilt: -0.38,
-      rim: [150, 190, 210],
-      surface: (x, y, z) => {
-        const wob = fbm(x * 2.4, y * 5, z * 2.4, 3) - 0.5;
-        const band = 0.5 + 0.5 * Math.sin((y + wob * 0.16) * 19);
-        const fine = fbm(x * 3, y * 22, z * 3, 3);
-        return ramp(
-          [
-            [0, [84, 98, 128]],
-            [0.4, [140, 150, 160]],
-            [0.7, [206, 190, 164]],
-            [1, [232, 216, 188]],
-          ],
-          band * 0.65 + fine * 0.4,
-        );
-      },
-    }),
+  // Planet surfaces and the nebula are prebuilt textures (textures.js).
+  const planet = (name, size, tilt, rim) => () =>
+    texturePixels(name).then((tex) =>
+      makePlanet({ tex, size: Math.round(size * detail), tilt, rim }),
+    );
+  add("nebula", null, () => texture("nebula"));
+  add("giant", 0.24, planet("giant", 300, -0.38, [150, 190, 210]));
+  add("hole", 2.55, () => texturePixels("disk").then((t) => paintHole(detail, t)));
+  add("world", 3.4, planet("world", 260, 0.4, [120, 200, 235]));
+  add("ice", 4.35, planet("ice", 160, 0.2, [190, 180, 240]));
+  add("station", 2.1, () =>
+    Promise.all([svgSprite(stationRingUrl, 240, 240), svgSprite(stationCoreUrl, 360, 96)]),
   );
-  add("hole", 2.55, () => paintHole(detail));
-  add(
-    "world",
-    3.4,
-    () => makePlanet({
-      tw: 384 * detail,
-      size: Math.round(260 * detail),
-      tilt: 0.4,
-      rim: [120, 200, 235],
-      surface: (x, y, z) => {
-        const h = fbm(x * 1.9 + 4, y * 1.9, z * 1.9, 5);
-        const cloud = smooth(0.52, 0.7, fbm(x * 2.6, y * 4.2 + 9, z * 2.6, 4));
-        const ice = smooth(0.8, 0.92, Math.abs(y) + (h - 0.5) * 0.3);
-        const land = ramp(
-          [
-            [0, [20, 58, 92]],
-            [0.49, [32, 96, 124]],
-            [0.52, [74, 112, 92]],
-            [0.6, [104, 112, 88]],
-            [0.75, [150, 140, 122]],
-          ],
-          h,
-        );
-        const white = Math.max(cloud * 0.85, ice);
-        return land.map((c) => mix(c, 236, white));
-      },
-    }),
+  add("satellite", null, () => svgSprite(satelliteUrl, 150, 70));
+  add("rocket", null, () => svgSprite(rocketUrl, 44, 100));
+  add("astronaut", null, () => svgSprite(astronautUrl, 120, 120));
+  add("whale", null, () =>
+    Promise.all([svgSprite(whaleUrl, 320, 140), svgSprite(whaleTailUrl, 90, 100)]),
   );
-  add(
-    "ice",
-    4.35,
-    () => makePlanet({
-      tw: 384 * detail,
-      size: Math.round(160 * detail),
-      tilt: 0.2,
-      rim: [190, 180, 240],
-      surface: (x, y, z) => {
-        const n = fbm(x * 2, y * 2, z * 2, 5);
-        const crack = 1 - smooth(0, 0.05, Math.abs(fbm(x * 3 + 7, y * 3, z * 3, 3) - 0.5));
-        return ramp(
-          [
-            [0.2, [84, 80, 132]],
-            [0.5, [138, 140, 186]],
-            [0.8, [206, 210, 232]],
-          ],
-          n + crack * 0.18,
-        );
-      },
-    }),
+  add("mine", 1.55, () => svgSprite(mineUrl, 220, 150));
+  add("sail", 3, () => svgSprite(sailUrl, 180, 180));
+  add("telescope", 3.88, () => svgSprite(telescopeUrl, 200, 170));
+  add("dish", 5.2, () =>
+    Promise.all([svgSprite(dishBusUrl, 200, 90), svgSprite(dishHeadUrl, 110, 110)]),
   );
+  add("rover", 5.45, () => svgSprite(roverUrl, 100, 60));
+  add("probe", null, () => svgSprite(probeUrl, 150, 100));
+  add("jelly", null, () => svgSprite(jellyUrl, 80, 60));
+  const coronaGlow = glow("226,232,255", [[0, 1], [0.26, 0.55], [0.5, 0.16], [1, 0]]);
+  const diamond = glow("255,252,240", [[0, 1], [0.08, 0.85], [0.3, 0.2], [1, 0]]);
+  const lampGlow = glow("255,222,160", [[0, 1], [0.2, 0.55], [1, 0]]);
+  const goldGlint = glow("255,236,190", [[0, 1], [0.3, 0.5], [1, 0]]);
+  const streamers = paintStreamers();
+  const redLight = glow("255,120,110", [[0, 1], [0.25, 0.5], [1, 0]]);
+  const greenLight = glow("130,235,170", [[0, 1], [0.25, 0.5], [1, 0]]);
+  const pulsarGlow = glow("206,222,255", [[0, 1], [0.1, 0.7], [0.35, 0.15], [1, 0]]);
 
   let v = view;
   let starLayers = [];
@@ -466,6 +434,464 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
+  // Ring station between the asteroid belt and the black hole: the wheel
+  // turns, the core and its solar wings stay put, rim lights blink.
+  function drawStation(g, f) {
+    const st = use("station", f);
+    const R = v.desk ? clamp(v.W * 0.07, 84, 120) : clamp(v.W * 0.2, 60, 86);
+    const y = sy(2.1, f) - f.py * 12;
+    if (!st || !seen(y, R * 1.8)) return;
+    const [ring, core] = st.a;
+    const x = (v.desk ? v.gapX : v.W * 0.72) - f.px * 12;
+    const spin = f.t * 0.14;
+    const flat = 0.42;
+    g.save();
+    g.translate(x, y);
+    g.rotate(-0.22);
+    g.globalAlpha = st.k * f.enter;
+    const half = (front) => {
+      g.save();
+      g.beginPath();
+      g.rect(-R * 2, front ? 0 : -R * 2, R * 4, R * 2);
+      g.clip();
+      g.scale(1, flat);
+      g.rotate(spin);
+      g.drawImage(ring, -R, -R, R * 2, R * 2);
+      g.restore();
+    };
+    half(false);
+    g.drawImage(core, -R * 1.6, -R * 0.43, R * 3.2, R * 0.86);
+    half(true);
+    for (let i = 0; i < 4; i++) {
+      const a = spin + (i * TAU) / 4 + 0.4;
+      const on = smooth(0.55, 0.9, Math.sin(f.t * 2.6 + i * 1.9) * 0.5 + 0.5);
+      g.globalAlpha = st.k * f.enter * (0.25 + 0.75 * on);
+      drawAt(
+        g,
+        i % 2 ? greenLight : redLight,
+        Math.cos(a) * R * 0.87,
+        Math.sin(a) * R * 0.87 * flat,
+        6 + on * 10,
+      );
+    }
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  // Pulsar between the ice planet and the horizon: two beams sweep round
+  // like a lighthouse and come to rest when the sky does.
+  function drawPulsar(g, f) {
+    const L = v.desk ? 260 : 170;
+    const y = sy(4.92, f) - f.py * 9;
+    if (!seen(y, L)) return;
+    const x = (v.desk ? v.gapX + 30 : v.W * 0.7) - f.px * 9;
+    const a = 0.5 + f.t * 0.8;
+    g.save();
+    g.translate(x, y);
+    g.globalAlpha = f.enter;
+    [0, Math.PI].forEach((side) => {
+      g.save();
+      g.rotate(a + side);
+      const beam = g.createLinearGradient(0, 0, L, 0);
+      beam.addColorStop(0, "rgba(214,228,255,0.6)");
+      beam.addColorStop(0.35, "rgba(170,200,255,0.2)");
+      beam.addColorStop(1, "rgba(170,200,255,0)");
+      g.fillStyle = beam;
+      g.beginPath();
+      g.moveTo(0, -1.5);
+      g.lineTo(L, -L * 0.07);
+      g.lineTo(L, L * 0.07);
+      g.lineTo(0, 1.5);
+      g.fill();
+      g.restore();
+    });
+    drawAt(g, pulsarGlow, 0, 0, 74);
+    g.fillStyle = "#f4f8ff";
+    g.beginPath();
+    g.arc(0, 0, 2.4, 0, TAU);
+    g.fill();
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  // Space whale: the farthest visitor, faint and very slow.
+  function drawWhale(g, f) {
+    const art = use("whale", f);
+    const w = visit("whale", f, [70, 130]);
+    if (!art || !w) return;
+    const [body, tail] = art.a;
+    const s = (v.desk ? 1 : 0.62) * (0.9 + w.seed * 0.3);
+    const span = 320 * s;
+    const x = mix(-span * 0.7, v.W + span * 0.7, w.k) - f.px * 4;
+    const y = v.H * (0.18 + w.seed * 0.3) + Math.sin(w.k * TAU * 1.5) * 18 - f.py * 4;
+    g.save();
+    g.globalAlpha = 0.42 * art.k * f.enter * smooth(0, 0.06, w.k) * (1 - smooth(0.94, 1, w.k));
+    g.translate(x, y);
+    g.rotate(Math.cos(w.k * TAU * 1.5) * 0.05);
+    g.scale(s, s);
+    g.translate(-160, -70);
+    g.save();
+    g.translate(40, 70);
+    g.rotate(Math.sin(f.t * 0.9) * 0.18);
+    g.drawImage(tail, -86, -50, 90, 100);
+    g.restore();
+    g.drawImage(body, 0, 0, 320, 140);
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  // Satellite, rocket and astronaut: occasional visitors drawn from SVG.
+  function drawCraft(g, f) {
+    const sat = visit("satellite", f, [32, 60]);
+    const satArt = use("satellite", f);
+    if (sat && satArt) {
+      const s = v.desk ? 0.6 : 0.42;
+      const dir = sat.seed < 0.5 ? 1 : -1;
+      const x = mix(dir > 0 ? -90 : v.W + 90, dir > 0 ? v.W + 90 : -90, sat.k) - f.px * 8;
+      const y = v.H * (0.12 + sat.seed * 0.5) + sat.k * v.H * 0.1 - f.py * 8;
+      const rot = f.t * 0.35 + sat.seed * 6;
+      const a = f.enter * satArt.k;
+      g.globalAlpha = a;
+      drawAt(g, satArt.a, x, y, 150 * s, 70 * s, rot);
+      // The panels catch the sun now and then.
+      const glint = Math.pow(Math.max(0, Math.cos(rot * 2)), 24);
+      if (glint > 0.02) {
+        g.globalAlpha = a * glint;
+        drawAt(g, softStar, x + Math.cos(rot) * 46 * s, y + Math.sin(rot) * 46 * s, 44);
+      }
+    }
+
+    const rk = visit("rocket", f, [36, 64]);
+    const rkArt = use("rocket", f);
+    if (rk && rkArt) {
+      const s = v.desk ? 0.62 : 0.46;
+      const dir = rk.seed < 0.5 ? 1 : -1;
+      const at = (k) => [
+        mix(dir > 0 ? -60 : v.W + 60, dir > 0 ? v.W + 60 : -60, k) - f.px * 8,
+        mix(v.H * (0.78 + rk.seed * 0.15), v.H * (0.06 + rk.seed * 0.2), k) - f.py * 8,
+      ];
+      const [x, y] = at(rk.k);
+      const [bx, by] = at(rk.k - 0.01);
+      // Smoke left along the path: older puffs wider and fainter.
+      for (let i = 1; i <= 14; i++) {
+        const k = rk.k - i * 0.012;
+        if (k < 0) break;
+        const [px, py] = at(k);
+        g.globalAlpha = f.enter * rkArt.k * 0.16 * (1 - i / 15);
+        drawAt(g, softStar, px, py, (16 + i * 6) * s);
+      }
+      g.save();
+      g.globalAlpha = f.enter * rkArt.k;
+      g.translate(x + Math.sin(f.t * 47) * 0.7, y);
+      g.rotate(Math.atan2(y - by, x - bx) + Math.PI / 2);
+      g.scale(s, s);
+      const flick = 0.8 + 0.4 * (0.5 + 0.5 * Math.sin(f.t * 31));
+      const flame = g.createLinearGradient(0, 46, 0, 46 + 44 * flick);
+      flame.addColorStop(0, "rgba(255,240,200,0.95)");
+      flame.addColorStop(0.35, "rgba(255,170,90,0.8)");
+      flame.addColorStop(1, "rgba(255,120,60,0)");
+      g.fillStyle = flame;
+      g.beginPath();
+      g.moveTo(-6, 45);
+      g.quadraticCurveTo(0, 45 + 52 * flick, 6, 45);
+      g.fill();
+      g.drawImage(rkArt.a, -22, -50, 44, 100);
+      g.restore();
+    }
+
+    const as = visit("astronaut", f, [50, 90]);
+    const asArt = use("astronaut", f);
+    if (as && asArt) {
+      const s = v.desk ? 0.62 : 0.45;
+      const dir = as.seed < 0.5 ? 1 : -1;
+      const x = mix(dir > 0 ? -90 : v.W + 90, dir > 0 ? v.W + 90 : -90, as.k) - f.px * 10;
+      const y = v.H * (0.2 + as.seed * 0.45) + Math.sin(as.k * 5) * 30 - f.py * 10;
+      g.globalAlpha = f.enter * asArt.k;
+      // A loose tether trailing behind.
+      g.strokeStyle = "rgba(142,195,181,0.55)";
+      g.lineWidth = 1.2;
+      g.setLineDash([3, 4]);
+      g.beginPath();
+      g.moveTo(x, y);
+      for (let i = 1; i <= 12; i++)
+        g.lineTo(x - dir * i * 11 * s, y + Math.sin(f.t * 1.4 + i * 0.7) * i * 1.2);
+      g.stroke();
+      g.setLineDash([]);
+      drawAt(g, asArt.a, x, y, 120 * s, 120 * s, f.t * 0.22 * dir + as.seed * 4);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // When an object first came into view, in real seconds; forgotten once it
+  // leaves, so its short show plays again on the next visit.
+  const firsts = {};
+  function since(name, f, shown) {
+    if (!shown) {
+      delete firsts[name];
+      return -1;
+    }
+    if (firsts[name] === undefined) firsts[name] = f.real;
+    return f.real - firsts[name];
+  }
+
+  // Eclipse at the right edge: a dark disk in front of a far star, its
+  // corona around it; the diamond ring flashes once as it comes into view.
+  function drawEclipse(g, f) {
+    const r = v.desk ? clamp(v.H * 0.05, 32, 48) : 24;
+    const x = (v.desk ? v.W - Math.max((v.W - v.right) / 2, r * 1.4) : v.W - r * 1.6) - f.px * 14;
+    const y = sy(1.2, f) - f.py * 14;
+    const age = since("eclipse", f, seen(y, r * 4));
+    if (age < 0) return;
+    g.globalAlpha = f.enter * 0.8;
+    drawAt(g, coronaGlow, x, y, r * 6.5);
+    g.globalAlpha = f.enter * 0.75;
+    drawAt(g, streamers, x, y, r * 7, r * 7, f.t * 0.01 + 0.3);
+    g.globalAlpha = f.enter;
+    g.fillStyle = "#04060a";
+    g.beginPath();
+    g.arc(x, y, r, 0, TAU);
+    g.fill();
+    g.strokeStyle = "rgba(255,244,226,0.7)";
+    g.lineWidth = 1.2;
+    g.stroke();
+    const flash = smooth(0.25, 0.7, age) * (1 - smooth(0.9, 2.4, age));
+    if (flash > 0.01) {
+      const dx = x + Math.cos(-0.75) * r;
+      const dy = y + Math.sin(-0.75) * r;
+      g.globalAlpha = f.enter * flash;
+      drawAt(g, diamond, dx, dy, r * 3.2);
+      drawAt(g, diamond, dx, dy, r * 6 * flash, 3, 0.2);
+      drawAt(g, diamond, dx, dy, r * 4 * flash, 2, 0.2 + Math.PI / 2);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // Mining asteroid in the belt: work lights come on and the drill turns
+  // for a few seconds, then the site goes quiet.
+  function drawMine(g, f) {
+    const m = use("mine", f);
+    const s = v.desk ? 0.8 : 0.55;
+    const x = (v.desk ? v.gapX : v.W * 0.25) - f.px * 11;
+    const y = sy(1.55, f) + Math.sin(f.t * 0.25) * 6 - f.py * 11;
+    const age = since("mine", f, !!m && seen(y, 110 * s));
+    if (age < 0) return;
+    const work = smooth(0.4, 1, age) * (1 - smooth(3.4, 4.2, age));
+    const lamp = 0.3 + 0.7 * smooth(0.2, 0.6, age) * (1 - smooth(3.6, 4.4, age));
+    g.save();
+    g.translate(x, y);
+    g.rotate(-0.12);
+    g.scale(s, s);
+    g.globalAlpha = f.enter * m.k;
+    g.drawImage(m.a, -110, -75, 220, 150);
+    // The drill head on top of the rig.
+    g.save();
+    g.translate(0, -67);
+    g.rotate(26 * smooth(0.4, 4.2, age));
+    g.strokeStyle = "#ece9e2";
+    g.lineWidth = 2;
+    g.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const a = (i * TAU) / 3;
+      g.moveTo(0, 0);
+      g.lineTo(Math.cos(a) * 7, Math.sin(a) * 7);
+    }
+    g.stroke();
+    g.restore();
+    // Dust where the drill meets the rock.
+    for (let i = 0; i < 4; i++) {
+      const k = (age * 1.3 + i / 4) % 1;
+      g.globalAlpha = f.enter * m.k * work * (1 - k) * 0.5;
+      drawAt(g, softStar, (i % 2 ? 1 : -1) * k * 18, -36 - k * 10, 8 + k * 16);
+    }
+    [[-36, -47], [44, -39]].forEach(([lx, ly]) => {
+      g.globalAlpha = f.enter * m.k * lamp;
+      drawAt(g, lampGlow, lx, ly, 16 + 30 * lamp);
+    });
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  // Solar sail: the silver sheet billows once, then settles.
+  function drawSail(g, f) {
+    const sl = use("sail", f);
+    const s = v.desk ? 0.7 : 0.5;
+    const x = (v.desk ? v.gapX : v.W * 0.7) + Math.sin(f.t * 0.05) * 20 - f.px * 9;
+    const y = sy(3, f) - f.py * 9;
+    const age = since("sail", f, !!sl && seen(y, 130 * s));
+    if (age < 0) return;
+    const run = smooth(0.3, 2.6, age);
+    const puff = Math.sin(Math.PI * run);
+    g.save();
+    g.translate(x, y);
+    g.rotate(0.5 + Math.sin(f.t * 0.08) * 0.05);
+    g.scale(s * (1 + 0.08 * puff), s * (1 + 0.05 * puff));
+    g.globalAlpha = f.enter * sl.k;
+    g.drawImage(sl.a, -90, -90, 180, 180);
+    if (puff > 0.02) {
+      g.globalAlpha = f.enter * sl.k * puff * 0.5;
+      drawAt(g, softStar, -40 + 80 * run, -20 + 40 * run, 130);
+    }
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  // Space telescope: the gold mirror segments catch the light one by one.
+  function drawTelescope(g, f) {
+    const tl = use("telescope", f);
+    const s = v.desk ? 0.72 : 0.5;
+    const x = (v.desk ? v.gapX : v.W * 0.3) - f.px * 10;
+    const y = sy(3.88, f) + Math.sin(f.t * 0.2) * 5 - f.py * 10;
+    const age = since("telescope", f, !!tl && seen(y, 100 * s));
+    if (age < 0) return;
+    g.save();
+    g.translate(x, y);
+    g.rotate(-0.18);
+    g.scale(s, s);
+    g.globalAlpha = f.enter * tl.k;
+    g.drawImage(tl.a, -100, -85, 200, 170);
+    MIRROR.forEach(([mx, my], i) => {
+      const k = age - 0.5 - i * 0.14;
+      const on = smooth(0, 0.12, k) * (1 - smooth(0.12, 0.55, k));
+      if (on < 0.01) return;
+      g.globalAlpha = f.enter * tl.k * on;
+      drawAt(g, goldGlint, mx, my - 23, 30);
+    });
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  // Relay dish near the end of the page: it turns a little to face the
+  // "Send an email" button while the Contact section is on screen.
+  let sendBtn;
+  let dishAim = -0.35;
+  function drawDish(g, f) {
+    const d = use("dish", f);
+    const s = v.desk ? 0.62 : 0.46;
+    const x = (v.desk ? v.gapX - 40 : v.W * 0.78) - f.px * 9;
+    const y = sy(5.2, f) + Math.sin(f.t * 0.22) * 5 - f.py * 9;
+    if (!d || !seen(y, 100 * s)) return;
+    const face = v.desk ? 1 : -1;
+    const px = x;
+    const py = y - 27 * s;
+    sendBtn ??= document.querySelector(".btn--send");
+    const b = sendBtn?.getBoundingClientRect();
+    let want = -0.35;
+    if (b && b.width > 0 && b.bottom > 0 && b.top < v.H) {
+      const dx = (b.left + b.width / 2 - px) * face;
+      want = clamp(Math.atan2(b.top + b.height / 2 - py, dx), -1.2, 1.2);
+    }
+    dishAim += (want - dishAim) * (1 - Math.exp(-f.dt * 1.6));
+    const [bus, head] = d.a;
+    g.save();
+    g.translate(x, y);
+    g.scale(s * face, s);
+    g.globalAlpha = f.enter * d.k;
+    g.drawImage(bus, -100, -45, 200, 90);
+    g.translate(0, -27);
+    g.rotate(dishAim);
+    g.drawImage(head, -8, -55, 110, 110);
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  // Rover on the planet below: it rolls a few metres, leaving wheel tracks,
+  // then stops. Drawn in the back pass, just above the limb.
+  function drawRover(g, f) {
+    const rv = use("rover", f);
+    const h = v.H * 0.62;
+    const R = Math.max(v.W * 1.05, 900);
+    const cx = v.W * 0.5;
+    const top = sy(5.45, f);
+    const age = since("rover", f, !!rv && top + h * 0.52 < v.H);
+    if (age < 0) return;
+    const s = v.desk ? 0.5 : 0.38;
+    const dist = v.desk ? 64 : 44;
+    const x0 = (v.desk ? v.gapX + 30 : v.W * 0.68) - dist / 2;
+    const x = x0 + dist * smooth(0.4, 4.2, age);
+    const ground = (px) => top + h * 0.52 + R - Math.sqrt(R * R - (px - cx) ** 2);
+    const tilt = Math.atan((x - cx) / Math.sqrt(R * R - (x - cx) ** 2));
+    g.globalAlpha = f.enter * rv.k;
+    g.save();
+    g.translate(x, ground(x));
+    g.rotate(tilt);
+    g.scale(s, s);
+    g.globalAlpha = f.enter * rv.k * (0.6 + 0.4 * smooth(0.1, 0.5, age));
+    drawAt(g, lampGlow, 36, -26, 26);
+    g.globalAlpha = f.enter * rv.k;
+    g.drawImage(rv.a, -50, -57, 100, 60);
+    g.restore();
+    // Tracks behind it (this pass paints nearest first, so after the rover).
+    if (x - x0 > 4) {
+      g.strokeStyle = "rgba(160,214,208,0.4)";
+      g.lineWidth = 1;
+      g.setLineDash([2, 3]);
+      g.beginPath();
+      [-1.5, 1.5].forEach((o) => {
+        g.moveTo(x0 - 22 * s, ground(x0) + o);
+        g.lineTo(x - 22 * s, ground(x) + o);
+      });
+      g.stroke();
+      g.setLineDash([]);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // Far probe: drifts very slowly toward the dark, shrinking as it goes.
+  function drawProbe(g, f) {
+    const p = visit("probe", f, [60, 110]);
+    const pa = use("probe", f);
+    if (!p || !pa) return;
+    const dir = p.seed < 0.5 ? 1 : -1;
+    const s = (v.desk ? 0.55 : 0.4) * (1 - 0.55 * p.k);
+    const x = mix(dir > 0 ? v.W * 0.05 : v.W * 0.95, dir > 0 ? v.W * 0.6 : v.W * 0.4, p.k) - f.px * 5;
+    const y = v.H * (0.15 + p.seed * 0.35) + p.k * v.H * 0.08 - f.py * 5;
+    g.globalAlpha = f.enter * pa.k * smooth(0, 0.08, p.k) * (1 - smooth(0.7, 1, p.k));
+    drawAt(g, pa.a, x, y, 150 * s, 100 * s, dir * (p.k * 0.3 - 0.2));
+    g.globalAlpha = 1;
+  }
+
+  // Space jellyfish, the whale's companions: a few pulses upward, then they
+  // hang in place.
+  function drawJellies(g, f) {
+    const j = visit("jelly", f, [70, 120]);
+    const ja = use("jelly", f);
+    if (!j || !ja) return;
+    const s = v.desk ? 0.6 : 0.45;
+    const T = j.k * visits.jelly.len;
+    const fade = smooth(0, 0.1, j.k) * (1 - smooth(0.85, 1, j.k));
+    const x0 = (v.desk ? v.gapX : v.W * 0.5) + (j.seed - 0.5) * 120 - f.px * 6;
+    const y0 = v.H * (0.6 + j.seed * 0.2) - f.py * 6;
+    for (let i = 0; i < (v.desk ? 3 : 2); i++) {
+      const q = clamp((T / 14) * 3 - i * 0.35, 0, 3);
+      const n = Math.min(Math.floor(q), 2);
+      const fr = q - n;
+      const rise = (n + smooth(0, 0.6, fr)) * 26 * s;
+      const sq = q < 3 ? Math.sin(Math.PI * smooth(0, 0.5, fr)) : 0;
+      const x = x0 + (i - 1) * 64 * s + Math.sin(f.t * 0.5 + i) * 4;
+      const y = y0 + [0, -34, 20][i] * s - rise + Math.sin(f.t * 0.8 + i) * 4;
+      const k = (i === 1 ? 1 : 0.8) * s;
+      g.globalAlpha = f.enter * ja.k * fade * 0.35;
+      drawAt(g, tealGlow, x, y, 110 * k);
+      g.globalAlpha = f.enter * ja.k * fade * 0.7;
+      g.strokeStyle = "rgba(170,222,208,0.55)";
+      g.lineWidth = 1;
+      for (let t = 0; t < 5; t++) {
+        g.beginPath();
+        const bx = x + (-20 + t * 10) * k * (1 - 0.15 * sq);
+        g.moveTo(bx, y + 12 * k);
+        for (let seg = 1; seg <= 10; seg++)
+          g.lineTo(
+            bx + Math.sin(f.t * 1.2 + t + seg * 0.5) * seg * 1.1 * k,
+            y + 12 * k + seg * 7 * k * (1 + 0.15 * sq),
+          );
+        g.stroke();
+      }
+      g.globalAlpha = f.enter * ja.k * fade * 0.85;
+      drawAt(g, ja.a, x, y, 80 * k * (1 - 0.15 * sq), 60 * k * (1 + 0.1 * sq));
+    }
+    g.globalAlpha = 1;
+  }
+
   function drawLimb(g, f) {
     const y = sy(5.45, f);
     if (y > v.H) return;
@@ -476,7 +902,13 @@ export function createScene(view, onAsset) {
   const visits = {
     ufo: { next: 5, start: -1, len: 15 },
     comet: { next: 14, start: -1, len: 11 },
-    meteor: { next: 3, start: -1, len: 1 },
+    meteor: { next: 1.2, start: -1, len: 1 },
+    whale: { next: 2, start: -1, len: 70 },
+    satellite: { next: 9, start: -1, len: 24 },
+    rocket: { next: 19, start: -1, len: 7 },
+    astronaut: { next: 26, start: -1, len: 30 },
+    probe: { next: 12, start: -1, len: 50 },
+    jelly: { next: 33, start: -1, len: 28 },
   };
 
   function visit(name, f, wait, begin) {
@@ -497,11 +929,6 @@ export function createScene(view, onAsset) {
   }
 
   function drawVisitors(g, f) {
-    if (f.still) {
-      drawUfo(g, v.gapX, v.H * 0.2, 0, 0, 12);
-      return;
-    }
-
     const m = visit("meteor", f, v.desk ? [4, 11] : [7, 15], (e) => {
       e.x = mix(0.25, 0.98, Math.random()) * v.W;
       e.y = mix(0, 0.45, Math.random()) * v.H;
@@ -587,6 +1014,7 @@ export function createScene(view, onAsset) {
 
   function back(g, f) {
     prepare(f.cam);
+    drawRover(g, f);
     g.globalAlpha = f.enter;
     drawLimb(g, f);
     drawStars(g, f);
@@ -594,63 +1022,70 @@ export function createScene(view, onAsset) {
   }
 
   function objects(g, f) {
+    drawWhale(g, f);
+    drawJellies(g, f);
+    drawProbe(g, f);
+    drawEclipse(g, f);
     drawOrrery(g, f);
     drawGiant(g, f);
     drawBelt(g, f);
+    drawMine(g, f);
     drawHole(g, f);
+    drawSail(g, f);
     drawWorld(g, f);
     drawIce(g, f);
+    drawTelescope(g, f);
+    drawStation(g, f);
+    drawPulsar(g, f);
+    drawDish(g, f);
     drawVisitors(g, f);
+    drawCraft(g, f);
+  }
+
+  const hits = [];
+
+  function tap(x, y, now) {
+    hits.push({ x, y, at: now, d: mix(200, 340, Math.random()) * (v.desk ? 1 : 0.7) });
+    if (hits.length > 4) hits.shift();
+    return 1.6;
+  }
+
+  function taps(g, f) {
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const h = hits[i];
+      const k = (f.real - h.at) / 0.55;
+      if (k > 2.6) {
+        hits.splice(i, 1);
+        continue;
+      }
+      if (k < 1) {
+        const d = (1 - easeOut(k)) * h.d;
+        const tail = Math.min(160, h.d - d + 8);
+        streak(g, h.x + 0.84 * d, h.y - 0.54 * d, 0.84, -0.54, tail, 1.6, IVORY, 0.95 * f.enter);
+      }
+      const flare = k < 1 ? smooth(0.65, 1, k) : 1 - smooth(1, 2.6, k);
+      if (flare > 0) {
+        g.globalAlpha = flare * f.enter;
+        drawAt(g, softStar, h.x, h.y, 54 * (0.7 + 0.3 * flare));
+        g.globalAlpha = 1;
+      }
+    }
   }
 
   resize(view);
-  return { resize, objects, back };
-}
-
-function paintNebula() {
-  const w = 300;
-  const h = 300;
-  return paintPixels(w, h, (px, py) => {
-    const x = px / 70;
-    const y = py / 70;
-    const wx = fbm(x + 3, y + 8, 0.5, 3);
-    const wy = fbm(x + 11, y + 2, 0.5, 3);
-    const d = fbm(x + wx * 2.6, y + wy * 2.6, 0.5, 5);
-    const tone = fbm(x * 0.6 + 20, y * 0.6 + 5, 0.5, 2);
-    const edge =
-      smooth(0, 0.16, px / w) *
-      smooth(0, 0.16, 1 - px / w) *
-      smooth(0, 0.12, py / h) *
-      smooth(0, 0.12, 1 - py / h);
-    const c = ramp(
-      [
-        [0.3, [64, 150, 142]],
-        [0.48, [72, 92, 178]],
-        [0.62, [142, 92, 164]],
-        [0.75, [206, 130, 120]],
-      ],
-      tone + (d - 0.5) * 0.5,
-    );
-    const a = Math.pow(smooth(0.44, 0.82, d), 1.3) * 0.36 * edge;
-    return [c[0], c[1], c[2], a * 255];
-  });
+  return { resize, objects, back, tap, taps };
 }
 
 // Black hole: the disk crosses in front of the shadow, and the light of its
 // far side bends over and under it. Positions are solved once; each repaint
 // only slides the disk texture around, faster near the centre.
-async function paintHole(detail) {
+async function paintHole(detail, disk) {
   const w = Math.round(340 * detail);
   const h = Math.round(204 * detail);
-  const AN = 256;
-  const RN = 24;
+  const AN = disk.w;
+  const RN = disk.h;
   const tex = new Float32Array(AN * RN);
-  await rows(RN, (r) => {
-    for (let a = 0; a < AN; a++) {
-      const t = (a / AN) * TAU;
-      tex[r * AN + a] = 0.3 + 1.15 * smooth(0.25, 0.8, fbm(Math.cos(t) * 2.2 + 9, Math.sin(t) * 2.2 + 9, r * 0.75, 4));
-    }
-  });
+  for (let k = 0; k < AN * RN; k++) tex[k] = 0.3 + (1.15 * disk.data[k * 4]) / 255;
 
   const n = w * h;
   const L = [0, 1].map(() => ({
@@ -760,6 +1195,36 @@ async function paintHole(detail) {
       render(t);
     },
   };
+}
+
+// Mirror segment centres of telescope.svg, ordered round the mirror so the
+// glint travels in a circle.
+const MIRROR = [
+  [-32.6, 0], [-24.4, 14.1], [-16.3, 28.2], [-24.4, -14.1], [-16.3, 0], [-8.1, 14.1],
+  [0, 28.2], [-16.3, -28.2], [-8.1, -14.1], [8.1, 14.1], [16.3, 28.2], [0, -28.2],
+  [8.1, -14.1], [16.3, 0], [24.4, 14.1], [16.3, -28.2], [24.4, -14.1], [32.6, 0],
+].sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]));
+
+// Corona streamers around the eclipsed star.
+function paintStreamers() {
+  const r = rng(13);
+  return sprite(300, 300, (g) => {
+    g.translate(150, 150);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * TAU + r() * 0.3;
+      const len = 70 + r() * 80;
+      const w = 0.05 + r() * 0.08;
+      const grad = g.createRadialGradient(0, 0, 40, 0, 0, len);
+      grad.addColorStop(0, "rgba(232,238,255,0.55)");
+      grad.addColorStop(1, "rgba(232,238,255,0)");
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(Math.cos(a - w) * 40, Math.sin(a - w) * 40);
+      g.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+      g.lineTo(Math.cos(a + w) * 40, Math.sin(a + w) * 40);
+      g.fill();
+    }
+  });
 }
 
 function paintUfo() {

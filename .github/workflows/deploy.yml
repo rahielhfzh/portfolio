@@ -19,10 +19,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache@v4
-        with:
-          path: .cache/portfolio
-          key: galaxy-${{ hashFiles('src/pages/galaxy.webp.ts', 'src/lib/sky.ts') }}
       - uses: withastro/action@v6
 
   deploy:

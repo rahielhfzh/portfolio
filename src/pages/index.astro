@@ -68,7 +68,14 @@ const sections = [
           <dl class="figures">
             {profile.figures.map((f) => (
               <div>
-                <dt>{f.value}</dt>
+                <dt>
+                  <span class="tally" data-count={f.value}>
+                    <span class="tally-final">{f.value}</span>
+                    <span class="tally-run" aria-hidden="true">
+                      {f.value.replace(/[\d.,]*\d/, "0")}
+                    </span>
+                  </span>
+                </dt>
                 <dd>{f.label}</dd>
               </div>
             ))}
@@ -143,9 +150,15 @@ const sections = [
       <Section id="contact" title="Contact">
         <p class="lead" set:html={inline(profile.contact)} />
         <div class="actions">
-          <a class="btn" href={`mailto:${profile.email}`}>
+          <a class="btn btn--send" href={`mailto:${profile.email}`}>
             <Icon name="mail" />
             Send an email
+            <span class="signal" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+              <b></b>
+            </span>
           </a>
           {profile.links.linkedin && (
             <ExternalLink href={profile.links.linkedin}>LinkedIn</ExternalLink>

@@ -4,8 +4,6 @@ interface Props {
     | "arrow"
     | "plus"
     | "mail"
-    | "sun"
-    | "moon"
     | "right"
     | "left"
     | "close"
@@ -28,15 +26,6 @@ const { name } = Astro.props;
   {name === "left" && <path d="M13 8H3M7 4 3 8l4 4" />}
   {name === "close" && <path d="m4 4 8 8M12 4l-8 8" />}
   {name === "expand" && <path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" />}
-  {name === "sun" && (
-    <>
-      <circle cx="8" cy="8" r="2.75" />
-      <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06" />
-    </>
-  )}
-  {name === "moon" && (
-    <path d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8a5.5 5.5 0 1 0 6.8 6.8Z" />
-  )}
   {name === "mail" && (
     <>
       <rect x="2" y="3.5" width="12" height="9" rx="1.5" />
