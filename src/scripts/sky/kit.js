@@ -193,12 +193,13 @@ export async function makePlanet({
   };
   render(0);
 
-  // Repaints about 7 times a second, only while the planet is on screen.
+  // Repaints about 16 times a second, only while the planet is on screen
+  // (turns are at most 10 s, so slower repaints would stutter).
   let last = -1;
   return {
     canvas,
     turn(t, period) {
-      if (Math.abs(t - last) < 0.14) return;
+      if (Math.abs(t - last) < 0.06) return;
       last = t;
       render(t / period);
     },
