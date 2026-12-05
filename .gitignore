@@ -1,23 +1,23 @@
-# OS
 .DS_Store
-Thumbs.db
-desktop.ini
-
-# Editor
-.vscode/
-.idea/
-*.swp
-
-# Node / build (persiapan Fase 2)
-node_modules/
-dist/
 .astro/
 .cache/
-
-# Laporan audit lokal
+.claude/
+.docs/
+.idea/
 .lighthouseci/
+.vscode/
+.env
+.env.*
+!.env.example
+*.swp
+*.tsbuildinfo
+desktop.ini
+dist/
 lighthouse-*.html
 lighthouse-*.json
-
-# Konfigurasi lokal Claude Code
-.claude/
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+Thumbs.db
+yarn-debug.log*
+yarn-error.log*

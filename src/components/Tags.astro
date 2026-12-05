@@ -23,3 +23,58 @@ const { items } = Astro.props;
     ))}
   </ul>
 )}
+
+<style>
+  @layer tokens, base, components, utilities;
+
+  @layer components {
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: transparent;
+      font: 500 13px/1 var(--sans);
+      color: var(--ink-2);
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        color var(--fast) var(--ease),
+        border-color var(--fast) var(--ease);
+    }
+
+    .tag:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .tag[aria-pressed="true"],
+    .tag.is-hit {
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    .tag.is-pressed {
+      color: var(--ink);
+      border-color: var(--line-strong);
+      transform: scale(0.96);
+    }
+
+    .tag {
+      transition:
+        color var(--fast) var(--ease),
+        border-color var(--fast) var(--ease),
+        transform var(--fast) var(--ease);
+    }
+  }
+</style>
