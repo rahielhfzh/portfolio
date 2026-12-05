@@ -662,7 +662,9 @@
         ),
         color-mix(in srgb, var(--accent-wash) 35%, transparent);
       opacity: 0;
-      transition: opacity 300ms var(--ease);
+      transition:
+        opacity 300ms var(--ease),
+        backdrop-filter 300ms var(--ease);
     }
 
     .skill::before {
@@ -672,12 +674,15 @@
 
     html:not([data-tech]) .entries:has(> .entry:hover) > .entry:not(:hover),
     html:not([data-tech]) .skills:has(> .skill:hover) > .skill:not(:hover) {
-      opacity: 0.5;
+      opacity: 0.6;
     }
 
-    .entry:hover::before,
-    .skill:hover::before {
+    /* I5 + G2: hover, or keyboard focus inside the card, lights the panel and
+       frosts the sky behind it so the text reads on a calmer ground. */
+    .entry:is(:hover, :has(:focus-visible))::before,
+    .skill:is(:hover, :has(:focus-visible))::before {
       opacity: 1;
+      backdrop-filter: blur(6px);
     }
   }
 
@@ -1024,10 +1029,6 @@
     border-color: var(--accent);
   }
 
-  .btn:active {
-    transform: translateY(1px);
-  }
-
   .btn .icon {
     width: 16px;
     height: 16px;
@@ -1265,7 +1266,9 @@
       border-radius: 8px;
       background: var(--accent-wash);
       opacity: 0;
-      transition: opacity 300ms var(--ease);
+      transition:
+        opacity 300ms var(--ease),
+        backdrop-filter 300ms var(--ease);
     }
 
     .skill::before {
@@ -1278,6 +1281,10 @@
       opacity: 0.6;
     }
 
+    :is(.entry, .skill):is(.is-reading, .is-pressed)::before {
+      backdrop-filter: blur(6px);
+    }
+
     .entry.is-pressed::before,
     .skill.is-pressed::before {
       opacity: 1;
@@ -1285,16 +1292,12 @@
     }
   }
 
-  .link.is-pressed,
-  .copy.is-pressed,
-  .more-toggle.is-pressed,
-  .palette-open.is-pressed,
-  .ttl a.is-pressed {
+  /* Pressed: .is-pressed comes from touch (main.js), :active from a mouse. */
+  :is(.link, .copy, .more-toggle, .palette-open, .ttl a):is(.is-pressed, :active) {
     color: var(--accent);
   }
 
-  .btn.is-pressed,
-  .tech-bar-clear.is-pressed {
+  :is(.btn, .tech-bar-clear):is(.is-pressed, :active) {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--bg);
@@ -1554,7 +1557,6 @@
       z-index: 10;
       background: color-mix(in srgb, var(--bg) 92%, transparent);
       backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
     }
 

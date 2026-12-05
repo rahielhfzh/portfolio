@@ -201,18 +201,35 @@
     window.matchMedia("(hover: hover) and (pointer: fine)").matches
   ) {
     var frame = 0;
+    var last = null;
+    var spot = function (target, ev) {
+      var r = target.getBoundingClientRect();
+      target.style.setProperty("--mx", ev.clientX - r.left + "px");
+      target.style.setProperty("--my", ev.clientY - r.top + "px");
+    };
 
     document.addEventListener(
       "pointermove",
       function (ev) {
-        var target = ev.target.closest && ev.target.closest(".entry, .skill");
-        if (!target || frame) return;
+        var target =
+          ev.target.closest &&
+          ev.target.closest(".entry, .skill, .cert-teaser, .cert-frame");
+        if (!target) {
+          last = null;
+          return;
+        }
+        // Entering a card: place the light under the cursor at once, so it
+        // fades in where the cursor is instead of sliding over from the last spot.
+        if (target !== last) {
+          last = target;
+          spot(target, ev);
+          return;
+        }
+        if (frame) return;
 
         frame = window.requestAnimationFrame(function () {
           frame = 0;
-          var r = target.getBoundingClientRect();
-          target.style.setProperty("--mx", ev.clientX - r.left + "px");
-          target.style.setProperty("--my", ev.clientY - r.top + "px");
+          spot(target, ev);
         });
       },
       { passive: true },

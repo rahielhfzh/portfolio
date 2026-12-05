@@ -64,7 +64,7 @@ const { items } = Astro.props;
       border-color: var(--accent);
     }
 
-    .tag.is-pressed {
+    .tag:is(.is-pressed, :active) {
       color: var(--ink);
       border-color: var(--line-strong);
       transform: scale(0.96);

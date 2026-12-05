@@ -2,24 +2,21 @@
   year: 2026
   madeAt: Benemica
   featured: true
-  description: >-
-    Flutter rebuild of the Employee Self Service app for Android, iOS, and web, migrated from .NET MAUI on the same backend. Covers face-recognition attendance, payslips, leave, overtime, claims, shifts, and approvals, with Firebase push via AWS Lambda and AWS S3, Rekognition, and DynamoDB.
+  description: "This application enables employees to manage attendance, access payslips, and submit leave, overtime, or expense claims from their phone, with approvals routed to the right manager. I rebuilt it in Flutter for Android, iOS, and web, migrated from .NET MAUI, with facial-recognition attendance and Firebase push via AWS Lambda, S3, and DynamoDB."
   tags: [Flutter, Dart, Cubit, Firebase, AWS Lambda, Amazon S3]
 
 - title: Resurvey ALDA
   year: 2026
   madeAt: PT Suzuki Finance Indonesia
   featured: true
-  description: >-
-    Field-visit app for resurvey agents with real-time dynamic assignment. Agents track new, in-progress, and completed tasks and upload results, supporting scalable visit management and nationwide coordination. Built as a PHP web app and delivered to mobile through a Flutter wrapper.
+  description: "This application enables field resurvey agents to receive and act on visit assignments in real time, tracking new, in-progress, and completed tasks and uploading results directly from the field, supporting scalable visit management nationwide. I built it as a PHP web app and delivered it to mobile through a Flutter."
   tags: [PHP, Flutter, Real-Time Assignment, Field Operations]
 
 - title: Simulasi Angsuran Mobil Bekas
   year: 2026
   madeAt: PT Suzuki Finance Indonesia
   featured: true
-  description: >-
-    Used-car installment simulator that validates chassis numbers through Rapindo, then calculates loan, insurance, fiduciary, and other financing costs to a single standard across every simulation. Built as a PHP and JavaScript web app and delivered to mobile through Flutter.
+  description: "This application enables sales staff to generate a reliable used-car installment quote in seconds, verifying the chassis number through Rapindo before calculating loan, insurance, fiduciary, and other costs to one consistent standard. I built it as a PHP web app and delivered it to mobile through a Flutter."
   tags: [PHP, JavaScript, Flutter, Rapindo Integration]
   links:
     store: https://play.google.com/store/apps/details?id=id.co.suzukifinance.simulasi
@@ -28,32 +25,28 @@
   year: 2025
   madeAt: PT Suzuki Finance Indonesia
   featured: true
-  description: >-
-    Automated Outlook reporting pipelines for two divisions: Collections (installments, penalties, asset recovery) and Sales & Marketing (PPD and active orders), each with dynamic dashboards for team oversight and managers' performance monitoring.
+  description: "This system enables the Collections and Sales & Marketing divisions to receive installment, penalty, asset-recovery, PPD, and active-order reports automatically, without manual compilation. I built dynamic dashboards on each pipeline to give managers real-time oversight of their teams' performance across branches."
   tags: [Outlook, Process Automation, Dashboards]
 
 - title: Automated WhatsApp Reporting
   year: 2025
   madeAt: PT Suzuki Finance Indonesia
   featured: true
-  description: >-
-    Automated WhatsApp reporting for two divisions: geospatial task assignment to 1,300+ Collections field agents for rapid field updates, and dealer-data distribution to 200+ Sales & Marketing partners for timely outreach, all without manual report compilation.
+  description: "This system enables 1,300+ Collections field agents to receive geospatial task assignments and 200+ Sales & Marketing partners to receive dealer data automatically via WhatsApp, eliminating manual report compilation across both divisions. I built the automation pipelines powering both reporting channels."
   tags: [WhatsApp, Process Automation, Geospatial Assignment]
 
 - title: Mobile Collection Web Platform
   year: 2025
   madeAt: PT Suzuki Finance Indonesia
   featured: true
-  description: >-
-    Web platform for collection operations. Dynamic dashboards let administrators monitor collection activity, while intelligent reassignment logic reallocates collection tasks, optimizing team workflows and strengthening nationwide operational oversight.
+  description: "This platform enables collection administrators to monitor field activity nationwide through dynamic dashboards, while intelligent reassignment logic reallocates collection tasks automatically to optimize team workflows. I built the platform to strengthen operational oversight across every branch."
   tags: [Web Platform, Dashboards, Reassignment Logic]
 
 - title: MILOV
   year: 2024
   madeAt: PT Indonesia Satu Tujuh
   featured: true
-  description: >-
-    Flutter app built on Clean Architecture and BLoC with reusable components and real-time Firebase sync for instant content updates, input validation, and bidirectional state. My work also optimized runtime stability with null safety, error-handling layers, structured logging, and analytics.
+  description: "This application enables millions of users to connect through video profiles, compatibility matching, and mutual-invite chat, built to reduce fake accounts and make first impressions genuine. I developed it with Clean Architecture and BLoC in Flutter, with real-time Firebase sync, input validation, and optimized runtime stability."
   tags: [Flutter, BLoC, Clean Architecture, Firebase]
   links:
     store: https://play.google.com/store/apps/details?id=com.aman.milov
@@ -62,8 +55,7 @@
   year: 2024
   madeAt: PT Indonesia Satu Tujuh
   featured: true
-  description: >-
-    Flutter app whose interface uses Dart Futures and Streams for adaptive, asynchronous behavior and responsive layouts. Its REST networking layer, built on Dio, implements caching, retries, and automated fallback strategies to minimize network latency.
+  description: "This application enables users to display a chosen video on a friend's screen during incoming calls, alongside video alarms, personalized caller status, and a content marketplace for sharing videotones. I developed it with Dart Futures and Streams for adaptive behavior, and a REST layer on Dio with caching, retries, and fallback."
   tags: [Flutter, Dart, Dio, REST API]
   links:
     store: https://play.google.com/store/apps/details?id=com.sbimv.mvicalls
