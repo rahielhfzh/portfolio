@@ -638,7 +638,7 @@ html.theme-instant *::after {
 @keyframes nav-orbit {
   from {
     opacity: 0;
-    transform: rotate(-360deg);
+    transform: scale(0.4) rotate(-360deg);
   }
 }
 
@@ -1252,6 +1252,18 @@ td a .icon {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 6px 2px color-mix(in srgb, var(--accent) 60%, #fff);
+}
+
+/* A small petal the paper plane unravels into. */
+.plane-petal {
+  position: fixed;
+  z-index: 60;
+  width: 7px;
+  height: 5px;
+  margin: -2.5px 0 0 -3.5px;
+  border-radius: 70% 0 70% 0;
+  background: color-mix(in srgb, var(--accent) 55%, #f2a7b8);
+  pointer-events: none;
 }
 
 .plane-fly svg {

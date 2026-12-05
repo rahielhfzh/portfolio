@@ -56,20 +56,6 @@ const world = () =>
     return land.map((c) => mix(c, 236, white));
   });
 
-const ice = () =>
-  sphere((x, y, z) => {
-    const n = fbm(x * 2, y * 2, z * 2, 5);
-    const crack = 1 - smooth(0, 0.05, Math.abs(fbm(x * 3 + 7, y * 3, z * 3, 3) - 0.5));
-    return ramp(
-      [
-        [0.2, [84, 80, 132]],
-        [0.5, [138, 140, 186]],
-        [0.8, [206, 210, 232]],
-      ],
-      n + crack * 0.18,
-    );
-  });
-
 const nebula = () =>
   image(300, 300, 4, (px, py) => {
     const x = px / 70;
@@ -94,14 +80,6 @@ const nebula = () =>
     );
     const a = Math.pow(smooth(0.44, 0.82, d), 1.3) * 0.36 * edge;
     return [c[0], c[1], c[2], a * 255];
-  });
-
-// Black hole disk brightness: 256 angles by 24 radii, as grey levels.
-const disk = () =>
-  image(256, 24, 3, (a, r) => {
-    const t = (a / 256) * TAU;
-    const v = 255 * smooth(0.25, 0.8, fbm(Math.cos(t) * 2.2 + 9, Math.sin(t) * 2.2 + 9, r * 0.75, 4));
-    return [v, v, v];
   });
 
 // White crowns, peach undersides lit by the low sun.
@@ -138,9 +116,7 @@ const cloud = (seed) => () => {
 export const TEXTURES = {
   giant,
   world,
-  ice,
   nebula,
-  disk,
   "cloud-0": cloud(11),
   "cloud-1": cloud(27),
   "cloud-2": cloud(43),

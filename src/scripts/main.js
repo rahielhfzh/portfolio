@@ -393,13 +393,51 @@
           { transform: "translate(0, 0) rotate(0deg) scale(0.6)", opacity: 0 },
           { transform: "translate(40px, -36px) rotate(-8deg) scale(1)", opacity: 1, offset: 0.2 },
           { transform: "translate(150px, -70px) rotate(10deg) scale(1)", opacity: 1, offset: 0.6 },
-          { transform: "translate(260px, -150px) rotate(-14deg) scale(0.8)", opacity: 0 },
+          { transform: "translate(260px, -150px) rotate(-14deg) scale(0.8)", opacity: 0.9 },
         ],
         { duration: 1500, easing: "cubic-bezier(0.3, 0.6, 0.4, 1)" },
       )
       .finished.then(
         function () {
           plane.remove();
+          // The plane unravels into three petals that drift apart (520 ms),
+          // the twin of the shooting star's sparks.
+          [-50, 20, 100].forEach(function (deg, i) {
+            var petal = document.createElement("span");
+            petal.className = "plane-petal";
+            petal.setAttribute("aria-hidden", "true");
+            petal.style.left = box.right - 10 + 260 + 11 + "px";
+            petal.style.top = box.top - 6 - 150 + 11 + "px";
+            document.body.appendChild(petal);
+            var a = (deg * Math.PI) / 180;
+            var spin = (i - 1) * 120 + 60;
+            petal
+              .animate(
+                [
+                  { transform: "translate(0, 0) rotate(0deg) scale(1)", opacity: 1 },
+                  {
+                    transform:
+                      "translate(" +
+                      Math.cos(a) * 26 +
+                      "px, " +
+                      (Math.sin(a) * 26 + 8) +
+                      "px) rotate(" +
+                      spin +
+                      "deg) scale(0.5)",
+                    opacity: 0,
+                  },
+                ],
+                { duration: 520, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+              )
+              .finished.then(
+                function () {
+                  petal.remove();
+                },
+                function () {
+                  petal.remove();
+                },
+              );
+          });
         },
         function () {
           plane.remove();

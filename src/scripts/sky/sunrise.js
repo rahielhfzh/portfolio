@@ -83,7 +83,7 @@ export function createScene(view, onAsset) {
   const flowerHead = paintSunflower();
   const house = paintMushroom();
   const puff = paintPuff();
-  const balloonArt = ["fish", "fox", "moon", "star", "post"].map(paintShapedBalloon);
+  const balloonArt = ["fish", "fox", "moon", "star"].map(paintShapedBalloon);
   const cargo = paintBalloon("#5f86a8", "#f3efe6", "#a9c4d6");
   // Cloud shapes are prebuilt textures (textures.js).
   const clouds = [];
@@ -97,7 +97,11 @@ export function createScene(view, onAsset) {
     ),
   );
   const art = store(onAsset);
-  art.load("glider", () => svgSprite(gliderUrl, 140, 150));
+  // The paraglider art is only fetched once the camera comes within 1.7
+  // viewport heights of its place (3.25), as in the midnight sky.
+  const prepare = (cam) => {
+    if (Math.abs(3.25 - cam - 0.5) < 1.7) art.load("glider", () => svgSprite(gliderUrl, 140, 150));
+  };
 
   // Ground groups are composed on their own canvas in painter's order, then
   // laid into the back pass (which paints underneath) as one image.
@@ -141,7 +145,7 @@ export function createScene(view, onAsset) {
     twinkles = Array.from({ length: v.desk ? 26 : 12 }, () => ({
       x: r(),
       y: r(),
-      size: 6 + r() * 8,
+      size: 4 + r() * 6,
       period: 2.4 + r() * 3.2,
       phase: r() * 10,
       rise: 4 + r() * 6,
@@ -338,14 +342,15 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // ---- 2 Twinkling light motes, rising slowly.
+  // ---- 2 Twinkling light motes: sine-squared, bigger when bright, drifting
+  // up 4–10 px/s and swaying over 6 s (twin of midnight 2).
   function drawTwinkles(g, f) {
     twinkles.forEach((m) => {
       const y = wrap(m.y * v.H - f.t * m.rise - f.cam * v.H * 0.3 * m.depth, v.H + 40) - 20;
-      const x = m.x * v.W + Math.sin((f.t / 6) * TAU + m.phase) * 10 - f.px * 8 * m.depth;
+      const x = m.x * v.W + Math.sin((f.t / 6) * TAU + m.phase) * 10 - f.px * 10 * m.depth;
       const tw = Math.pow(breathe(f.t, m.period, m.phase), 2);
       g.globalAlpha = f.enter * (0.12 + 0.78 * tw);
-      drawAt(g, mote, x, y, m.size * (0.8 + 0.6 * tw));
+      drawAt(g, mote, x, y - f.py * 10 * m.depth, m.size * (1.2 + 1.2 * tw));
     });
     g.globalAlpha = 1;
   }
@@ -399,41 +404,58 @@ export function createScene(view, onAsset) {
     const { x, y, R } = sunNow;
     const warm = 1 - smooth(0, 0.8, f.s);
     const big = Math.max(v.W, v.H);
-    g.globalAlpha = f.enter;
-    drawAt(g, disc, x, y, R * 2.14);
-    [1.75, 2.6, 3.7].forEach((k, i) => {
-      const rr = R * k * (1 + Math.sin((f.t / 9) * TAU - i * 0.9) * 0.02);
-      const dir = i === 1 ? -1 : 1;
-      const a = (dir * TAU * f.t) / [8, 9, 10][i] + i * 2.2;
-      const col = i === 1 ? "43,106,91" : "224,142,94";
-      g.globalAlpha = f.enter * (0.9 - i * 0.15);
-      g.fillStyle = `rgb(${col})`;
-      g.beginPath();
-      g.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 2.6, 0, TAU);
-      g.fill();
-      g.lineWidth = 2;
-      for (let s = 0; s < 6; s++) {
-        const a0 = a - dir * (s + 1) * 0.07;
-        const a1 = a - dir * s * 0.07;
-        g.globalAlpha = f.enter * 0.55 * (1 - s / 6);
-        g.strokeStyle = `rgb(${col})`;
-        g.beginPath();
-        g.arc(x, y, rr, Math.min(a0, a1), Math.max(a0, a1));
-        g.stroke();
-      }
-      g.lineWidth = 1;
-      g.globalAlpha = f.enter * (0.75 - i * 0.2);
-      g.strokeStyle = "#e9ab7c";
-      g.beginPath();
-      g.arc(x, y, rr, 0, TAU);
-      g.stroke();
+    // The core (the 7R and 3.6R halos, the three rings and the disc) is painted
+    // apart and dissolved behind the text columns with the same veil as the
+    // sky objects (0.76), so text over it stays readable; it still sits in
+    // the back pass, behind the landscape.
+    const reach = R * 3.8;
+    const x0 = Math.max(0, Math.floor(x - reach));
+    const y0 = Math.max(0, Math.floor(y - reach));
+    const x1 = Math.min(v.W, Math.ceil(x + reach));
+    const y1 = Math.min(v.H, Math.ceil(y + reach));
+    g.globalAlpha = 1;
+    offscreen(g, 0, x0, y0, x1 - x0, y1 - y0, (s) => {
+      s.globalAlpha = f.enter * 0.8;
+      drawAt(s, haloSoft, x, y, R * 7);
+      s.globalAlpha = f.enter * 0.7;
+      drawAt(s, haloWarm, x, y, R * 3.6);
+      [1.75, 2.6, 3.7].forEach((k, i) => {
+        const rr = R * k * (1 + Math.sin((f.t / 9) * TAU - i * 0.9) * 0.02);
+        const dir = i === 1 ? -1 : 1;
+        const a = (dir * TAU * f.t) / [8, 9, 10][i] + i * 2.2;
+        const col = i === 1 ? "43,106,91" : "224,142,94";
+        s.lineWidth = 1;
+        s.globalAlpha = f.enter * (0.75 - i * 0.2);
+        s.strokeStyle = "#e9ab7c";
+        s.beginPath();
+        s.arc(x, y, rr, 0, TAU);
+        s.stroke();
+        s.lineWidth = 2;
+        for (let j = 0; j < 6; j++) {
+          const a0 = a - dir * (j + 1) * 0.07;
+          const a1 = a - dir * j * 0.07;
+          s.globalAlpha = f.enter * 0.55 * (1 - j / 6);
+          s.strokeStyle = `rgb(${col})`;
+          s.beginPath();
+          s.arc(x, y, rr, Math.min(a0, a1), Math.max(a0, a1));
+          s.stroke();
+        }
+        s.globalAlpha = f.enter * (0.9 - i * 0.15);
+        s.fillStyle = `rgb(${col})`;
+        s.beginPath();
+        s.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 2.6, 0, TAU);
+        s.fill();
+      });
+      s.globalAlpha = f.enter;
+      drawAt(s, disc, x, y, R * 2.14);
+      s.globalCompositeOperation = "destination-out";
+      s.globalAlpha = 0.76;
+      s.drawImage(v.veil, 0, 0, v.W, v.H);
     });
     g.globalAlpha = f.enter * 0.5;
     drawAt(g, rays, x, y, big * 0.95, big * 0.95, f.t * 0.06);
     g.globalAlpha = f.enter * 0.35;
     drawAt(g, rays, x, y, big * 0.75, big * 0.75, -f.t * 0.08 + 1);
-    g.globalAlpha = f.enter * 0.8;
-    drawAt(g, haloSoft, x, y, R * 8);
     g.globalAlpha = f.enter * (0.35 + 0.45 * warm);
     drawAt(g, haloWarm, x, y, big * 1.25, big * 0.8);
     g.globalAlpha = 1;
@@ -693,7 +715,7 @@ export function createScene(view, onAsset) {
   }
 
   // 12 Snail observatory: the shell is the dome. It turns once in 6.4 s,
-  // stops facing the viewer, the telescope slides out toward the sun and its
+  // stops facing the sun, the telescope slides out toward the sun and its
   // lens glints, then slides back in; a 9 s loop. The eye stalks blink
   // every 7 s.
   function drawSnail(s, f, hill, top, h) {
@@ -701,7 +723,9 @@ export function createScene(view, onAsset) {
     const x = v.desk ? Math.max(v.left * 0.6, 84) : v.W * 0.46;
     const y = groundAt(hill, top, h, x, f) + 2;
     const c = wrap(f.t, 9);
-    const th = TAU * smooth(0, 6.4, c);
+    // The turn starts and ends with the slot facing the sun.
+    const aim = clamp((sunNow.x - x) / (v.W * 0.5), -1, 1) * 0.9;
+    const th = aim + TAU * smooth(0, 6.4, c);
     const ext = smooth(6.4, 7.2, c) * (1 - smooth(8.2, 9, c));
     const glint = bell((c - 7.1) / 1.1);
     const blink = bell(wrap(f.t, 7) / 0.25);
@@ -1039,7 +1063,8 @@ export function createScene(view, onAsset) {
 
   // ---- Sky objects (veiled behind the text columns).
 
-  // 15 Giant rainbow bubble with a ribbon ring and a bubble moon.
+  // 15 Giant rainbow bubble with a ribbon ring and a bubble moon; its swirl
+  // turns once every 10 s.
   const RIBBON = [[PINK, 1.45], ["#f6d58c", 1.56], ["#9fd3c7", 1.67], ["#a9c4e6", 1.78]];
   const SWIRL = ["rgba(255,170,200,1)", "rgba(150,214,200,1)", "rgba(255,214,140,1)"];
   function drawGiantBubble(g, f) {
@@ -1047,7 +1072,7 @@ export function createScene(view, onAsset) {
     const y = sy(0.24, f) + Math.sin((f.t / 8) * TAU) * 4 - f.py * 16;
     if (!seen(y, r * 2.4)) return;
     const x = zoneR(r * 2) - f.px * 16;
-    const spin = (f.t / 9) * TAU;
+    const spin = (f.t / 10) * TAU;
     const a = f.enter;
     const ribbon = (front) => {
       g.save();
@@ -1096,7 +1121,9 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // 16 Brass armillary with 42 the origami crane orbiting it.
+  // 16 Brass armillary with 42 the origami crane orbiting it; a paper ribbon
+  // (50–160 px) streams away from the armillary and grows as the crane swings
+  // close, with 4–10 paper scraps in its wake.
   function craneAt(t, R) {
     const e = 0.45;
     const A = R * 1.6;
@@ -1120,6 +1147,34 @@ export function createScene(view, onAsset) {
     };
     const now = craneAt(f.t, R);
     const crane = () => {
+      // A paper ribbon streams away from the armillary, 50–160 px, longer
+      // and brighter as the crane swings close.
+      {
+        const [cx, cy] = project(now);
+        const dx = cx - x;
+        const dy = cy - y;
+        const d = Math.hypot(dx, dy) || 1;
+        const ux = dx / d;
+        const uy = dy / d;
+        const len = (50 + 110 * now.near) * u;
+        const rg = g.createLinearGradient(cx, cy, cx + ux * len, cy + uy * len);
+        rg.addColorStop(0, "rgba(243,182,160,0.85)");
+        rg.addColorStop(1, "rgba(251,233,216,0)");
+        g.globalAlpha = f.enter * (0.35 + 0.65 * now.near);
+        g.strokeStyle = rg;
+        g.lineWidth = 3.2 * u;
+        g.lineCap = "round";
+        g.beginPath();
+        for (let k = 0; k <= 12; k++) {
+          const q = k / 12;
+          const wv = Math.sin(q * 9 - f.t * 6) * 5 * u * q;
+          const px = cx + ux * len * q - uy * wv;
+          const py = cy + uy * len * q + ux * wv;
+          if (k) g.lineTo(px, py);
+          else g.moveTo(px, py);
+        }
+        g.stroke();
+      }
       for (let j = 10; j >= 1; j--) {
         if (j > 4 + 6 * now.near) continue;
         const c = craneAt(f.t - j * 0.09, R);
@@ -1945,8 +2000,8 @@ export function createScene(view, onAsset) {
   }
 
   // 27 Trumpet flower: turns to face the email button while it is on screen
-  // and sweeps a small arc, sending ripples and music notes; otherwise it
-  // settles to a neutral pose.
+  // and sweeps a small arc, sending four ripples and four music notes that
+  // flow to the button (2.4 s each); otherwise it settles to a neutral pose.
   function drawTrumpet(g, f) {
     const y = sy(5.38, f) + Math.sin((f.t / 8) * TAU) * 5 - f.py * 9;
     if (!seen(y, 140 * u)) return;
@@ -2039,19 +2094,22 @@ export function createScene(view, onAsset) {
       const A = Math.atan2(dy, dx);
       g.strokeStyle = "#7f8de0";
       g.lineWidth = 1.2;
-      for (let j = 0; j < 3; j++) {
-        const q = wrap(f.t / 2.4 + j / 3, 1);
-        g.globalAlpha = f.enter * f.live * 0.45 * (1 - q);
+      for (let j = 0; j < 4; j++) {
+        const q = wrap(f.t / 2.4 + j / 4, 1);
+        g.globalAlpha = f.enter * f.live * 0.45 * (1 - q) * smooth(0, 0.08, q);
         g.beginPath();
         g.arc(mx, my, (10 + q * 70) * u, A - 0.5, A + 0.5);
         g.stroke();
       }
+      // Four notes flow from the bell to the button, 2.4 s each.
+      const tx = f.btn ? f.btn.left + f.btn.width / 2 : mx + dx * 140 * u;
+      const ty = f.btn ? f.btn.top + f.btn.height / 2 : my + dy * 140 * u;
       for (let j = 0; j < 4; j++) {
-        const q = wrap(f.t / 2.4 + j / 4 + 0.12, 1);
-        const dist = (16 + q * 120) * u;
-        const wob = Math.sin(q * 8 + j) * 8 * u;
-        g.globalAlpha = f.enter * f.live * (1 - q) * smooth(0, 0.1, q);
-        drawNote(g, mx + dx * dist - dy * wob, my + dy * dist + dx * wob - q * 10 * u, u, j % 2 ? CORAL : "#6f7fd0");
+        const q = wrap(f.t / 2.4 + j / 4 + 0.125, 1);
+        const e = smooth(0, 1, q);
+        const wob = Math.sin(q * 8 + j) * 6 * u;
+        g.globalAlpha = f.enter * f.live * bell(q);
+        drawNote(g, mix(mx, tx, e) + wob, mix(my, ty, e) - Math.sin(q * Math.PI) * 24 * u, u, j % 2 ? CORAL : "#6f7fd0");
       }
     }
     g.globalAlpha = 1;
@@ -2076,7 +2134,8 @@ export function createScene(view, onAsset) {
   }
 
   // 30 Shaped hot-air balloons (fish, fox, crescent, star): the burner fires
-  // every 6 s with a small lift; a sandbag swings like a pendulum.
+  // every 6 s with a small lift; the envelope glows from inside, breathing
+  // every 3 s; a sandbag swings like a pendulum.
   const BALLOONS = [[0.5, "R", 0], [1.35, "G", 1], [2.3, "R", 2], [3.65, "R", 3]];
   function drawBalloons(g, f) {
     BALLOONS.forEach(([wy, zone, kind], i) => {
@@ -2115,6 +2174,11 @@ export function createScene(view, onAsset) {
       g.fill();
       g.restore();
       g.drawImage(balloonArt[kind], -w / 2, -hgt / 2, w, hgt);
+      // Inner glow of the envelope, breathing every 3 s (brighter as the
+      // burner fires).
+      g.globalAlpha = f.enter * (0.18 + 0.22 * breathe(f.t, 3, i / 4) + burn * 0.3);
+      drawAt(g, haloWarm, 0, -hgt * 0.08, w * 0.9, hgt * 0.75);
+      g.globalAlpha = f.enter;
       if (burn > 0.02) {
         g.globalAlpha = f.enter * burn * 0.85;
         drawAt(g, flare, 0, hgt * 0.27, w * 0.45);
@@ -2872,7 +2936,9 @@ export function createScene(view, onAsset) {
   }
 
   // 41 Floating cherry tree: a clump of earth with dangling roots; the tree
-  // keeps letting go of petals, six in every 8 s, each gliding 1.5 s.
+  // sways over 4 s (pushed by each gust) with a blossom glow breathing every
+  // 2.4 s, and keeps letting go of petals, six in every 8 s, each gliding
+  // 1.5 s.
   const CROWN = [[-16, -60, 20, "#f6b8c8"], [14, -62, 22, PINK], [0, -80, 22, "#fbd3de"], [24, -80, 14, "#f6b8c8"], [-26, -76, 14, PINK]];
   function drawSakura(g, f) {
     const y = sy(1.6, f) + Math.sin((f.t / 8) * TAU) * 5 - f.py * 12;
@@ -2916,6 +2982,11 @@ export function createScene(view, onAsset) {
     g.moveTo(-2, -30);
     g.lineTo(16, -46);
     g.stroke();
+    // Blossom glow behind the crown, breathing every 2.4 s.
+    const bloom = breathe(f.t, 2.4);
+    g.globalAlpha = f.enter * (0.3 + 0.35 * bloom);
+    drawAt(g, haloSoft, 0, -72, 120 + 24 * bloom, 96 + 20 * bloom);
+    g.globalAlpha = f.enter;
     CROWN.forEach(([cx, cy, r, c]) => {
       g.fillStyle = c;
       g.beginPath();
@@ -2950,32 +3021,126 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // 43 Post balloon: hovers on a small figure-eight (8 s); the burner flares
-  // in rhythm. While the email button is on screen a pigeon flies to it and
-  // back every 6 s (drawn in the front pass so the text never hides it).
+  // 43 Post airship: cruises a small figure-eight (8 s); the gondola sways
+  // every 3 s under the envelope, the propeller spins, five windows light in
+  // a chase and a searchlight sweeps slowly below. While the email button is
+  // on screen a pigeon flies from the gondola to it and back every 6 s
+  // (drawn in the front pass so the text never hides it).
   function drawPost(g, f) {
     postPos = null;
     const y0 = sy(5.1, f) - f.py * 10;
     if (!seen(y0, 100 * u)) return;
-    const x0 = zoneR(180 * u) - f.px * 10;
+    const x0 = zoneR(230 * u) - f.px * 10;
     const a = (TAU * f.t) / 8;
     const x = x0 + Math.sin(a) * 40 * u;
     const y = y0 + Math.sin(2 * a) * 14 * u;
-    const hgt = 90 * u;
-    const w = hgt * 0.72;
+    const k = (90 * u) / 90;
+    const lean = Math.cos(a) * 0.06;
+    const sway = Math.sin((f.t / 3) * TAU) * 0.12;
+    const dir = Math.cos(a) >= 0 ? 1 : -1;
     g.save();
     g.translate(x, y);
-    g.rotate(Math.sin((f.t / 3) * TAU) * 0.04);
+    g.scale(k, k);
+    g.rotate(lean);
     g.globalAlpha = f.enter;
-    g.drawImage(balloonArt[4], -w / 2, -hgt / 2, w, hgt);
-    const burn = bell(wrap(f.t / 2, 1) / 0.25);
-    if (burn > 0.02) {
-      g.globalAlpha = f.enter * burn * 0.85;
-      drawAt(g, flare, 0, hgt * 0.27, w * 0.45);
+    // Searchlight from the gondola, sweeping every 6 s.
+    const gy = 26;
+    g.save();
+    g.translate(0, gy + 6);
+    g.rotate(Math.sin((f.t / 6) * TAU) * 0.3 + sway);
+    const beam = g.createLinearGradient(0, 0, 0, 90);
+    beam.addColorStop(0, "rgba(255,226,170,0.45)");
+    beam.addColorStop(1, "rgba(255,226,170,0)");
+    g.fillStyle = beam;
+    g.beginPath();
+    g.moveTo(-4, 0);
+    g.lineTo(4, 0);
+    g.lineTo(26, 90);
+    g.lineTo(-26, 90);
+    g.fill();
+    g.restore();
+    // Tail fins.
+    g.fillStyle = CORAL;
+    g.beginPath();
+    g.moveTo(-dir * 36, -4);
+    g.lineTo(-dir * 52, -18);
+    g.lineTo(-dir * 48, -2);
+    g.lineTo(-dir * 52, 14);
+    g.closePath();
+    g.fill();
+    // Envelope with stripes.
+    g.save();
+    g.beginPath();
+    g.ellipse(0, -2, 44, 17, 0, 0, TAU);
+    g.clip();
+    const env = g.createLinearGradient(0, -19, 0, 15);
+    env.addColorStop(0, "#fff4e2");
+    env.addColorStop(1, "#e7cdb0");
+    g.fillStyle = env;
+    g.fillRect(-46, -20, 92, 36);
+    g.fillStyle = TEAL;
+    [-24, 0, 24].forEach((sx) => g.fillRect(sx - 4, -20, 8, 36));
+    g.fillStyle = "rgba(255,255,255,0.35)";
+    g.beginPath();
+    g.ellipse(-6, -10, 30, 4, 0, 0, TAU);
+    g.fill();
+    g.restore();
+    // Envelope letter mark.
+    g.fillStyle = "#ffffff";
+    g.strokeStyle = CORAL;
+    g.lineWidth = 1.2;
+    g.fillRect(-9, -8, 18, 12);
+    g.strokeRect(-9, -8, 18, 12);
+    g.beginPath();
+    g.moveTo(-9, -8);
+    g.lineTo(0, -1);
+    g.lineTo(9, -8);
+    g.stroke();
+    // Gondola, swaying every 3 s on its rigging.
+    g.save();
+    g.translate(0, 14);
+    g.rotate(sway);
+    g.strokeStyle = "#7a6a5a";
+    g.lineWidth = 0.8;
+    g.beginPath();
+    g.moveTo(-14, 0);
+    g.lineTo(-12, 10);
+    g.moveTo(14, 0);
+    g.lineTo(12, 10);
+    g.stroke();
+    g.fillStyle = "#9a7350";
+    g.beginPath();
+    g.roundRect(-16, 10, 32, 10, 3);
+    g.fill();
+    g.fillStyle = "#7c5a3d";
+    g.fillRect(-16, 10, 32, 2.4);
+    for (let i = 0; i < 5; i++) {
+      const on = 0.5 + 0.5 * Math.sin(f.t * TAU * 1.2 - i * 1.25);
+      const wx = -11 + i * 5.5;
+      g.fillStyle = "#fff1cf";
+      g.globalAlpha = f.enter * (0.35 + 0.65 * on);
+      g.fillRect(wx - 1.6, 13.5, 3.2, 3.2);
+      g.globalAlpha = f.enter * on * 0.6;
+      drawAt(g, haloWarm, wx, 15, 8 + 4 * on);
     }
+    g.globalAlpha = f.enter;
+    // Propeller at the stern.
+    const px = -dir * 18;
+    g.strokeStyle = "#7c5a3d";
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(-dir * 16, 15);
+    g.lineTo(px, 15);
+    g.stroke();
+    const blade = Math.cos(f.t * TAU * 3);
+    g.fillStyle = "rgba(90,70,50,0.85)";
+    g.beginPath();
+    g.ellipse(px - dir * 1.5, 15, 1.4, 7 * Math.abs(blade) + 0.6, 0, 0, TAU);
+    g.fill();
+    g.restore();
     g.restore();
     g.globalAlpha = 1;
-    postPos = { x, y: y + hgt * 0.38 };
+    postPos = { x, y: y + 30 * k };
   }
 
   function drawPigeon(g, f) {
@@ -3046,7 +3211,10 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // ---- 28 + 29 The closing ridge with its mailbox and the postal fox.
+  // ---- 28 + 29 The closing ridge with its dawn rays (three layers on 6, 4
+  // and 3 s, widening in the breeze), its mailbox (an idle roof lamp breathes
+  // every 1.6 s) and the postal fox: it sniffs every 8 s with a dust puff and,
+  // while the button is live, sits and waves the letter twice per 1.6 s.
   function drawRidgeGroup(g, f) {
     const h = v.H * 0.62;
     const y = sy(5.45, f);
@@ -3065,6 +3233,32 @@ export function createScene(view, onAsset) {
         s.globalAlpha = 0.3 + 0.3 * breathe(f.t, 8, i * 3);
         drawAt(s, haloSoft, mx, crest(mx) - 4 + i * 12, v.W * 0.45, 30);
       }
+      // Dawn rays: three layers of light shafts over the crest fanning on
+      // 6, 4 and 3 s, widening in each gust.
+      [6, 4, 3].forEach((period, L) => {
+        for (let i = 0; i < 5; i++) {
+          const rx = ((i + 0.5 + L * 0.31) / 5) * v.W;
+          const base = crest(rx);
+          const len = h * (0.5 - L * 0.1);
+          const wid = (26 + L * 12) * u * (1 + 0.6 * f.gust);
+          const lean = Math.sin((f.t / period) * TAU + i * 1.7) * 0.12;
+          s.save();
+          s.translate(rx, base);
+          s.rotate(lean);
+          const rg = s.createLinearGradient(0, 0, 0, -len);
+          rg.addColorStop(0, "rgba(255,214,160,0.5)");
+          rg.addColorStop(1, "rgba(255,214,160,0)");
+          s.fillStyle = rg;
+          s.globalAlpha = 0.18 + 0.14 * breathe(f.t, period, i / 5);
+          s.beginPath();
+          s.moveTo(-wid * 0.3, 0);
+          s.lineTo(-wid, -len);
+          s.lineTo(wid, -len);
+          s.lineTo(wid * 0.3, 0);
+          s.fill();
+          s.restore();
+        }
+      });
       s.globalAlpha = 1;
       const kick = gustKick(f.t);
       trees.forEach((tr) => {
@@ -3114,7 +3308,8 @@ export function createScene(view, onAsset) {
   }
 
   function drawMailbox(s, f, crest) {
-    const x = v.desk ? v.gapX + 80 : v.W * 0.18;
+    // On desktops it stands in the right margin, clear of the text column.
+    const x = v.desk ? v.right + (v.W - v.right) / 2 : v.W * 0.18;
     const gy = crest(x) + 12 * u;
     s.save();
     s.translate(x, gy);
@@ -3133,6 +3328,15 @@ export function createScene(view, onAsset) {
     s.moveTo(-6, -39);
     s.lineTo(4, -39);
     s.stroke();
+    // Idle lamp on the roof, breathing every 1.6 s until the flag goes up.
+    const idle = (1 - f.live) * (0.35 + 0.55 * breathe(f.t, 1.6));
+    s.globalAlpha = idle;
+    drawAt(s, haloWarm, 0, -48, 12 + 12 * idle);
+    s.globalAlpha = 1;
+    s.fillStyle = "#fff1cf";
+    s.beginPath();
+    s.arc(0, -47, 1.8, 0, TAU);
+    s.fill();
     s.save();
     s.translate(12, -40);
     s.rotate(mix(0.25, -1.45, f.live));
@@ -3296,6 +3500,13 @@ export function createScene(view, onAsset) {
     s.arc(1, -9, 1, 0, TAU);
     s.fill();
     if (sit > 0.05) {
+      // The letter is waved twice in every 1.6 s.
+      const wq = wrap(f.t, 1.6) / 1.6;
+      const wave = Math.max(bell(wq / 0.22), bell((wq - 0.3) / 0.22));
+      s.save();
+      s.translate(12, 3);
+      s.rotate(-wave * 0.45);
+      s.translate(-12, -3);
       s.globalAlpha = sit;
       s.fillStyle = "#ffffff";
       s.strokeStyle = "#c9b9a0";
@@ -3312,12 +3523,26 @@ export function createScene(view, onAsset) {
       s.arc(14.5, 4.5, 1, 0, TAU);
       s.fill();
       s.globalAlpha = 1;
+      s.restore();
     }
     s.restore();
+    // Sniffing kicks up a small dust puff at the nose.
+    if (sniff > 0.05) {
+      s.fillStyle = "rgb(190,150,110)";
+      for (let j = 0; j < 4; j++) {
+        const q = wrap(f.t / 0.5 + j / 4, 1);
+        s.globalAlpha = sniff * (1 - q) * 0.45;
+        s.beginPath();
+        s.arc(30 + q * 10 * (j % 2 ? 1 : -0.4), -2 - q * 10, (1.6 + q * 3.4), 0, TAU);
+        s.fill();
+      }
+      s.globalAlpha = 1;
+    }
   }
 
   // ---- Passes.
   function back(g, f) {
+    prepare(f.cam);
     drawRidgeGroup(g, f);
     drawLandscape(g, f);
     drawClouds(g, f, 0, 0.6);
@@ -3363,7 +3588,8 @@ export function createScene(view, onAsset) {
     drawPigeon(g, f);
   }
 
-  // 44 A tap on empty sky startles six birds, gone within 1.4 s.
+  // 44 A tap on empty sky sends a ring of light out from the point (0.55 s),
+  // then startles six birds, gone within 1.4 s; at most three at once.
   const scatters = [];
   function tap(x, y, now) {
     const birds = [];
@@ -3376,7 +3602,7 @@ export function createScene(view, onAsset) {
       });
     scatters.push({ x, y, at: now, birds });
     if (scatters.length > 3) scatters.shift();
-    return 1.5;
+    return 2;
   }
 
   function taps(g, f) {
@@ -3387,11 +3613,28 @@ export function createScene(view, onAsset) {
     g.lineWidth = 1.7 * s;
     for (let i = scatters.length - 1; i >= 0; i--) {
       const sc = scatters[i];
-      const k = f.real - sc.at;
-      if (k > 1.4) {
+      const k0 = f.real - sc.at;
+      if (k0 > 1.95) {
         scatters.splice(i, 1);
         continue;
       }
+      if (k0 < 0.75) {
+        // The light ripple.
+        const q = clamp(k0 / 0.55);
+        const fade = 1 - smooth(0.4, 0.75, k0);
+        g.globalAlpha = f.enter * fade * (1 - q * 0.6);
+        drawAt(g, haloWarm, sc.x, sc.y, (30 + 50 * q) * s);
+        g.strokeStyle = "rgba(255,226,170,0.9)";
+        g.lineWidth = 1.6 * s;
+        g.globalAlpha = f.enter * fade * (1 - q);
+        g.beginPath();
+        g.arc(sc.x, sc.y, (6 + 44 * easeOut(q)) * s, 0, TAU);
+        g.stroke();
+        g.strokeStyle = INK;
+        g.lineWidth = 1.7 * s;
+      }
+      const k = k0 - 0.55;
+      if (k < 0) continue;
       g.globalAlpha = f.enter * smooth(0, 0.1, k) * (1 - smooth(0.8, 1.4, k));
       const travel = (1 - Math.exp(-k * 1.8)) / 1.8;
       sc.birds.forEach((b) => {
@@ -3914,36 +4157,6 @@ function paintShapedBalloon(kind) {
       g.strokeStyle = "#8a4a5a";
       g.beginPath();
       g.arc(50, 56, 5, 0.3, Math.PI - 0.3);
-      g.stroke();
-    } else {
-      neck("#2b6a5b");
-      g.save();
-      g.beginPath();
-      g.moveTo(40, 96);
-      g.bezierCurveTo(30, 80, 6, 66, 6, 44);
-      g.bezierCurveTo(6, 18, 26, 4, 50, 4);
-      g.bezierCurveTo(74, 4, 94, 18, 94, 44);
-      g.bezierCurveTo(94, 66, 70, 80, 60, 96);
-      g.closePath();
-      g.clip();
-      g.fillStyle = TEAL;
-      g.fillRect(0, 0, 100, 100);
-      g.fillStyle = "#f4ead8";
-      [[30, 4], [50, 4], [70, 4]].forEach(([x]) => {
-        g.beginPath();
-        g.ellipse(x, 48, 6, 50, 0, 0, TAU);
-        g.fill();
-      });
-      g.restore();
-      g.fillStyle = "#ffffff";
-      g.strokeStyle = CORAL;
-      g.lineWidth = 2;
-      g.fillRect(34, 34, 32, 22);
-      g.strokeRect(34, 34, 32, 22);
-      g.beginPath();
-      g.moveTo(34, 34);
-      g.lineTo(50, 47);
-      g.lineTo(66, 34);
       g.stroke();
     }
     g.globalCompositeOperation = "source-atop";

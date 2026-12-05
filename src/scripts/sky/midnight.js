@@ -1,7 +1,7 @@
 // Midnight: a storybook night in space. At the top of the page the Dawn Star
 // is just rising over a cratered moon; scrolling lets it climb past a ringed
-// giant, an orrery with its comet, a mining asteroid, a ring station, a black
-// hole, a living world and an ice planet, down to the limb of a planet where
+// giant, an orrery with its comet, a mining asteroid, a ring station, a star
+// whale, a living world and a crystal lotus, down to the limb of a planet where
 // an astronaut fox keeps watch over the "Send an email" button.
 //
 // Rules (see the brief): every object always stays in its place and moves in
@@ -29,7 +29,6 @@ import {
   noise,
   ramp,
   rng,
-  rows,
   smooth,
   sprite,
   store,
@@ -139,9 +138,7 @@ export function createScene(view, onAsset) {
     );
   add("nebula", null, () => texture("nebula"));
   add("giant", 0.24, planet("giant", 260, -0.38, [150, 190, 210]));
-  add("hole", 2.55, () => texturePixels("disk").then((t) => paintHole(detail, t)));
   add("world", 3.4, planet("world", 260, 0.4, [120, 200, 235]));
-  add("ice", 4.35, planet("ice", 140, 0.2, [190, 180, 240]));
   add("station", 2.1, () =>
     Promise.all([svgSprite(stationRingUrl, 240, 240), svgSprite(stationCoreUrl, 360, 96)]),
   );
@@ -415,13 +412,16 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // ---- 2 Twinkling stars: sine-squared, bigger when bright.
+  // ---- 2 Twinkling stars: sine-squared, bigger when bright, drifting up
+  // 4–10 px/s and swaying over 6 s.
   function drawBlinkers(g, f) {
     blinkers.forEach((b) => {
       const tw = Math.pow(breathe(f.t, b.period, b.phase), 2);
-      const y = wrap(b.y * v.H - f.cam * v.H * 0.3 * b.depth, v.H + 40) - 20;
+      const rise = 4 + (b.phase % 1) * 6;
+      const y = wrap(b.y * v.H - f.t * rise - f.cam * v.H * 0.3 * b.depth, v.H + 40) - 20;
+      const x = b.x * v.W + Math.sin((f.t / 6) * TAU + b.phase) * 10;
       g.globalAlpha = f.enter * (0.12 + 0.78 * tw);
-      drawAt(g, softStar, b.x * v.W - f.px * 10 * b.depth, y - f.py * 10 * b.depth, b.size * (1.2 + 1.2 * tw));
+      drawAt(g, softStar, x - f.px * 10 * b.depth, y - f.py * 10 * b.depth, b.size * (1.2 + 1.2 * tw));
     });
     g.globalAlpha = 1;
   }
@@ -478,44 +478,60 @@ export function createScene(view, onAsset) {
     const { x, y, R } = sunNow;
     const cold = 1 - smooth(0, 0.8, f.s);
     const big = Math.max(v.W, v.H);
-    // Kept to a mid-tone so light text stays readable over it.
-    g.globalAlpha = f.enter * 0.62;
-    drawAt(g, disc, x, y, R * 2.14);
-    [1.75, 2.6, 3.7].forEach((k, i) => {
-      const rr = R * k * (1 + Math.sin((f.t / 9) * TAU - i * 0.9) * 0.02);
-      const dir = i === 1 ? -1 : 1;
-      const a = (dir * TAU * f.t) / [8, 9, 10][i] + i * 2.2;
-      const col = i === 1 ? TEAL : "207,224,255";
-      g.globalAlpha = f.enter * (0.9 - i * 0.15);
-      g.fillStyle = `rgb(${col})`;
-      g.beginPath();
-      g.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 2.6, 0, TAU);
-      g.fill();
-      g.lineWidth = 2;
-      for (let s = 0; s < 6; s++) {
-        const a0 = a - dir * (s + 1) * 0.07;
-        const a1 = a - dir * s * 0.07;
-        g.globalAlpha = f.enter * 0.55 * (1 - s / 6);
-        g.strokeStyle = `rgb(${col})`;
-        g.beginPath();
-        g.arc(x, y, rr, Math.min(a0, a1), Math.max(a0, a1));
-        g.stroke();
-      }
-      g.lineWidth = 1;
-      g.globalAlpha = f.enter * (0.5 - i * 0.12);
-      g.strokeStyle = `rgb(${IVORY})`;
-      g.beginPath();
-      g.arc(x, y, rr, 0, TAU);
-      g.stroke();
+    // The core (the 7R and 3.6R halos, the three rings and the disc) is painted
+    // apart and dissolved behind the text columns with the same veil as the
+    // sky objects (0.84), so text over it stays readable; it still sits in
+    // the back pass, behind the landscape.
+    const reach = R * 3.8;
+    const x0 = Math.max(0, Math.floor(x - reach));
+    const y0 = Math.max(0, Math.floor(y - reach));
+    const x1 = Math.min(v.W, Math.ceil(x + reach));
+    const y1 = Math.min(v.H, Math.ceil(y + reach));
+    g.globalAlpha = 1;
+    offscreen(g, 0, x0, y0, x1 - x0, y1 - y0, (s) => {
+      s.globalAlpha = f.enter * 0.35;
+      drawAt(s, coldHalo, x, y, R * 7);
+      s.globalAlpha = f.enter * 0.45;
+      drawAt(s, iceHalo, x, y, R * 3.6);
+      [1.75, 2.6, 3.7].forEach((k, i) => {
+        const rr = R * k * (1 + Math.sin((f.t / 9) * TAU - i * 0.9) * 0.02);
+        const dir = i === 1 ? -1 : 1;
+        const a = (dir * TAU * f.t) / [8, 9, 10][i] + i * 2.2;
+        const col = i === 1 ? TEAL : "207,224,255";
+        s.lineWidth = 1;
+        s.globalAlpha = f.enter * (0.5 - i * 0.12);
+        s.strokeStyle = `rgb(${IVORY})`;
+        s.beginPath();
+        s.arc(x, y, rr, 0, TAU);
+        s.stroke();
+        s.lineWidth = 2;
+        for (let j = 0; j < 6; j++) {
+          const a0 = a - dir * (j + 1) * 0.07;
+          const a1 = a - dir * j * 0.07;
+          s.globalAlpha = f.enter * 0.55 * (1 - j / 6);
+          s.strokeStyle = `rgb(${col})`;
+          s.beginPath();
+          s.arc(x, y, rr, Math.min(a0, a1), Math.max(a0, a1));
+          s.stroke();
+        }
+        s.globalAlpha = f.enter * (0.9 - i * 0.15);
+        s.fillStyle = `rgb(${col})`;
+        s.beginPath();
+        s.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 2.6, 0, TAU);
+        s.fill();
+      });
+      s.globalAlpha = f.enter * 0.62;
+      drawAt(s, disc, x, y, R * 2.14);
+      s.globalCompositeOperation = "destination-out";
+      s.globalAlpha = 0.84;
+      s.drawImage(v.veil, 0, 0, v.W, v.H);
     });
-    g.globalAlpha = f.enter * 0.5;
+    // Spikes span the screen, so they are not veiled; they are kept dim
+    // enough for the text instead.
+    g.globalAlpha = f.enter * 0.3;
     drawAt(g, spikes, x, y, big * 0.8, big * 0.8, f.t * 0.06);
-    g.globalAlpha = f.enter * 0.35;
+    g.globalAlpha = f.enter * 0.2;
     drawAt(g, spikes, x, y, big * 0.6, big * 0.6, -f.t * 0.08 + 0.2);
-    g.globalAlpha = f.enter * 0.45;
-    drawAt(g, iceHalo, x, y, R * 3.6);
-    g.globalAlpha = f.enter * 0.35;
-    drawAt(g, coldHalo, x, y, R * 7);
     g.globalAlpha = f.enter * (0.25 + 0.4 * cold);
     drawAt(g, coldHalo, x, y, big * 1.1, big * 0.75);
     g.globalAlpha = 1;
@@ -651,8 +667,9 @@ export function createScene(view, onAsset) {
   }
 
   // 11 Glow-worm: a caterpillar of light crawling a rounded loop over the
-  // middle crater (one lap every 10 s). Its legs ripple head to tail, a pulse
-  // of light runs back along its body and its antennae flash in the turns.
+  // middle crater (one lap every 10 s). Its legs ripple head to tail, four
+  // pulses of light run back along its body every 1.4 s and its antennae
+  // flash in the turns.
   function drawGlowworm(s, f, hill, top, h) {
     const from = v.desk ? v.gapX - 120 : v.W * 0.3;
     const to = v.desk ? v.gapX + 40 : v.W * 0.64;
@@ -687,7 +704,13 @@ export function createScene(view, onAsset) {
     segs.sort((a, b) => a.z - b.z || b.i - a.i);
     segs.forEach((p) => {
       const r = (p.i === 0 ? 8.5 : 7.6 - p.i * 0.25) * u * p.k;
-      const pulse = 0.5 + 0.5 * Math.sin((f.t / 1.2) * TAU - p.i * 0.8);
+      // Four pulses of light run head to tail every 1.4 s (twin of the four
+      // steam bubbles of sunrise 11).
+      let pulse = 0;
+      for (let j = 0; j < 4; j++) {
+        const q = wrap(f.t / 1.4 + j / 4, 1) * 7 - 0.5;
+        pulse = Math.max(pulse, Math.exp(-((p.i - q) ** 2) * 1.6));
+      }
       s.globalAlpha = 0.35 + 0.45 * pulse;
       drawAt(s, tealGlow, p.x, p.y, r * 5);
       s.globalAlpha = 1;
@@ -975,9 +998,10 @@ export function createScene(view, onAsset) {
     s.restore();
   }
 
-  // 14 Pool of light with a crescent-moon boat: the hull rocks every 3.6 s
-  // and its lantern swings 0.9 rad later; ripples every 3.2 s, and a star
-  // fish leaps across every 7 s leaving a trail of sparks.
+  // 14 Pool of light with a crescent-moon boat crewed by a firefly: the hull
+  // rocks every 3.6 s and its lantern swings 0.9 rad later; the firefly hops
+  // every 1.8 s; ripples every 3.2 s, and a star fish leaps across every 7 s
+  // leaving a trail of sparks.
   function drawPond(s, f, hill, top, h) {
     const ground = (x) => groundAt(hill, top, h, x, f);
     const lx = v.desk ? v.gapX - 10 : v.W * 0.3;
@@ -1104,6 +1128,41 @@ export function createScene(view, onAsset) {
     s.fillStyle = "#5a4a3a";
     s.fillRect(-3.2, 5, 6.4, 1.4);
     s.restore();
+    // The crew: a firefly keeping the lantern, hopping every 1.8 s (twin of
+    // the sunrise frog).
+    const hop = Math.sin((f.t / 1.8) * TAU) * 0.8;
+    const fy = -7 + hop;
+    s.globalAlpha = 0.55 + 0.35 * breathe(f.t, 1.8);
+    drawAt(s, lampGlow, -14, fy + 1, 18);
+    s.globalAlpha = 0.7;
+    s.fillStyle = "rgba(220,235,255,0.8)";
+    const flutter = 0.6 + 0.4 * Math.abs(Math.sin(f.t * TAU * 6));
+    s.beginPath();
+    s.ellipse(-9, fy - 4, 4.2 * flutter, 2, -0.5, 0, TAU);
+    s.ellipse(-6, fy - 4, 4.2 * flutter, 2, 0.4, 0, TAU);
+    s.fill();
+    s.globalAlpha = 1;
+    s.fillStyle = "#ffe08a";
+    s.beginPath();
+    s.ellipse(-13, fy + 1, 3.6, 3, 0.3, 0, TAU);
+    s.fill();
+    s.fillStyle = "#2b3550";
+    s.beginPath();
+    s.ellipse(-8, fy, 4.6, 3.4, 0, 0, TAU);
+    s.fill();
+    s.beginPath();
+    s.arc(-3.4, fy - 1.6, 2.8, 0, TAU);
+    s.fill();
+    s.fillStyle = "#fff";
+    s.beginPath();
+    s.arc(-2.6, fy - 2.2, 1.1, 0, TAU);
+    s.fill();
+    s.strokeStyle = "#2b3550";
+    s.lineWidth = 0.8;
+    s.beginPath();
+    s.moveTo(-3, fy - 4);
+    s.quadraticCurveTo(-2, fy - 8, 0.5, fy - 8.5);
+    s.stroke();
     s.restore();
   }
 
@@ -1142,8 +1201,9 @@ export function createScene(view, onAsset) {
   }
 
   // 16 Orrery with 42 its comet: four planets on Kepler-like orbits leaving
-  // glowing arcs; the comet's twin tails always point away from the sun and
-  // grow brighter and longer as it swings close.
+  // glowing arcs; the comet's twin tails (50–160 px) always point away from
+  // the sun and grow brighter and longer as it swings close; its core blinks
+  // every 0.9 s and a trail of 4–10 ice fragments grows near the sun.
   function cometAt(t, R) {
     const e = 0.45;
     const A = R * 1.6;
@@ -1186,10 +1246,28 @@ export function createScene(view, onAsset) {
         TEAL,
         a * 0.7,
       );
+      // Ice fragments trail the head: 4 far from the sun, up to 10 close in.
+      const n = Math.round(4 + 6 * now.near);
+      g.fillStyle = "#e4f3ff";
+      for (let i = 0; i < n; i++) {
+        const q = wrap(f.t / 1.2 + i / n, 1);
+        const along = (8 + q * len * 0.7) ;
+        const side = (hash(i + 3) - 0.5) * 10 * u * (0.4 + q);
+        const fx = cx + (dx / d) * along - (dy / d) * side;
+        const fy = cy + (dy / d) * along + (dx / d) * side;
+        g.globalAlpha = a * (1 - q) * 0.9;
+        g.save();
+        g.translate(fx, fy);
+        g.rotate(f.t * 2 + i);
+        const z = (1.2 + hash(i) * 1.6) * u;
+        g.fillRect(-z, -z * 0.7, z * 2, z * 1.4);
+        g.restore();
+      }
+      const blink = breathe(f.t, 0.9);
       g.globalAlpha = a;
-      drawAt(g, softStar, cx, cy, (18 + 14 * now.near) * u);
-      g.globalAlpha = f.enter;
-      drawAt(g, spark, cx, cy, 10 * u);
+      drawAt(g, softStar, cx, cy, (18 + 14 * now.near) * u * (0.85 + 0.3 * blink));
+      g.globalAlpha = f.enter * (0.6 + 0.4 * blink);
+      drawAt(g, spark, cx, cy, (8 + 4 * blink) * u);
     };
     if (now.pz < 0) comet();
     g.save();
@@ -1260,8 +1338,9 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // 18 Mining asteroid: the drill turns every 0.8 s and kicks up dust, the
-  // lamps blink a 1.6 s machine pattern and the docked cargo craft rocks.
+  // 18 Mining asteroid: floats and tilts over 8 s; the drill turns every
+  // 0.8 s, the vent puffs vapour every 1.2 s, nine ore chunks flow to the
+  // docked cargo craft (1.6 s each), and three lamps blink a 1.6 s pattern.
   function drawMine(g, f) {
     const m = use("mine", f);
     const w = 180 * u;
@@ -1306,7 +1385,20 @@ export function createScene(view, onAsset) {
       g.globalAlpha = f.enter * m.k * bell(k) * 0.5;
       drawAt(g, softStar, (i % 2 ? 1 : -1) * k * 22, -60 - k * 18, 8 + k * 18);
     }
-    [[-36, -47, 0], [44, -39, 0.8]].forEach(([lx, ly, off]) => {
+    // Nine ore chunks flow along an arc to the cargo ship, 1.6 s each.
+    for (let i = 0; i < 9; i++) {
+      const k = wrap(f.t / 1.6 + i / 9, 1);
+      const ox = mix(-30, 84, k);
+      const oy = 18 - Math.sin(k * Math.PI) * 26;
+      g.globalAlpha = f.enter * m.k * Math.min(1, bell(k) * 2);
+      g.fillStyle = i % 3 ? "#9fb6d8" : "#ffd98a";
+      g.save();
+      g.translate(ox, oy);
+      g.rotate(k * TAU + i);
+      g.fillRect(-2.4, -2, 4.8, 4);
+      g.restore();
+    }
+    [[-36, -47, 0], [44, -39, 0.53], [4, -22, 1.07]].forEach(([lx, ly, off]) => {
       const k = wrap(f.t + off, 1.6);
       const on = Math.max(bell(k / 0.32), bell((k - 0.44) / 0.32));
       const lamp = 0.25 + 0.75 * on;
@@ -1342,8 +1434,9 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // 20 Ring station: the wheel turns every 10 s round a still core; red and
-  // green rim lights breathe in turn.
+  // 20 Ring station: the wheel turns every 10 s round a still core; eight
+  // gimbal habitat modules swing on the rim every 2.5 s; red and green rim
+  // lights breathe in turn.
   function drawStation(g, f) {
     const st = use("station", f);
     const R = 100 * u;
@@ -1370,6 +1463,30 @@ export function createScene(view, onAsset) {
     half(false);
     g.drawImage(core, -R * 1.6, -R * 0.43, R * 3.2, R * 0.86);
     half(true);
+    // Eight gimbal habitat modules hang off the rim, swinging every 2.5 s.
+    for (let i = 0; i < 8; i++) {
+      const a = spin + (i * TAU) / 8;
+      const hx = Math.cos(a) * R * 1.02;
+      const hy = Math.sin(a) * R * 1.02 * flat;
+      const swing = Math.sin((f.t / 2.5) * TAU + i * 0.8) * 0.45;
+      g.globalAlpha = st.k * f.enter * (Math.sin(a) > 0 ? 1 : 0.55);
+      g.save();
+      g.translate(hx, hy);
+      g.rotate(swing);
+      g.strokeStyle = "#9aa6bd";
+      g.lineWidth = 1.2 * u;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(0, 9 * u);
+      g.stroke();
+      g.fillStyle = "#d9dfeb";
+      g.beginPath();
+      g.ellipse(0, 13 * u, 5 * u, 4 * u, 0, 0, TAU);
+      g.fill();
+      g.fillStyle = "#ffe6a8";
+      g.fillRect(-1.6 * u, 12 * u, 3.2 * u, 2 * u);
+      g.restore();
+    }
     for (let i = 0; i < 8; i++) {
       const a = spin + (i * TAU) / 8 + 0.4;
       const on = Math.pow(breathe(f.t, 1.8, i % 2 ? 0.9 : 0), 1.6);
@@ -1380,20 +1497,182 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // 21 Black hole: lensed accretion disk, the inner rings turning faster.
-  function drawHole(g, f) {
-    const h = use("hole", f);
-    const w = 340 * u;
+  // 21 Star Whale (~300 px) carrying an observatory island: its fins stroke
+  // every 6 s and its head turns over 10 s; three crystal spires sway on a
+  // 3.4 s + 1.6 s pair, pushed by each gust; stardust flows up from the
+  // blowhole as dashed lines and gathers in a mist that breathes every
+  // 2.4 s under a small aurora.
+  function drawWhale(g, f) {
+    const w = 300 * u;
     const y = sy(2.55, f) + Math.sin((f.t / 6) * TAU) * 5 - f.py * 13;
-    if (!h || !seen(y, w * 0.5)) return;
-    if (!f.hold) h.a.turn(f.t);
-    g.globalAlpha = h.k * f.enter;
-    drawAt(g, h.a.canvas, zoneG(300 * u, 1) - f.px * 13, y, w, w * 0.6, -0.24 + Math.sin((f.t / 6) * TAU + 0.8) * 0.03);
+    if (!seen(y, w * 0.6)) return;
+    const x = zoneG(w, 1) - f.px * 13;
+    const stroke = Math.sin((f.t / 6) * TAU);
+    const turn = Math.sin((f.t / 10) * TAU);
+    const kick = gustKick(f.t);
+    g.save();
+    g.translate(x, y);
+    g.scale(u, u);
+    g.rotate(-0.06 + turn * 0.04);
+    g.globalAlpha = f.enter;
+    // Blowhole stardust and the mist with its aurora.
+    const bx = 62;
+    const by = -30;
+    const mist = breathe(f.t, 2.4);
+    const mx = bx + 6;
+    const my = by - 86;
+    for (let i = 0; i < 4; i++) {
+      const hue = i % 2 ? "167,155,230" : TEAL;
+      g.globalAlpha = f.enter * (0.18 + 0.2 * mist);
+      const ag = g.createLinearGradient(0, my - 40, 0, my + 6);
+      ag.addColorStop(0, `rgba(${hue},0)`);
+      ag.addColorStop(0.6, `rgba(${hue},0.8)`);
+      ag.addColorStop(1, `rgba(${hue},0)`);
+      g.strokeStyle = ag;
+      g.lineWidth = 5;
+      g.beginPath();
+      const ax = mx - 24 + i * 16;
+      g.moveTo(ax, my + 4);
+      g.quadraticCurveTo(ax + Math.sin(f.t * 1.4 + i) * 8, my - 18, ax + Math.sin(f.t * 0.9 + i * 2) * 6, my - 40);
+      g.stroke();
+    }
+    g.globalAlpha = f.enter * (0.35 + 0.3 * mist);
+    drawAt(g, tealGlow, mx, my, 70 + 26 * mist);
+    g.globalAlpha = f.enter * (0.5 + 0.3 * mist);
+    drawAt(g, softStar, mx, my, 30 + 12 * mist);
+    g.setLineDash([3, 6]);
+    g.lineDashOffset = -f.t * 24;
+    g.lineWidth = 1.3;
+    g.strokeStyle = `rgba(${IVORY},0.75)`;
+    for (let i = 0; i < 3; i++) {
+      const spread = (i - 1) * 20;
+      g.globalAlpha = f.enter * 0.75;
+      g.beginPath();
+      g.moveTo(bx, by);
+      g.bezierCurveTo(bx + spread * 0.2, by - 30, mx + spread * 0.9, my + 40, mx + spread, my + 6);
+      g.stroke();
+    }
+    g.setLineDash([]);
+    g.lineDashOffset = 0;
+    // Tail flukes, stroking with the fins.
+    g.globalAlpha = f.enter;
+    g.save();
+    g.translate(-120, 4);
+    g.rotate(stroke * 0.22);
+    g.fillStyle = "#2a3a66";
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.bezierCurveTo(-14, -8, -30, -30, -42, -34);
+    g.quadraticCurveTo(-32, -10, -24, 0);
+    g.quadraticCurveTo(-32, 10, -42, 30);
+    g.bezierCurveTo(-30, 26, -14, 8, 0, 4);
+    g.fill();
+    g.restore();
+    // Body.
+    const head = turn * 5;
+    const body = g.createLinearGradient(0, -44, 0, 40);
+    body.addColorStop(0, "#3b5590");
+    body.addColorStop(0.55, "#243866");
+    body.addColorStop(1, "#8fa9d8");
+    g.fillStyle = body;
+    g.beginPath();
+    g.moveTo(-124, 2);
+    g.bezierCurveTo(-90, -30, -20, -44, 60, -38 + head * 0.4);
+    g.bezierCurveTo(110, -34 + head, 134, -14 + head, 132, 6 + head);
+    g.bezierCurveTo(128, 26 + head, 96, 38, 50, 38);
+    g.bezierCurveTo(-10, 38, -80, 26, -124, 8);
+    g.closePath();
+    g.fill();
+    // Belly grooves and constellation dots.
+    g.strokeStyle = "rgba(207,224,255,0.35)";
+    g.lineWidth = 0.8;
+    for (let i = 0; i < 4; i++) {
+      g.beginPath();
+      g.moveTo(20 + i * 2, 24 + i * 3);
+      g.quadraticCurveTo(70, 30 + i * 2 + head * 0.5, 118, 14 + i * 3 + head);
+      g.stroke();
+    }
+    [[-90, -8], [-60, -18], [-30, -22], [0, -14], [24, -22], [40, 6], [-10, 10], [-50, 6]].forEach(([sx, sy2], i) => {
+      g.globalAlpha = f.enter * (0.5 + 0.5 * breathe(f.t, 3.2, i / 8));
+      drawAt(g, spark, sx, sy2, 7);
+    });
+    g.globalAlpha = f.enter;
+    // Eye.
+    g.fillStyle = "#e9f1ff";
+    g.beginPath();
+    g.arc(104, 2 + head, 3, 0, TAU);
+    g.fill();
+    g.fillStyle = "#0e1630";
+    g.beginPath();
+    g.arc(104.8 + turn * 0.8, 2 + head, 1.6, 0, TAU);
+    g.fill();
+    // Pectoral fin.
+    g.save();
+    g.translate(56, 26);
+    g.rotate(0.5 + stroke * 0.35);
+    g.fillStyle = "#33508a";
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.bezierCurveTo(-8, 14, -22, 30, -36, 34);
+    g.bezierCurveTo(-24, 20, -12, 8, -10, 0);
+    g.fill();
+    g.restore();
+    // Observatory island on the back: rock, dome and crystal spires.
+    g.fillStyle = "#5a5f78";
+    g.beginPath();
+    g.moveTo(-50, -34);
+    g.bezierCurveTo(-40, -56, 30, -60, 44, -38);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#3d7a6c";
+    g.beginPath();
+    g.moveTo(-48, -40);
+    g.bezierCurveTo(-36, -58, 28, -62, 42, -42);
+    g.bezierCurveTo(20, -50, -20, -50, -48, -40);
+    g.fill();
+    [[-34, -46, 22, 0], [-24, -50, 30, 1], [-14, -48, 18, 2]].forEach(([cx, cy, ch, i]) => {
+      const sw =
+        Math.sin((f.t / 3.4) * TAU + i * 1.3) * 0.08 + Math.sin((f.t / 1.6) * TAU + i) * 0.03 + kick * 0.14;
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(sw);
+      const cg = g.createLinearGradient(-4, -ch, 4, 0);
+      cg.addColorStop(0, "#f2ecff");
+      cg.addColorStop(1, "#8f7fd8");
+      g.fillStyle = cg;
+      g.beginPath();
+      g.moveTo(-4, 0);
+      g.lineTo(-3, -ch * 0.7);
+      g.lineTo(0, -ch);
+      g.lineTo(3, -ch * 0.7);
+      g.lineTo(4, 0);
+      g.fill();
+      g.globalAlpha = f.enter * (0.4 + 0.4 * breathe(f.t, 3.4, i / 3));
+      drawAt(g, violetGlow, 0, -ch * 0.6, 26);
+      g.globalAlpha = f.enter;
+      g.restore();
+    });
+    g.fillStyle = "#d9dfeb";
+    g.beginPath();
+    g.arc(14, -50, 12, Math.PI, TAU);
+    g.fill();
+    g.fillRect(2, -50, 24, 4);
+    g.fillStyle = "#2b3550";
+    g.save();
+    g.translate(14, -50);
+    g.rotate(-0.6 + turn * 0.3);
+    g.fillRect(-1.6, -12, 3.2, 10);
+    g.restore();
+    g.globalAlpha = f.enter * (0.5 + 0.4 * breathe(f.t, 2.4));
+    drawAt(g, lampGlow, 22, -48, 14);
+    g.restore();
     g.globalAlpha = 1;
   }
 
-  // 22 Butterfly solar sail: silver wings breathe over 7 s, a sheen glides
-  // across them, and the solar wind makes them billow and spring back.
+  // 22 Butterfly solar sail: floats ±20 px (10 s) and ±14 px (7 s), tilts
+  // over 8 s; silver wings breathe over 7 s, a sheen glides across them,
+  // three tail light filaments wave behind, and the solar wind makes the
+  // wings billow and spring back.
   function drawSail(g, f) {
     const y0 = sy(3.0, f);
     if (!seen(y0, 270 * u)) return;
@@ -1450,6 +1729,23 @@ export function createScene(view, onAsset) {
       wing(side, false);
       wing(side, true);
     });
+    // Three tail light filaments trail and wave behind the body.
+    g.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      const off = (i - 1) * 4;
+      g.globalAlpha = f.enter * (0.35 + 0.25 * breathe(f.t, 2.4, i / 3));
+      g.strokeStyle = i === 1 ? "#cfe0ff" : "#9fe3ff";
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(off, 20);
+      for (let k = 1; k <= 8; k++) {
+        const yy = 20 + k * 7;
+        const xx = off * (1 + k * 0.25) + Math.sin(f.t * 2.2 - k * 0.6 + i) * k * 0.9;
+        g.lineTo(xx, yy);
+      }
+      g.stroke();
+    }
+    g.globalAlpha = f.enter;
     g.fillStyle = "#4b5567";
     g.beginPath();
     g.ellipse(0, 2, 4.5, 20, 0, 0, TAU);
@@ -1526,32 +1822,99 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // 25 Ice planet; its moon passes behind and in front on a two-part orbit.
-  function drawIce(g, f) {
-    const p = use("ice", f);
+  // 25 Moon Crystal Lotus (⌀125 px): the flower head turns over 10 s and
+  // its leaves sway every 4 s; a firefly orbits it every 8 s, passing behind
+  // and in front, its wings beating at 15 Hz.
+  function drawLotus(g, f) {
     const r = 62 * u;
     const y = sy(4.35, f) + Math.sin((f.t / 8) * TAU) * 5 - f.py * 12;
-    if (!p || !seen(y, r * 3)) return;
+    if (!seen(y, r * 3)) return;
     const x = zoneG(r * 2, -1) - f.px * 12;
-    if (!f.hold) p.a.turn(f.t, 10);
-    g.globalAlpha = p.k * f.enter;
-    const orbit = (from, to) => {
-      g.strokeStyle = `rgba(${IVORY},0.22)`;
+    const k = r / 62;
+    const a = (TAU * f.t) / 8;
+    const fx = x + Math.cos(a) * r * 1.5;
+    const fy = y - 8 * k + Math.sin(a) * r * 0.4 + Math.sin(f.t * 5) * 2 * k;
+    const firefly = () => {
+      const beat = Math.abs(Math.sin(f.t * TAU * 15));
+      const z = 0.8 + 0.2 * Math.sin(a);
+      g.globalAlpha = f.enter * (0.5 + 0.3 * breathe(f.t, 1.8));
+      drawAt(g, lampGlow, fx, fy, 22 * k * z);
+      g.globalAlpha = f.enter * 0.7;
+      g.fillStyle = "rgba(220,235,255,0.85)";
+      g.beginPath();
+      g.ellipse(fx - 2 * k, fy - 3 * k, 3.4 * k * z * (0.3 + 0.7 * beat), 1.6 * k * z, -0.5, 0, TAU);
+      g.ellipse(fx + 2 * k, fy - 3 * k, 3.4 * k * z * (0.3 + 0.7 * beat), 1.6 * k * z, 0.5, 0, TAU);
+      g.fill();
+      g.globalAlpha = f.enter;
+      g.fillStyle = "#ffe08a";
+      g.beginPath();
+      g.arc(fx, fy, 2 * k * z, 0, TAU);
+      g.fill();
+    };
+    if (Math.sin(a) < 0) firefly();
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    g.globalAlpha = f.enter * (0.55 + 0.2 * breathe(f.t, 4));
+    drawAt(g, violetGlow, 0, -10, 190);
+    g.globalAlpha = f.enter;
+    // Leaves at the base, swaying every 4 s.
+    [-1, 1].forEach((side, i) => {
+      g.save();
+      g.translate(side * 8, 26);
+      g.rotate(side * (0.25 + Math.sin((f.t / 4) * TAU + i * 1.4) * 0.12));
+      const lg = g.createLinearGradient(0, 0, side * 60, 0);
+      lg.addColorStop(0, "#3f8a78");
+      lg.addColorStop(1, "#8ec3b5");
+      g.fillStyle = lg;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.bezierCurveTo(side * 20, -16, side * 50, -14, side * 62, 2);
+      g.bezierCurveTo(side * 44, 14, side * 18, 12, 0, 0);
+      g.fill();
+      g.strokeStyle = "rgba(220,245,236,0.45)";
       g.lineWidth = 0.8;
       g.beginPath();
-      g.ellipse(x, y, r * 2, r * 0.55, 0.35, from, to);
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(side * 30, -4, side * 58, 2);
       g.stroke();
+      g.restore();
+    });
+    // The crystal head, turning over 10 s.
+    g.save();
+    g.translate(0, 22);
+    g.rotate(Math.sin((f.t / 10) * TAU) * 0.14);
+    const petal = (ang, len, wid, c0, c1) => {
+      g.save();
+      g.rotate(ang);
+      const pg = g.createLinearGradient(0, 0, 0, -len);
+      pg.addColorStop(0, c0);
+      pg.addColorStop(1, c1);
+      g.fillStyle = pg;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(-wid, -len * 0.55);
+      g.lineTo(0, -len);
+      g.lineTo(wid, -len * 0.55);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = "rgba(242,236,255,0.6)";
+      g.lineWidth = 0.7;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(0, -len);
+      g.stroke();
+      g.restore();
     };
-    const a = (TAU * f.t) / 8;
-    const c = Math.cos(a) * r * 2;
-    const s = Math.sin(a) * r * 0.55;
-    const moon = () => drawAt(g, balls[1], x + c * 0.94 - s * 0.34, y + c * 0.34 + s * 0.94, 16 * u);
-    orbit(Math.PI, TAU);
-    if (s < 0) moon();
-    drawAt(g, violetGlow, x, y, r * 3.2);
-    drawAt(g, p.a.canvas, x, y, r * 2);
-    orbit(0, Math.PI);
-    if (s >= 0) moon();
+    [-1.1, -0.55, 0.55, 1.1].forEach((ang) => petal(ang, 46, 11, "#6f5cc4", "#cfc4ff"));
+    const core = breathe(f.t, 2.4);
+    g.globalAlpha = f.enter * (0.5 + 0.4 * core);
+    drawAt(g, iceHalo, 0, -26, 70 + 14 * core);
+    g.globalAlpha = f.enter;
+    [-0.3, 0, 0.3].forEach((ang, i) => petal(ang, i === 1 ? 56 : 50, 12, "#8f7fd8", "#f2ecff"));
+    g.restore();
+    g.restore();
+    if (Math.sin(a) >= 0) firefly();
     g.globalAlpha = 1;
   }
 
@@ -1599,7 +1962,8 @@ export function createScene(view, onAsset) {
   }
 
   // 27 Relay antenna: turns to face the email button while it is on screen
-  // and sweeps a small arc, sending signal rings; otherwise it settles.
+  // and sweeps a small arc, sending signal rings and four star-glyph packets
+  // that flow to the button (2.4 s each); otherwise it settles.
   function drawDish(g, f) {
     const d = use("dish", f);
     const s = (125 * u) / 200;
@@ -1639,6 +2003,36 @@ export function createScene(view, onAsset) {
         g.beginPath();
         g.arc(mx, my, (10 + q * 90) * u, A - 0.45, A + 0.45);
         g.stroke();
+      }
+      // Four star-glyph packets flow from the dish to the button, 2.4 s each.
+      if (f.btn) {
+        const tx = f.btn.left + f.btn.width / 2;
+        const ty = f.btn.top + f.btn.height / 2;
+        g.fillStyle = "#e9fbff";
+        for (let j = 0; j < 4; j++) {
+          const q = wrap(f.t / 2.4 + j / 4 + 0.125, 1);
+          const e = smooth(0, 1, q);
+          const gx = mix(mx, tx, e);
+          const gy = mix(my, ty, e) - Math.sin(q * Math.PI) * 24 * u;
+          const a2 = f.enter * f.live * bell(q);
+          g.globalAlpha = a2 * 0.6;
+          drawAt(g, softStar, gx, gy, 18 * u);
+          g.globalAlpha = a2;
+          g.save();
+          g.translate(gx, gy);
+          g.rotate(q * TAU);
+          const r1 = 5 * u;
+          const r2 = 1.6 * u;
+          g.beginPath();
+          for (let k = 0; k < 8; k++) {
+            const rr = k % 2 ? r2 : r1;
+            const ak = (k * Math.PI) / 4;
+            g.lineTo(Math.cos(ak) * rr, Math.sin(ak) * rr);
+          }
+          g.closePath();
+          g.fill();
+          g.restore();
+        }
       }
     }
     g.globalAlpha = 1;
@@ -1815,7 +2209,7 @@ export function createScene(view, onAsset) {
   }
 
   // 32 Star jellyfish: three circle their anchor (10 s), pulsing on a 2.6 s
-  // beat a fraction apart; a wave runs down the tentacles and each beat
+  // beat a fraction apart; a wave runs down the tentacles every 1.3 s and each beat
   // sends out a teal ring.
   function drawJellies(g, f) {
     const ja = use("jelly", f);
@@ -1856,7 +2250,7 @@ export function createScene(view, onAsset) {
           for (let seg = 1; seg <= 10; seg++) {
             const ph = (beat - seg * 0.06) * TAU;
             g.lineTo(
-              bx + (Math.sin(ph + t) * 0.8 + Math.sin(f.t * 0.7 + t + seg * 0.4) * 0.5) * seg * k,
+              bx + (Math.sin(ph + t) * 0.8 + Math.sin((f.t / 1.3) * TAU - seg * 0.55 + t) * 0.6) * seg * k,
               y + 12 * k + seg * 7 * k * (1 + 0.1 * Math.sin(ph)),
             );
           }
@@ -2019,7 +2413,9 @@ export function createScene(view, onAsset) {
 
   // 36 Leo: nine stars draw a lion galloping without end round a tilted
   // track (9 s a lap), smaller and dimmer on the far side; its legs swing on
-  // a 0.8 s gallop, the tail springs and sparks are left where paws strike.
+  // a 0.8 s gallop with squash and stretch, a mane of 14 star rays opens with
+  // the stride and turns every 10 s, the tail springs and sparks are left
+  // where paws strike.
   function drawLeo(g, f) {
     const y0 = sy(4.1, f) - f.py * 12;
     if (!seen(y0, 130 * u)) return;
@@ -2093,6 +2489,10 @@ export function createScene(view, onAsset) {
     const head = S(42, -64);
     const nose = S(56, -58);
     const mane = S(30, -66);
+    // Squash on the landing, stretch in the flight phase of the gallop.
+    const ss = Math.cos(2 * p) * 0.07;
+    g.save();
+    g.scale(1 + ss, 1 - ss);
     g.lineCap = "round";
     g.strokeStyle = `rgba(${IVORY},0.6)`;
     g.lineWidth = 1.2;
@@ -2118,11 +2518,20 @@ export function createScene(view, onAsset) {
     leg(hip[0] + 6, hip[1], p + Math.PI);
     leg(chest[0], chest[1], p + 0.4);
     leg(chest[0] - 6, chest[1], p);
-    // Mane glitter opens with the stride.
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * TAU + t * 0.6;
-      const r = 12 + 6 * stride;
-      drawAt(g, spark, head[0] - 4 + Math.cos(a) * r, head[1] + Math.sin(a) * r, 4 + 5 * stride * ((i % 2) + 0.4));
+    // Mane of 14 star rays: they open with the stride and turn every 10 s.
+    g.strokeStyle = `rgba(${IVORY},0.45)`;
+    g.lineWidth = 1;
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * TAU + (t / 10) * TAU;
+      const r0 = 9;
+      const r = 14 + (i % 2 ? 4 : 8) * (0.4 + stride);
+      const cx = head[0] - 4;
+      const cy = head[1];
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      g.stroke();
+      drawAt(g, spark, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3 + 4 * stride * ((i % 2) + 0.4));
     }
     [
       [chest, 20],
@@ -2137,6 +2546,7 @@ export function createScene(view, onAsset) {
     ].forEach(([[x, y], sz]) => drawAt(g, softStar, x, y, sz));
     drawAt(g, spark, chest[0], chest[1], 12);
     drawAt(g, spark, tail[4][0], tail[4][1], 9);
+    g.restore();
   }
 
   // 37 Star pufferfish in the left margin: rises and sinks over 10 s,
@@ -2363,8 +2773,10 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // 41 Meteor radiant: six meteors in turn every 8 s, each sliding out with
-  // an ease-out over 1.5 s while its tail grows and shrinks.
+  // 41 Meteor radiant: a crystal that floats and sways over 4 s (pushed by
+  // each gust), its core pulsing every 2.4 s; six meteors in turn every 8 s,
+  // each sliding out with an ease-out over 1.5 s while its tail grows and
+  // shrinks and its head turns.
   function drawRadiant(g, f) {
     const y = sy(1.6, f) + Math.sin((f.t / 8) * TAU) * 5 - f.py * 12;
     if (!seen(y, 200 * u)) return;
@@ -2372,8 +2784,36 @@ export function createScene(view, onAsset) {
     const pulse = breathe(f.t, 2.4);
     g.globalAlpha = f.enter * (0.5 + 0.3 * pulse);
     drawAt(g, violetGlow, x, y, (70 + 20 * pulse) * u);
+    // The radiant crystal floats and sways over 4 s, pushed by each gust;
+    // its core pulses every 2.4 s.
+    const cyy = y + Math.sin((f.t / 4) * TAU) * 4 * u;
+    g.save();
+    g.translate(x, cyy);
+    g.rotate(Math.sin((f.t / 4) * TAU + 1) * 0.12 + gustKick(f.t) * 0.25);
+    g.globalAlpha = f.enter * 0.9;
+    const cr = g.createLinearGradient(-9 * u, -16 * u, 9 * u, 16 * u);
+    cr.addColorStop(0, "#f2ecff");
+    cr.addColorStop(0.5, "#b9a6f0");
+    cr.addColorStop(1, "#6f5cc4");
+    g.fillStyle = cr;
+    g.beginPath();
+    g.moveTo(0, -18 * u);
+    g.lineTo(8 * u, -2 * u);
+    g.lineTo(0, 16 * u);
+    g.lineTo(-8 * u, -2 * u);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = "rgba(242,236,255,0.7)";
+    g.lineWidth = 0.8;
+    g.beginPath();
+    g.moveTo(-8 * u, -2 * u);
+    g.lineTo(8 * u, -2 * u);
+    g.moveTo(0, -18 * u);
+    g.lineTo(0, 16 * u);
+    g.stroke();
     g.globalAlpha = f.enter;
-    drawAt(g, softStar, x, y, (20 + 8 * pulse) * u);
+    drawAt(g, softStar, 0, 0, (16 + 10 * pulse) * u);
+    g.restore();
     for (let j = 0; j < 6; j++) {
       const life = wrap(f.t / 8 + j / 6, 1) * (8 / 1.5);
       if (life >= 1) continue;
@@ -2386,13 +2826,14 @@ export function createScene(view, onAsset) {
       const hy = y + dy * d;
       streak(g, hx, hy, -dx, -dy, tail, 1.6 * u, j % 2 ? IVORY : "207,224,255", f.enter * (1 - life * 0.6));
       g.globalAlpha = f.enter * (1 - life);
-      drawAt(g, spark, hx, hy, 10 * u);
+      drawAt(g, spark, hx, hy, 10 * u, 10 * u, f.t * 3 + j);
     }
     g.globalAlpha = 1;
   }
 
-  // 43 Messenger UFO: hovers on a small figure-eight (8 s), five lights
-  // chase round its rim and its tractor beam sweeps slowly. While the email
+  // 43 Messenger UFO: hovers on a small figure-eight (8 s) swaying every
+  // 3 s, a thruster ring turns under it, five lights chase round its rim and
+  // its tractor beam sweeps slowly. While the email
   // button is on screen a message pod flies to it and back every 6 s (drawn
   // in the front pass so the text never hides it).
   function drawUfo(g, f) {
@@ -2404,7 +2845,7 @@ export function createScene(view, onAsset) {
     const x = x0 + Math.sin(a) * 40 * u;
     const y = y0 + Math.sin(2 * a) * 14 * u;
     const s = (90 * u) / 80;
-    const lean = Math.cos(a) * 0.08;
+    const lean = Math.cos(a) * 0.08 + Math.sin((f.t / 3) * TAU) * 0.06;
     const sweep = Math.sin((f.t / 6) * TAU) * 0.25;
     g.save();
     g.translate(x, y);
@@ -2424,6 +2865,19 @@ export function createScene(view, onAsset) {
     g.lineTo(-34, 110);
     g.fill();
     g.restore();
+    // Thruster ring under the hull, its glow points turning every 1.6 s.
+    g.strokeStyle = `rgba(${TEAL},0.5)`;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.ellipse(0, 15, 20, 4, 0, 0, TAU);
+    g.stroke();
+    for (let i = 0; i < 6; i++) {
+      const ra = wrap(f.t / 1.6, 1) * TAU + (i * TAU) / 6;
+      const z = Math.sin(ra);
+      g.globalAlpha = f.enter * (0.35 + 0.45 * (z + 1) * 0.5);
+      drawAt(g, tealGlow, Math.cos(ra) * 20, 15 + z * 4, 6 + 3 * (z + 1));
+    }
+    g.globalAlpha = f.enter;
     g.drawImage(ufo, -40, -26, 80, 44);
     for (let i = 0; i < 5; i++) {
       const on = 0.5 + 0.5 * Math.sin(f.t * TAU * 1.2 - i * 1.25);
@@ -2518,7 +2972,8 @@ export function createScene(view, onAsset) {
         drawAt(s, tealGlow, mx, crest(mx) - 4 + i * 12, v.W * 0.45, 26);
       }
       s.globalAlpha = 1;
-      // Crystal spires on the crest, glinting in turn.
+      // Crystal spires on the crest, glinting in turn every 3.4 s and
+      // flaring with each gust.
       crystals.forEach((c) => {
         const gx = c.x * v.W;
         const t = c.size * u;
@@ -2540,7 +2995,7 @@ export function createScene(view, onAsset) {
           s.fill();
           s.restore();
         });
-        const gl = Math.pow(breathe(f.t, 3.2, c.p), 8);
+        const gl = Math.min(1, Math.pow(breathe(f.t, 3.4, c.p), 8) + Math.max(0, gustKick(f.t)) * 0.6);
         if (gl > 0.03) {
           s.globalAlpha = gl;
           drawAt(s, spark, 0, -t, 16 * u);
@@ -2576,7 +3031,8 @@ export function createScene(view, onAsset) {
   }
 
   function drawBeacon(s, f, crest) {
-    const x = v.desk ? v.gapX + 80 : v.W * 0.18;
+    // On desktops it stands in the right margin, clear of the text column.
+    const x = v.desk ? v.right + (v.W - v.right) / 2 : v.W * 0.18;
     const gy = crest(x) + 12 * u;
     s.save();
     s.translate(x, gy);
@@ -2650,12 +3106,19 @@ export function createScene(view, onAsset) {
     s.restore();
   }
 
+  // Astronaut fox body; sits (body tipped back, hind legs folded) while alert.
   function drawFoxBody(s, f, run, alert) {
     const p = (TAU * foxT) / 0.5;
     const bob = -Math.abs(Math.sin(p)) * 2 * run;
     // Digging for a sample every 8 s (not while alert).
     const dig = bell(wrap(f.t, 8) / 0.9) * (1 - alert);
     s.lineCap = "round";
+    // While alert the fox sits: the body tips back round the front paws and
+    // the hind legs fold.
+    s.save();
+    s.translate(12, 0);
+    s.rotate(-0.38 * alert);
+    s.translate(-12, 3 * alert);
     s.save();
     s.translate(-16, -16 + bob);
     s.rotate(-0.5 + Math.sin(p - 1.2) * 0.25 * run + Math.sin((f.t / 2) * TAU) * 0.1 + dig * 0.4);
@@ -2673,16 +3136,18 @@ export function createScene(view, onAsset) {
     const leg = (hx, ph, col) => {
       s.save();
       s.translate(hx, -10 + bob);
-      s.rotate(Math.sin(ph) * 0.55 * run + (hx > 0 ? dig * Math.sin(f.t * TAU * 4) * 0.5 : 0));
+      const fold = hx < 0 ? alert : 0;
+      s.rotate(Math.sin(ph) * 0.55 * run + (hx > 0 ? dig * Math.sin(f.t * TAU * 4) * 0.5 + alert * 0.38 : 0) - fold * 0.9);
+      const len = 10 * (1 - 0.45 * fold);
       s.strokeStyle = col;
       s.lineWidth = 3.2;
       s.beginPath();
       s.moveTo(0, 0);
-      s.lineTo(0, 10);
+      s.lineTo(0, len);
       s.stroke();
       s.fillStyle = "#dfe6ee";
       s.beginPath();
-      s.ellipse(0.8, 10, 2.2, 1.5, 0, 0, TAU);
+      s.ellipse(0.8, len, 2.2, 1.5, 0, 0, TAU);
       s.fill();
       s.restore();
     };
@@ -2780,6 +3245,7 @@ export function createScene(view, onAsset) {
       }
       s.globalAlpha = 1;
     }
+    s.restore();
   }
 
   function streak(g, x, y, dx, dy, len, width, rgb, alpha) {
@@ -2823,14 +3289,14 @@ export function createScene(view, onAsset) {
     drawBelt(g, f);
     drawSatellite(g, f);
     drawStation(g, f);
-    drawHole(g, f);
+    drawWhale(g, f);
     drawSquid(g, f);
     drawSail(g, f);
     drawWorld(g, f);
     drawLanterns(g, f);
     drawTelescope(g, f);
     drawLeo(g, f);
-    drawIce(g, f);
+    drawLotus(g, f);
     drawJellies(g, f);
     drawPulsar(g, f);
     drawUfo(g, f);
@@ -3185,124 +3651,6 @@ function paintRock(rand) {
     }
     g.fill();
   });
-}
-
-// Black hole: the disk crosses in front of the shadow, and the light of its
-// far side bends over and under it. Positions are solved once; each repaint
-// only slides the disk texture around, faster near the centre.
-async function paintHole(detail, disk) {
-  const w = Math.round(340 * detail);
-  const h = Math.round(204 * detail);
-  const AN = disk.w;
-  const RN = disk.h;
-  const tex = new Float32Array(AN * RN);
-  for (let k = 0; k < AN * RN; k++) tex[k] = 0.3 + (1.15 * disk.data[k * 4]) / 255;
-
-  const n = w * h;
-  const L = [0, 1].map(() => ({
-    a: new Float32Array(n),
-    r: new Uint8Array(n),
-    w: new Float32Array(n),
-  }));
-  const solid = new Float32Array(n);
-  const photon = new Float32Array(n);
-  const IN = 1.6;
-  const OUT = 4.1;
-  const put = (l, k, ang, rad, weight) => {
-    const t = clamp((rad - IN) / (OUT - IN));
-    l.a[k] = (ang / TAU) * AN + AN;
-    l.r[k] = t * (RN - 1);
-    l.w[k] = weight * smooth(0, 0.07, t) * Math.pow(1 - t, 1.5);
-  };
-
-  await rows(h, (py) => {
-    for (let px = 0; px < w; px++) {
-      const k = py * w + px;
-      const x = ((px + 0.5) / w - 0.5) * 8.6;
-      const y = ((py + 0.5) / h - 0.5) * 5.16;
-      const r = Math.hypot(x, y);
-      const doppler = 1 - 0.5 * clamp(x / 2.6, -1, 1);
-      const flat = y / 0.17;
-      const rd = Math.hypot(x, flat);
-      solid[k] = 1 - smooth(0.97, 1.03, r);
-      if (y > 0 || r > 1) put(L[0], k, Math.atan2(flat, x), rd, 1.5 * doppler);
-      if (y > 0 && rd > IN && rd < OUT) solid[k] *= 0.4;
-      if (r > 1) {
-        const side = y < 0 ? 1 : 0.42;
-        put(L[1], k, Math.atan2(y, x), IN + (r - 1.1) * 2.5, 0.95 * side * doppler * smooth(0.02, 0.5, Math.abs(y) / r + 0.1));
-      }
-      photon[k] = Math.exp(-Math.pow((r - 1.05) / 0.035, 2)) * 0.8 * doppler;
-    }
-  });
-
-  const lit = [];
-  for (let k = 0; k < n; k++)
-    if (solid[k] + photon[k] + L[0].w[k] + L[1].w[k] > 0.004) lit.push(k);
-  const todo = Uint32Array.from(lit);
-
-  const canvas = makeCanvas(w, h);
-  const g = canvas.getContext("2d");
-  const img = g.createImageData(w, h);
-  const heat = Array.from({ length: RN }, (_, r) =>
-    ramp(
-      [
-        [0, [255, 240, 214]],
-        [0.25, [255, 206, 140]],
-        [0.6, [226, 134, 76]],
-        [1, [130, 66, 62]],
-      ],
-      r / (RN - 1),
-    ),
-  );
-  const speed = Array.from({ length: RN }, (_, r) => 26 / Math.pow(1 + r / 9, 1.5));
-  const shift = new Float32Array(RN);
-
-  const render = (t) => {
-    for (let r = 0; r < RN; r++) shift[r] = AN * 1000 - ((t * speed[r]) % AN);
-    const px = img.data;
-    for (let j = 0; j < todo.length; j++) {
-      const k = todo[j];
-      const p = k * 4;
-      let R = photon[k] * 255;
-      let G = photon[k] * 232;
-      let B = photon[k] * 200;
-      for (let q = 0; q < 2; q++) {
-        const l = L[q];
-        if (l.w[k] < 0.004) continue;
-        const r = l.r[k];
-        const uu = l.a[k] + shift[r];
-        const i = uu | 0;
-        const fu = uu - i;
-        const m = l.w[k] * (tex[r * AN + (i & 255)] * (1 - fu) + tex[r * AN + ((i + 1) & 255)] * fu);
-        R += heat[r][0] * m;
-        G += heat[r][1] * m;
-        B += heat[r][2] * m;
-      }
-      const top = Math.max(R, G, B);
-      const glowA = Math.min(1, top / 255);
-      const a = Math.max(glowA, solid[k]);
-      if (a < 0.004) {
-        px[p + 3] = 0;
-        continue;
-      }
-      px[p] = R / a;
-      px[p + 1] = G / a;
-      px[p + 2] = B / a;
-      px[p + 3] = a * 255;
-    }
-    g.putImageData(img, 0, 0);
-  };
-  render(0);
-
-  let last = -1;
-  return {
-    canvas,
-    turn(t) {
-      if (Math.abs(t - last) < 0.06) return;
-      last = t;
-      render(t);
-    },
-  };
 }
 
 // Mirror segment centres of telescope.svg, ordered round the mirror so the
