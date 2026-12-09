@@ -1,0 +1,746 @@
+/* The page's residents (scripts/critters.js): Midnight's monsters and, with
+   `.is-day`, Sunrise's animals. Every monster is absolutely placed inside its
+   control (no layout shift), ignores the pointer, and moves only with
+   transform and opacity. Hover states are CSS transitions on `.is-on`;
+   clicks are Web Animations in the script. */
+
+/* The controls they live on become their positioning box. */
+.mail > span,
+.more-toggle,
+.nav,
+.tag,
+.palette-open,
+.status i,
+.theme-toggle,
+.h2 {
+  position: relative;
+}
+
+.critter {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.critter .c-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease),
+    transform 380ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.critter.is-on .c-art {
+  opacity: 1;
+}
+
+.critter svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.critter svg g,
+.critter svg path,
+.critter svg ellipse,
+.critter svg circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Put back without transitions after a click's flight (no flash). */
+.critter.c-snap,
+.critter.c-snap * {
+  transition: none !important;
+}
+
+/* Eyes blink now and then, each on its own beat, only while shown. */
+.critter.is-on .c-eye {
+  animation: c-blink 4.4s 1.2s infinite;
+}
+
+.critter.is-on .c-e2 {
+  animation-delay: 2.1s;
+}
+
+.critter.is-on .c-e3 {
+  animation-delay: 0.6s;
+}
+
+@keyframes c-blink {
+  0%,
+  93%,
+  100% {
+    transform: none;
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* ---- Pip, on "Send an email": peeks over the button's top edge. */
+.critter--pip {
+  left: 18px;
+  bottom: 100%;
+  width: 40px;
+  height: 48px;
+  overflow: hidden;
+}
+
+.critter--pip.is-flying {
+  overflow: visible;
+}
+
+.critter--pip .c-art {
+  transform: translateY(100%);
+}
+
+.critter--pip.is-on .c-art {
+  transform: translateY(16px);
+}
+
+.critter--pip .c-saucer {
+  opacity: 0;
+}
+
+.critter.is-on .c-glow {
+  animation: c-pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes c-pulse {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.7;
+  }
+}
+
+/* ---- Pip's antenna, over the sidebar's Email link. */
+.critter--pipmini {
+  left: 50%;
+  bottom: calc(100% - 13px);
+  width: 22px;
+  height: 26px;
+  margin-left: -11px;
+  overflow: hidden;
+}
+
+.critter--pipmini .c-art {
+  transform: translateY(100%);
+}
+
+.critter--pipmini.is-on .c-art {
+  transform: translateY(58%);
+}
+
+/* ---- Glorp, under the email address: crawls along it, leaving a trail
+   that shows what Copy will copy. */
+.critter--glorp {
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 18px;
+}
+
+.critter--glorp .c-art {
+  position: absolute;
+  left: -10px;
+  top: -3px;
+  width: 20px;
+  height: 18px;
+  transform: none;
+  transition:
+    opacity 200ms var(--ease),
+    transform 1100ms cubic-bezier(0.45, 0, 0.4, 1);
+}
+
+.critter--glorp.is-on .c-art {
+  transform: translateX(var(--w, 0));
+}
+
+.critter--glorp .c-trail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(142, 195, 181, 0.15), rgba(142, 195, 181, 0.9));
+  box-shadow: 0 0 6px rgba(142, 195, 181, 0.6);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  transition:
+    transform 1100ms cubic-bezier(0.45, 0, 0.4, 1),
+    opacity 300ms var(--ease);
+}
+
+.critter--glorp.is-on .c-trail {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.critter.is-on .c-jelly {
+  animation: c-squish 0.32s ease-in-out infinite alternate;
+}
+
+@keyframes c-squish {
+  to {
+    transform: scale(1.1, 0.88);
+  }
+}
+
+/* ---- The closet monster, beside "Show more". */
+.critter--closet {
+  left: calc(100% + 6px);
+  top: 50%;
+  width: 34px;
+  height: 28px;
+  margin-top: -18px;
+}
+
+.critter--closet .c-art {
+  transform: scale(0.6);
+  transform-origin: left center;
+}
+
+.critter--closet.is-on .c-art {
+  transform: none;
+}
+
+.critter--closet .c-slit {
+  transform: scaleY(0.15);
+  transition: transform 260ms var(--ease);
+}
+
+.critter--closet.is-on .c-slit {
+  transform: none;
+}
+
+.critter--closet .c-fur {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.critter--closet.is-on .c-peek .c-pupil {
+  animation: c-look 2.6s ease-in-out infinite;
+}
+
+@keyframes c-look {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(-1.2px);
+  }
+  65% {
+    transform: translateX(1.2px);
+  }
+}
+
+/* ---- Zib (LinkedIn) and the tinkerer (GitHub): above the link's arrow. */
+.critter--zib,
+.critter--tinker {
+  bottom: calc(100% - 12px);
+}
+
+.critter--zib {
+  right: -8px;
+  width: 26px;
+  height: 32px;
+}
+
+.critter--tinker {
+  right: -30px;
+  width: 44px;
+  height: 28px;
+}
+
+.critter--zib .c-art,
+.critter--tinker .c-art {
+  transform: translateY(8px) scale(0.5);
+  transform-origin: bottom center;
+}
+
+.critter--zib.is-on .c-art,
+.critter--tinker.is-on .c-art {
+  transform: none;
+}
+
+.critter--zib .c-bubble {
+  opacity: 0;
+}
+
+.critter--zib .c-card {
+  position: absolute;
+  left: calc(100% + 2px);
+  bottom: 16px;
+  padding: 3px 7px;
+  border: 1px solid rgba(207, 224, 255, 0.35);
+  border-radius: 6px;
+  background: rgba(21, 26, 27, 0.92);
+  color: #cfe0ff;
+  font: 500 11px/1.3 var(--sans);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 200ms var(--ease),
+    transform 260ms var(--ease);
+}
+
+.critter--zib.is-on .c-card {
+  opacity: 1;
+  transform: none;
+  transition-delay: 140ms;
+}
+
+.critter--tinker .c-b {
+  opacity: 0;
+  transform: translate(-8px, 4px) scale(0.4);
+  transition:
+    opacity 200ms var(--ease),
+    transform 300ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+.critter--tinker.is-on .c-b {
+  opacity: 1;
+  transform: none;
+}
+
+.critter--tinker.is-on .c-b1 {
+  transition-delay: 120ms;
+}
+
+.critter--tinker.is-on .c-b2 {
+  transition-delay: 260ms;
+}
+
+.critter--tinker.is-on .c-b3 {
+  transition-delay: 400ms;
+}
+
+.critter--tinker.is-on .c-arms {
+  animation: c-wiggle 0.24s ease-in-out infinite alternate;
+}
+
+.critter--tinker.is-on .c-arms-r {
+  animation-delay: 0.12s;
+}
+
+@keyframes c-wiggle {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+/* ---- Bloop, on the theme toggle. */
+.critter--bloop {
+  left: -8px;
+  bottom: calc(100% - 12px);
+  width: 34px;
+  height: 30px;
+}
+
+.critter--bloop .c-art {
+  transform: translateY(6px) scale(0.5);
+  transform-origin: bottom center;
+}
+
+.critter--bloop.is-on .c-art {
+  transform: none;
+}
+
+.critter--bloop .c-open {
+  opacity: 0;
+}
+
+.critter--bloop .c-yawn {
+  transform: scale(0);
+}
+
+.critter--bloop .c-blanket {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* Someone near: it opens one eye. Woken: both. */
+.critter--bloop .c-open-l,
+.critter--bloop .c-shut-l,
+.critter--bloop .c-open-r,
+.critter--bloop .c-shut-r {
+  transition: opacity 160ms var(--ease);
+}
+
+.critter--bloop.is-on .c-open-l,
+.critter--bloop.is-awake .c-open-r {
+  opacity: 1;
+  transition-delay: 320ms;
+}
+
+.critter--bloop.is-on .c-shut-l,
+.critter--bloop.is-awake .c-shut-r {
+  opacity: 0;
+  transition-delay: 320ms;
+}
+
+/* ---- Wisp, beside the hovered section link; it shines its torch back on
+   the link's words. */
+.critter--wisp {
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  transition: transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.critter--wisp .c-beam {
+  position: absolute;
+  right: 72%;
+  top: 50%;
+  width: 54px;
+  height: 20px;
+  margin-top: -9px;
+  background: linear-gradient(to left, rgba(207, 224, 255, 0.4), transparent);
+  clip-path: polygon(100% 42%, 0 0, 0 100%, 100% 58%);
+  opacity: 0;
+  transition: opacity 260ms var(--ease) 120ms;
+}
+
+.critter--wisp.is-on .c-beam {
+  opacity: 1;
+}
+
+.critter--wisp.is-on .c-art {
+  animation: c-bob 1.4s ease-in-out infinite alternate;
+}
+
+.critter--wisp.is-on .c-prop {
+  animation: c-spin 0.18s linear infinite alternate;
+}
+
+@keyframes c-bob {
+  from {
+    transform: translateY(-1.5px);
+  }
+  to {
+    transform: translateY(1.5px);
+  }
+}
+
+@keyframes c-spin {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(-1);
+  }
+}
+
+/* At the heading it led to. */
+.critter--wisp.is-visit {
+  transition: none;
+}
+
+/* ---- The UFO, beside a project's year. */
+.critter--ufo {
+  width: 40px;
+  height: 34px;
+}
+
+.critter--ufo .c-art {
+  transform: translateX(-14px);
+}
+
+.critter--ufo.is-on .c-art {
+  transform: none;
+}
+
+.critter--ufo .c-ray {
+  opacity: 0.22;
+}
+
+.critter--ufo.is-on .c-ship {
+  animation: c-bob 1.2s ease-in-out infinite alternate;
+}
+
+.critter.is-on .c-wave {
+  transform-origin: 0 100%;
+  animation: c-wave 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes c-wave {
+  from {
+    transform: rotate(-25deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+
+/* ---- Eyes on stalks, over a tag's top edge. */
+.critter--stalk {
+  right: 4px;
+  bottom: 100%;
+  width: 18px;
+  height: 22px;
+  overflow: hidden;
+}
+
+.critter--stalk .c-art {
+  transform: translateY(100%);
+}
+
+.critter--stalk.is-on .c-art {
+  transform: translateY(35%);
+}
+
+.critter--stalk.is-on .c-pupil {
+  animation: c-look 2s ease-in-out infinite;
+}
+
+.critter-mote {
+  position: fixed;
+  z-index: 40;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cfe0ff;
+  box-shadow:
+    0 0 6px 2px rgba(142, 195, 181, 0.8),
+    0 0 14px 4px rgba(167, 155, 230, 0.35);
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* ---- The archivist, at the certificates' corner, stamping the top one. */
+.critter--archivist {
+  inset: 0;
+}
+
+.critter--archivist .c-art {
+  position: absolute;
+  left: -4px;
+  bottom: -8px;
+  width: 30px;
+  height: 36px;
+  transform: translateX(-6px) scale(0.6);
+  transform-origin: bottom left;
+}
+
+.critter--archivist.is-on .c-art {
+  transform: none;
+}
+
+.critter--archivist.is-on .c-stamp {
+  animation: c-slam 520ms 120ms ease-in-out both;
+}
+
+@keyframes c-slam {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-6px) rotate(-12deg);
+  }
+  70% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.critter--archivist .c-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 4px 8px;
+  border: 1.5px solid #8ec3b5;
+  border-radius: 4px;
+  background: rgba(15, 19, 20, 0.6);
+  color: #8ec3b5;
+  font: 700 10px/1 var(--sans);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-12deg) scale(1.6);
+  transition:
+    opacity 120ms var(--ease) 360ms,
+    transform 240ms cubic-bezier(0.3, 1.4, 0.6, 1) 360ms;
+}
+
+.critter--archivist.is-on .c-mark {
+  opacity: 0.95;
+  transform: translate(-50%, -50%) rotate(-12deg);
+}
+
+/* ---- The guide, over "Jump to a section /", pointing at the key. */
+.critter--guide {
+  right: -2px;
+  bottom: calc(100% - 6px);
+  width: 22px;
+  height: 36px;
+}
+
+.critter--guide .c-art {
+  transform: translateY(6px) scale(0.5);
+  transform-origin: bottom center;
+}
+
+.critter--guide.is-on .c-art {
+  transform: none;
+}
+
+.critter--guide .c-arm {
+  transform-origin: 50% 0;
+  transform: scaleY(0.25);
+  transition: transform 320ms cubic-bezier(0.34, 1.45, 0.64, 1) 160ms;
+}
+
+.critter--guide.is-on .c-arm {
+  transform: none;
+}
+
+/* ---- The incubator, over the "Currently" dot. */
+.critter--incubator {
+  left: 50%;
+  bottom: calc(100% + 3px);
+  width: 24px;
+  height: 26px;
+  margin-left: -12px;
+}
+
+.critter--incubator .c-art {
+  transform: scale(0.3);
+  transform-origin: bottom center;
+}
+
+.critter--incubator.is-on .c-art {
+  transform: none;
+}
+
+/* ---- The lost alien (404), beside the way home (the line above it is
+   left clear). */
+.critter--lost {
+  right: calc(100% + 10px);
+  bottom: 4px;
+  width: 34px;
+  height: 38px;
+}
+
+.critter--lost .c-art {
+  transform: translateY(8px) scale(0.6);
+  transform-origin: bottom center;
+}
+
+.critter--lost.is-on .c-art {
+  transform: none;
+}
+
+.critter--lost .c-map {
+  transform: rotate(180deg);
+}
+
+.critter--lost.is-on:not(.is-found) .c-map {
+  animation: c-puzzle 1.6s ease-in-out infinite;
+}
+
+.critter--lost .c-q {
+  opacity: 0;
+  transition: opacity 200ms var(--ease) 300ms;
+}
+
+.critter--lost.is-on:not(.is-found) .c-q {
+  opacity: 1;
+}
+
+.critter--lost.is-found .c-legs {
+  animation: c-wiggle 0.12s linear infinite alternate;
+}
+
+@keyframes c-puzzle {
+  0%,
+  100% {
+    transform: rotate(180deg);
+  }
+  30% {
+    transform: rotate(165deg);
+  }
+  65% {
+    transform: rotate(196deg);
+  }
+}
+
+/* ---- Sunrise: warm light instead of cold, and wings instead of engines. */
+.critter--glorp.is-day .c-trail {
+  background: linear-gradient(90deg, rgba(246, 196, 83, 0.15), rgba(240, 138, 60, 0.85));
+  box-shadow: 0 0 6px rgba(246, 196, 83, 0.7);
+}
+
+/* Buzz bobs and buzzes rather than squishing. */
+.critter--glorp.is-day.is-on .c-jelly {
+  animation: c-bob 0.3s ease-in-out infinite alternate;
+}
+
+.critter.is-day.is-on .c-wing,
+.critter--wisp.is-day.is-on .c-prop {
+  animation: c-buzz 0.06s linear infinite alternate;
+}
+
+@keyframes c-buzz {
+  to {
+    transform: scaleY(0.35);
+  }
+}
+
+.critter--zib.is-day .c-card {
+  border-color: rgba(184, 95, 31, 0.35);
+  background: rgba(255, 250, 240, 0.96);
+  color: #5c3a24;
+  box-shadow: 0 2px 8px -4px rgba(92, 58, 36, 0.4);
+}
+
+.critter--wisp.is-day .c-beam {
+  background: linear-gradient(to left, rgba(246, 196, 83, 0.55), transparent);
+}
+
+.critter--ufo.is-day .c-ray {
+  opacity: 0.7;
+}
+
+.critter--archivist.is-day .c-mark {
+  border-color: #d9822b;
+  background: rgba(255, 248, 235, 0.88);
+  color: #b85f1f;
+}
+
+.critter--bloop .c-notes {
+  opacity: 0;
+}
+
+.critter-mote.is-day {
+  background: #fff3c4;
+  box-shadow:
+    0 0 6px 2px rgba(246, 196, 83, 0.9),
+    0 0 14px 4px rgba(240, 138, 60, 0.35);
+}
+
+/* Reduced motion: they appear and fade where they are; nothing loops. */
+@media (prefers-reduced-motion: reduce) {
+  .critter .c-art,
+  .critter.is-on .c-art,
+  .critter.is-on * {
+    animation: none !important;
+  }
+}

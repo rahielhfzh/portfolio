@@ -17,6 +17,8 @@ import {
   breathe,
   clamp,
   drawAt,
+  decay,
+  createFx,
   clipGlow,
   norm,
   glow,
@@ -41,6 +43,21 @@ import {
   strand,
   smoothClosed,
 } from "./kit.js";
+import {
+  carry,
+  dragonGaze,
+  dragonMind,
+  dragonStep,
+  dragonTap,
+  drift,
+  flockMind,
+  flockNext,
+  flockShy,
+  flockStep,
+  onDragon,
+  onFlock,
+  push,
+} from "./react.js";
 
 const INK = "#4a5f62";
 const GOLD = "#e9b45a";
@@ -91,6 +108,11 @@ export function createScene(view, onAsset) {
   const pinkGlow = glow("246,186,196", [[0, 0.9], [0.4, 0.35], [1, 0]]);
   const goldGlow = glow("255,214,130", [[0, 1], [0.3, 0.5], [1, 0]]);
   const redLight = glow("236,104,96", [[0, 1], [0.25, 0.5], [1, 0]]);
+  // Responses to taps, holds and the mouse (input.js): a fixed pool drawn
+  // in the front pass with sprites from this list (by index), never brighter
+  // than half, so a response never covers the text.
+  const FX = [spark, mote, goldGlow, pinkGlow, haloSoft];
+  const fx = createFx(view.desk ? 48 : 24, FX, 0.5);
   const disc = sprite(120, 120, (g) => {
     const grad = g.createLinearGradient(0, 4, 0, 116);
     grad.addColorStop(0, "#fff3d6");
@@ -183,6 +205,13 @@ export function createScene(view, onAsset) {
         kind: i % 3,
         flip: r() < 0.5 ? -1 : 1,
         phase: r() * TAU,
+        // Pushed by taps, breath and the mouse (react.js); where last drawn.
+        ox: 0,
+        oy: 0,
+        ovx: 0,
+        ovy: 0,
+        sx: -999,
+        sy: -999,
       };
     });
     seeds = Array.from({ length: v.desk ? 9 : 5 }, (_, i) => ({
@@ -191,6 +220,12 @@ export function createScene(view, onAsset) {
       speed: 14 + r() * 12,
       size: (22 + r() * 8) * (v.desk ? 1 : 0.85),
       phase: r() * TAU,
+      ox: 0,
+      oy: 0,
+      ovx: 0,
+      ovy: 0,
+      sx: -999,
+      sy: -999,
     }));
     flowers = Array.from({ length: v.desk ? 70 : 36 }, () => ({
       x: r(),
@@ -357,15 +392,19 @@ export function createScene(view, onAsset) {
       const a = f.enter * (0.55 + 0.4 * c.depth) * clamp((f.real - it.born) / 1.2);
       g.globalAlpha = a;
       g.save();
-      g.translate(x, y);
+      g.translate(x + c.ox, y + c.oy);
+      c.sx = x + c.ox;
+      c.sy = y + c.oy;
       g.scale(c.flip * breath * (1 + 0.04 * gust(tl)), 1);
       g.drawImage(it.img, -c.w / 2, -h / 2, c.w, h);
       // R5: the side facing the sun is lit, more strongly near it.
       if (lit > 0) {
         const near = 1 - smooth(0, Math.max(v.W, v.H) * 0.75, norm(x - sunNow.x, y - sunNow.y));
-        if (near > 0.02) {
+        // A tap on the sun sends a wave of light out across the rims.
+        const wave = star.ring >= 0 ? sunWave(x, y) : 0;
+        if (near > 0.02 || wave > 0.02) {
           const right = sunNow.x > x;
-          g.globalAlpha = a * lit * (0.35 + 0.65 * near);
+          g.globalAlpha = wave > 0 ? a * Math.min(1, lit * (0.35 + 0.65 * near) + 0.7 * wave) : a * lit * (0.35 + 0.65 * near);
           g.drawImage(it.rim[right === c.flip > 0 ? 0 : 1], -c.w / 2, -h / 2, c.w, h);
         }
       }
@@ -443,10 +482,12 @@ export function createScene(view, onAsset) {
       s.fillStyle = "#000";
       s.fillRect(0, 0, v.W, v.H);
     });
-    g.globalAlpha = f.enter * 0.5;
-    drawAt(g, rays, x, y, big * 0.95, big * 0.95, f.t * 0.06);
-    g.globalAlpha = f.enter * 0.35;
-    drawAt(g, rays, x, y, big * 0.75, big * 0.75, -f.t * 0.08 + 1);
+    // A tap sweeps the rays round and brightens them.
+    const glare = star.kick;
+    g.globalAlpha = glare ? Math.min(1, f.enter * 0.5 * (1 + 0.5 * glare)) : f.enter * 0.5;
+    drawAt(g, rays, x, y, big * 0.95, big * 0.95, f.t * 0.06 + star.lead);
+    g.globalAlpha = glare ? Math.min(1, f.enter * 0.35 * (1 + 0.5 * glare)) : f.enter * 0.35;
+    drawAt(g, rays, x, y, big * 0.75, big * 0.75, -f.t * 0.08 + 1 - star.lead * 0.6);
     g.globalAlpha = f.enter * (0.35 + 0.45 * warm);
     drawAt(g, haloWarm, x, y, big * 1.25, big * 0.8);
     g.globalAlpha = 1;
@@ -479,8 +520,10 @@ export function createScene(view, onAsset) {
     // 40 spine samples trail the head by 1.95 s along its path, with a
     // serpentine wave travelling down the body.
     const N = 36;
+    // Its path runs on its own clock, sped ahead by a sprint (react.js).
+    const T = f.t + dm.lead;
     for (let i = 0; i < N; i++) {
-      const tt = f.t - i * 0.046;
+      const tt = T - i * 0.046;
       dragonAt(tt, cx, cy, Ax, Ay);
       const px = AT[0];
       const py = AT[1];
@@ -501,16 +544,21 @@ export function createScene(view, onAsset) {
     const h = spine[0];
     const hs = h.side >= 0 ? Math.max(0.3, h.side) : Math.min(-0.3, h.side);
     const jaw = 0.06 + 0.06 * breathe(f.t, 3);
+    // The head turns a little toward a cursor that comes near.
+    const hx = h.x + h.tx * R * 0.25;
+    const hy = h.y + h.ty * R * 0.25;
+    dragonGaze(dm, f, hx, hy, h.ang, 220 * u);
+    const hang = h.ang + dm.gaze;
     // Head frame: x along the heading, y rolled with the body.
     const inHead = () => {
       g.save();
-      g.translate(h.x + h.tx * R * 0.25, h.y + h.ty * R * 0.25);
-      g.rotate(h.ang);
+      g.translate(hx, hy);
+      g.rotate(hang);
       g.scale(zk * 1.95, zk * 1.95 * hs);
     };
     const leg0 = dragonLeg(d.legs[0], R * 1.45, f.t);
     const leg1 = dragonLeg(d.legs[1], R * 1.45, f.t);
-    dragonAt(f.t + 0.35, cx, cy, Ax, Ay);
+    dragonAt(T + 0.35, cx, cy, Ax, Ay);
     const ex = AT[0];
     const ey = AT[1];
     const pulse = breathe(f.t, 2);
@@ -518,8 +566,10 @@ export function createScene(view, onAsset) {
     g.lineCap = "round";
     g.lineJoin = "round";
     // The pearl it chases.
-    g.globalAlpha = a * (0.6 + 0.4 * pulse);
-    drawAt(g, goldGlow, ex, ey, (40 + 16 * pulse) * zk);
+    // The pearl brightens for a near cursor (hover) or a tap.
+    const glowUp = 0.3 * dm.near + 0.6 * dm.flash;
+    g.globalAlpha = glowUp ? Math.min(1, a * (0.6 + 0.4 * pulse) * (1 + glowUp)) : a * (0.6 + 0.4 * pulse);
+    drawAt(g, goldGlow, ex, ey, (40 + 16 * pulse) * zk * (1 + 0.2 * dm.near));
     g.globalAlpha = a;
     drawAt(g, spark, ex, ey, 16 * zk);
     // Cloud wisps shed from the tail.
@@ -630,6 +680,16 @@ export function createScene(view, onAsset) {
       g.stroke(hp.beard);
     }
     g.restore();
+    // Where it is now, for taps and its breath.
+    dm.seen = true;
+    dm.hx = hx;
+    dm.hy = hy;
+    dm.dx = Math.cos(hang);
+    dm.dy = Math.sin(hang);
+    dm.mx = hx + dm.dx * 33 * zk * 1.95;
+    dm.my = hy + dm.dy * 33 * zk * 1.95;
+    if (dm.breath > 0 && !f.calm) breathOut(f, zk);
+    else breathAcc = 0;
     g.globalAlpha = 1;
   }
 
@@ -665,7 +725,7 @@ export function createScene(view, onAsset) {
     const cx = v.W * 0.5 + Math.sin((f.t / 10) * TAU) * v.W * 0.22 - f.px * 6;
     const cy = y + Math.sin((f.t / 5) * TAU) * 12 - f.py * 6;
     const dir = clamp(Math.cos((f.t / 10) * TAU) * 4, -1, 1);
-    const k = wrap(f.t, 10) / 2.5;
+    const k = wrap(f.t + fm.lead, 10) / 2.5;
     const from = Math.floor(k);
     const m = smooth(0.48, 1, k - from);
     const to = (from + 1) % 4;
@@ -683,10 +743,20 @@ export function createScene(view, onAsset) {
       const by = AT[1];
       const x = cx + mix(ax, bx, m) * u * dir + Math.sin(f.t * 0.7 + i) * 3;
       const by2 = cy + mix(ay, by, m) * u + Math.sin(f.t * 0.9 + i * 2) * 3;
+      // Hover: shy of a cursor that comes near; a tap scatters them
+      // (react.js).
+      const b = fm.birds[i];
+      flockShy(b, x + b.ox, by2 + b.oy, f, 110 * u);
+      b.sx = x + b.ox;
+      b.sy = by2 + b.oy;
       const rest = smooth(0.2, 0.8, Math.sin(f.t * 0.6 + i * 0.8) * 0.5 + 0.5);
       const flap = mix(Math.sin(f.t * 7.5 + i * 1.3), 0.35, rest * 0.8);
-      gull(g, x, by2, 7 * u, flap);
+      gull(g, b.sx, b.sy, 7 * u, flap);
     }
+    fm.seen = true;
+    fm.cx = cx;
+    fm.cy = cy;
+    fm.r = 130 * u;
     g.globalAlpha = 1;
   }
 
@@ -761,7 +831,9 @@ export function createScene(view, onAsset) {
       const x = q - 40 - f.px * 16;
       const y = v.H * d.y - (q / span) * v.H * 0.18 + Math.sin((f.t / 7) * TAU + d.phase) * 10 - f.py * 16;
       g.globalAlpha = f.enter * 0.85 * smooth(0, 60, q) * (1 - smooth(span - 60, span, q));
-      drawAt(g, seedArt, x, y, d.size, d.size, Math.sin((f.t / 9) * TAU + d.phase) * 0.5);
+      d.sx = x + d.ox;
+      d.sy = y + d.oy;
+      drawAt(g, seedArt, d.sx, d.sy, d.size, d.size, Math.sin((f.t / 9) * TAU + d.phase) * 0.5);
     }
     g.globalAlpha = 1;
   }
@@ -769,6 +841,7 @@ export function createScene(view, onAsset) {
   // The fox advances its own clock by the scene clock's step, pausing while
   // the email button is on screen.
   function tick(f) {
+    stir = react(f);
     const dt = lastT === null ? 0 : clamp(f.t - lastT, 0, 0.1);
     lastT = f.t;
     foxT += dt * (1 - f.live);
@@ -1439,6 +1512,156 @@ export function createScene(view, onAsset) {
     g.restore();
   }
 
+  // ---- Answers to a click or a tap (input.js, react.js), left or right
+  // button alike. They only add offsets that settle back; idle, the sky is
+  // unchanged.
+  const dm = dragonMind();
+  const fm = flockMind(24);
+  let stir = false;
+  let breathAcc = 0;
+  // Breath sprites (indices into FX) and the dragon's body radius.
+  const BREATH_FX = [1, 2, 4];
+  const BODY = 30;
+
+  // Once a frame, before the wanderers are drawn: everything settles a step.
+  // Returns whether anything still moves (the loop keeps running for it).
+  function react(f) {
+    dm.seen = false;
+    fm.seen = false;
+    let busy = dragonStep(dm, f);
+    if (flockStep(fm, f)) busy = true;
+    if (dm.breath === 0) dm.burst = false;
+    if (starStep(f)) busy = true;
+    const inp = f.calm ? null : f.inp;
+    for (let n = 0; n < field.length; n++) {
+      const c = field[n];
+      // Hover: carried a little by a cursor passing quickly.
+      if (inp) carry(c, c.sx, c.sy, inp, 220 * u, f.dt);
+      if (drift(c, f.dt, 2.2, 90 * u)) busy = true;
+    }
+    for (let n = 0; n < seeds.length; n++) {
+      const d = seeds[n];
+      if (inp) carry(d, d.sx, d.sy, inp, 180 * u, f.dt);
+      if (drift(d, f.dt, 2.6, 60 * u)) busy = true;
+    }
+    return busy;
+  }
+
+  // A push on the clouds and the light ones, from a point (dx = dy = 0) or
+  // along a direction.
+  function gustAt(x, y, dx, dy, radius, kick) {
+    for (let n = 0; n < field.length; n++) {
+      const c = field[n];
+      push(c, c.sx, c.sy, x, y, dx, dy, radius, kick);
+    }
+    for (let n = 0; n < seeds.length; n++) {
+      const d = seeds[n];
+      push(d, d.sx, d.sy, x, y, dx, dy, radius * 0.8, kick * 1.3);
+    }
+  }
+
+  // The breath: a stream of light from the mouth for as long as it lasts,
+  // its first moment a gust that pushes what lies ahead.
+  function breathOut(f, zk) {
+    if (dm.burst) {
+      dm.burst = false;
+      const r = 300 * u * dm.power;
+      gustAt(dm.mx + dm.dx * r * 0.5, dm.my + dm.dy * r * 0.5, dm.dx, dm.dy, r, 200 * u * dm.power);
+    }
+    breathAcc += f.dt * 40 * dm.power;
+    while (breathAcc >= 1) {
+      breathAcc -= 1;
+      const s = (Math.random() - 0.5) * 0.6;
+      const cs = Math.cos(s);
+      const sn = Math.sin(s);
+      const dx = dm.dx * cs - dm.dy * sn;
+      const dy = dm.dx * sn + dm.dy * cs;
+      const sp = (160 + 120 * Math.random()) * u * (0.8 + 0.3 * dm.power);
+      fx.spawn(BREATH_FX[(Math.random() * 3) | 0], dm.mx, dm.my, dx * sp, dy * sp, 0.7 + 0.4 * Math.random(), (8 + 10 * Math.random()) * zk, 0.95, 1.8, -14, 1.2);
+    }
+  }
+
+  // A click or tap on the flock: it scatters from that point and moves on
+  // to its next figure.
+  function scatter(ev, f) {
+    if (f.calm) return;
+    flockNext(fm, f.t);
+    for (let i = 0; i < fm.birds.length; i++) {
+      const b = fm.birds[i];
+      push(b, b.sx, b.sy, ev.x, ev.y, 0, 0, 160 * u, 420 * u);
+    }
+  }
+
+  function onStar(x, y) {
+    const dx = x - sunNow.x;
+    const dy = y - sunNow.y;
+    const r = sunNow.R * 1.6;
+    return dx * dx + dy * dy < r * r && sunNow.y > -r && sunNow.y < v.H + r;
+  }
+
+  // The sun: a tap sweeps its rays round (`lead`) and brightens them
+  // (`kick`, half-life 0.35 s), and sends a gold wave out to 9 sun radii
+  // over 1.4 s that lights the clouds' rims as it passes (`ring` is its age).
+  const WAVE_LIFE = 1.4;
+  const star = { kick: 0, at: -99, lead: 0, ring: -1, rx: 0, ry: 0, R: 1 };
+
+  function starStep(f) {
+    star.kick = decay(star.kick, f.dt, 0.35);
+    if (!f.calm) star.lead += 1.2 * star.kick * f.dt;
+    if (star.ring >= 0) {
+      star.ring += f.dt;
+      if (star.ring > WAVE_LIFE) star.ring = -1;
+    }
+    return star.kick > 0 || star.ring >= 0;
+  }
+
+  function sunWave(x, y) {
+    const k = star.ring / WAVE_LIFE;
+    const e = 1 - (1 - k) * (1 - k) * (1 - k);
+    const d = norm(x - star.rx, y - star.ry) - star.R * (1 + 8 * e);
+    return Math.exp(-(d * d) / 39200) * (1 - k);
+  }
+
+  // At most every 0.8 s; reduced motion keeps the light, not the wave.
+  function sunTap(f) {
+    if (f.real - star.at < 0.8) return;
+    star.at = f.real;
+    star.kick = 1;
+    if (f.calm) return;
+    const R = sunNow.R;
+    fx.ring(sunNow.x, sunNow.y, R, R * 9, WAVE_LIFE, 2.4, 0.8, "rgb(255,206,150)");
+    star.ring = 0;
+    star.rx = sunNow.x;
+    star.ry = sunNow.y;
+    star.R = R;
+  }
+
+  // Open sky: a breath of breeze that blows the clouds and seeds aside and
+  // sends a few motes of light spinning out. At most every 0.35 s.
+  let skyAt = -99;
+  function skyTap(ev, f) {
+    if (f.real - skyAt < 0.35) return;
+    skyAt = f.real;
+    if (f.calm) {
+      fx.spawn(4, ev.x, ev.y, 0, 0, 0.45, 70 * u, 0.5);
+      return;
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU + Math.random() * 0.4;
+      const sp = (90 + 60 * Math.random()) * u;
+      fx.spawn(1, ev.x, ev.y, Math.cos(a) * sp, Math.sin(a) * sp, 0.9 + 0.3 * Math.random(), (10 + 8 * Math.random()) * u, 0.9, 1.6, -12, 0.4);
+    }
+    gustAt(ev.x, ev.y, 0, 0, 320 * u, 260 * u);
+  }
+
+  // The dragon first (it flies in front), then the flock, the sun, then open sky.
+  function input(ev, f) {
+    if (onDragon(dm, spine, ev.x, ev.y, BODY * u)) dragonTap(dm, f.real, f.calm);
+    else if (onFlock(fm, ev.x, ev.y)) scatter(ev, f);
+    else if (onStar(ev.x, ev.y)) sunTap(f);
+    else skyTap(ev, f);
+  }
+
   // ---- Passes. The backdrop slides in underneath, nearest layer first.
   function back(g, f) {
     sunPos(f);
@@ -1464,6 +1687,8 @@ export function createScene(view, onAsset) {
 
   function front(g, f) {
     drawClouds(g, f, 0.6, 2);
+    fx.step(f.dt);
+    fx.draw(g);
   }
 
   resize(view);
@@ -1474,6 +1699,7 @@ export function createScene(view, onAsset) {
   // While the other theme shows, the screen-sized textures are given back;
   // resize() repaints them identically (seeded) when this scene returns.
   function sleep() {
+    fx.clear();
     for (let n = 0; n < dust.length; n++) {
       const l = dust[n];
       l.img.width = l.img.height = 1;
@@ -1482,7 +1708,10 @@ export function createScene(view, onAsset) {
     ridge = null;
   }
 
-  return { resize, objects, soft, front, back, sleep };
+  // Whether a response is still playing (the loop keeps running for it).
+  const busy = () => fx.busy() || stir;
+
+  return { resize, objects, soft, front, back, sleep, busy, input };
 }
 
 // One crane wing. The pose (elevation, hand fold, bob, size) is set by

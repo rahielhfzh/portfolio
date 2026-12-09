@@ -153,12 +153,6 @@ const sections = [
           <a class="btn btn--send" href={`mailto:${profile.email}`}>
             <Icon name="mail" />
             Send an email
-            <span class="signal" aria-hidden="true">
-              <i></i>
-              <i></i>
-              <i></i>
-              <b></b>
-            </span>
           </a>
           {profile.links.linkedin && (
             <ExternalLink href={profile.links.linkedin}>LinkedIn</ExternalLink>
@@ -170,7 +164,8 @@ const sections = [
         <p class="mail">
           <span>{profile.email}</span>
           <button type="button" class="copy" data-copy={profile.email}>
-            Copy
+            <span class="copy-label">Copy</span>
+            <span class="copy-done" aria-hidden="true">Copied ✓</span>
           </button>
         </p>
       </Section>

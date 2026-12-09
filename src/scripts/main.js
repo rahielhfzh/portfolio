@@ -5,7 +5,18 @@
   var $$ = function (sel, ctx) {
     return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
   };
-  var scrollBehavior = "smooth";
+  // Visitors who ask for reduced motion get jumps instead of glides, no
+  // flights or count-ups, and an instant theme switch (the CSS side lives in
+  // global.css). Read when used, so a change in the settings applies at once.
+  var calmMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var calm = function () {
+    return calmMQ.matches;
+  };
+  var scrollBehavior = calm() ? "auto" : "smooth";
+  if (calmMQ.addEventListener)
+    calmMQ.addEventListener("change", function () {
+      scrollBehavior = calm() ? "auto" : "smooth";
+    });
 
   if (!("IntersectionObserver" in window)) {
     $$(".reveal").forEach(function (el) {
@@ -113,6 +124,10 @@
       maximumFractionDigits: decimals,
       useGrouping: digits.indexOf(",") > -1,
     });
+    if (calm()) {
+      el.classList.add("is-done");
+      return;
+    }
     var start = performance.now();
     var step = function (now) {
       var k = Math.min((now - start) / 1400, 1);
@@ -322,11 +337,18 @@
       .querySelector(".tech-bar-clear")
       .addEventListener("click", clearTech);
 
-  function copyText(text) {
+  function copyText(text, button) {
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(
         function () {
           announce("Email address copied");
+          if (button) {
+            button.classList.add("is-copied");
+            clearTimeout(button.copiedT);
+            button.copiedT = setTimeout(function () {
+              button.classList.remove("is-copied");
+            }, 1600);
+          }
         },
         function () {
           announce(text);
@@ -403,7 +425,7 @@
   };
 
   var launchPlane = function (button) {
-    if (!document.body.animate) return;
+    if (!document.body.animate || calm()) return;
     if (isDark()) {
       launchStar(button);
       return;
@@ -476,7 +498,7 @@
 
   $$(".copy[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () {
-      copyText(b.dataset.copy);
+      copyText(b.dataset.copy, b);
       launchPlane(b);
     });
   });
@@ -573,7 +595,7 @@
 
   var pressed = null;
   var pressables =
-    ".tag, .btn, .link, .copy, .more-toggle, .palette-open, .tech-bar-clear, .ttl a, .entry, .skill";
+    ".tag, .btn, .link, .copy, .more-toggle, .palette-open, .tech-bar-clear, .ttl a, .entry, .skill, [data-theme-toggle]";
 
   var release = function () {
     if (!pressed) return;
@@ -589,6 +611,13 @@
   document.addEventListener(
     "pointerdown",
     function (ev) {
+      // A pressed button glows from where it was pressed (any pointer).
+      var btn = ev.target.closest && ev.target.closest(".btn");
+      if (btn) {
+        var r = btn.getBoundingClientRect();
+        btn.style.setProperty("--px", ev.clientX - r.left + "px");
+        btn.style.setProperty("--py", ev.clientY - r.top + "px");
+      }
       if (ev.pointerType === "mouse") return;
 
       var el = ev.target.closest && ev.target.closest(pressables);
@@ -762,11 +791,12 @@
   };
 
   var switching = false;
+  var wakeToggle = null;
 
   var switchTheme = function (button) {
     if (switching) return;
     var next = isDark() ? "light" : "dark";
-    if (!document.startViewTransition || document.hidden) {
+    if (!document.startViewTransition || document.hidden || calm()) {
       setTheme(next);
       return;
     }
@@ -826,12 +856,54 @@
         new CustomEvent("themepreload", { detail: { dark: !isDark() } }),
       );
     };
-    b.addEventListener("pointerenter", preload);
-    b.addEventListener("focus", preload);
+    // Hovering or focusing the toggle lets the sky start to set (a hint of
+    // what the button does); leaving or blurring it brings the sky back.
+    var preview = function (on) {
+      document.dispatchEvent(
+        new CustomEvent("themepreview", { detail: { on: on } }),
+      );
+    };
+    b.addEventListener("pointerenter", function (ev) {
+      preload();
+      if (ev.pointerType !== "touch") preview(true);
+    });
+    b.addEventListener("pointerleave", function (ev) {
+      if (ev.pointerType !== "touch") preview(false);
+    });
+    b.addEventListener("focus", function () {
+      preload();
+      if (b.matches(":focus-visible")) preview(true);
+    });
+    b.addEventListener("blur", function () {
+      preview(false);
+    });
     b.addEventListener("click", function () {
+      // The other theme coming in: its resident on this toggle wakes up
+      // (critters.js).
+      wakeToggle = b;
       switchTheme(b);
     });
   });
+
+  // The page's residents (critters.js): Midnight's monsters or Sunrise's
+  // animals, loaded after the page and swapped, listeners and all, when the
+  // theme changes.
+  var critters = null;
+  var syncCritters = function () {
+    if (!critters) critters = import("./critters.js");
+    var w = wakeToggle;
+    var dark = isDark();
+    wakeToggle = null;
+    critters.then(function (m) {
+      if (isDark() === dark) m.start({ calm: calm, wake: w, day: !dark });
+    });
+  };
+  document.addEventListener("themechange", syncCritters);
+  if (document.readyState === "complete") setTimeout(syncCritters, 600);
+  else
+    window.addEventListener("load", function () {
+      setTimeout(syncCritters, 600);
+    });
 
   systemDark.addEventListener("change", function () {
     if (!root.dataset.theme)

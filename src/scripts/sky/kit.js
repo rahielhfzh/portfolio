@@ -684,3 +684,141 @@ export function paintLeg(g, l, fill, edge, tuft, claw, zk) {
   g.lineWidth = 1.3 * zk;
   g.stroke(l.claws);
 }
+
+// ---- Interaction: short responses layered over the clock-driven sky.
+//
+// The sky stays a pure function of its clock; input only adds offsets that
+// fade back to rest. Nothing here allocates once created.
+
+// `v` halved every `half` seconds, snapped to 0 when it no longer shows.
+export function decay(v, dt, half) {
+  if (v < 0.001 && v > -0.001) return 0;
+  return v * Math.pow(0.5, dt / half);
+}
+
+// A critically damped spring pulling `s.x` back to 0 (no overshoot), at
+// angular speed `w` (about 4 / w seconds to settle). `s` is {x, v}; kick it
+// by setting x (a displacement) or v (a push).
+export function settle(s, dt, w) {
+  s.v += (-w * w * s.x - 2 * w * s.v) * dt;
+  s.x += s.v * dt;
+  if (Math.abs(s.x) < 0.01 && Math.abs(s.v) < 0.01) s.x = s.v = 0;
+}
+
+// A small pool of particles and rings for input responses: fixed size,
+// typed storage, drawn with sprites the scene already painted (no gradient
+// per frame). Each particle eases in, drifts with drag (and an optional
+// fall), grows and fades out; each ring widens with an ease-out and fades.
+// `max` caps the alpha of everything drawn, so a response never covers text.
+const P = 12; // x y vx vy age life size alpha drag fall grow sprite
+const R = 8; // x y r0 r1 age life width alpha
+const RING_STYLE = 8; // ring colours, as strings, per pool
+export function createFx(cap, sprites, max = 0.5) {
+  const p = new Float32Array(cap * P);
+  const r = new Float32Array(4 * R);
+  const rStyle = new Uint8Array(4);
+  const styles = [];
+  let n = 0;
+  let rn = 0;
+  return {
+    // `style` is a colour string; it is kept in a small table, so a scene
+    // should pass the same few constants.
+    ring(x, y, r0, r1, life, width, alpha, style) {
+      let i = styles.indexOf(style);
+      if (i < 0 && styles.length < RING_STYLE) i = styles.push(style) - 1;
+      if (i < 0) i = 0;
+      // Full: the oldest ring makes way.
+      let k = rn;
+      if (rn === 4) {
+        k = 0;
+        for (let j = 1; j < 4; j++) if (r[j * R + 4] / r[j * R + 5] > r[k * R + 4] / r[k * R + 5]) k = j;
+      } else rn++;
+      const o = k * R;
+      r[o] = x;
+      r[o + 1] = y;
+      r[o + 2] = r0;
+      r[o + 3] = r1;
+      r[o + 4] = 0;
+      r[o + 5] = life;
+      r[o + 6] = width;
+      r[o + 7] = alpha;
+      rStyle[k] = i;
+    },
+    // Returns false when the pool is full (the particle is dropped).
+    spawn(sprite, x, y, vx, vy, life, size, alpha, drag = 0, fall = 0, grow = 0) {
+      if (n === cap) return false;
+      const o = n++ * P;
+      p[o] = x;
+      p[o + 1] = y;
+      p[o + 2] = vx;
+      p[o + 3] = vy;
+      p[o + 4] = 0;
+      p[o + 5] = life;
+      p[o + 6] = size;
+      p[o + 7] = alpha;
+      p[o + 8] = drag;
+      p[o + 9] = fall;
+      p[o + 10] = grow;
+      p[o + 11] = sprite;
+      return true;
+    },
+    step(dt) {
+      for (let i = 0; i < n; ) {
+        const o = i * P;
+        p[o + 4] += dt;
+        if (p[o + 4] >= p[o + 5]) {
+          // Dead: the last particle takes its slot.
+          n--;
+          if (i !== n) p.copyWithin(o, n * P, n * P + P);
+          continue;
+        }
+        const keep = Math.exp(-p[o + 8] * dt);
+        p[o + 2] *= keep;
+        p[o + 3] = p[o + 3] * keep + p[o + 9] * dt;
+        p[o] += p[o + 2] * dt;
+        p[o + 1] += p[o + 3] * dt;
+        i++;
+      }
+      for (let i = 0; i < rn; ) {
+        const o = i * R;
+        r[o + 4] += dt;
+        if (r[o + 4] >= r[o + 5]) {
+          rn--;
+          if (i !== rn) {
+            r.copyWithin(o, rn * R, rn * R + R);
+            rStyle[i] = rStyle[rn];
+          }
+          continue;
+        }
+        i++;
+      }
+    },
+    draw(g) {
+      if (n + rn === 0) return;
+      for (let i = 0; i < n; i++) {
+        const o = i * P;
+        const k = p[o + 4] / p[o + 5];
+        g.globalAlpha = Math.min(max, p[o + 7] * Math.min(1, k * 8) * (1 - k) * (1 - k));
+        drawAt(g, sprites[p[o + 11]], p[o], p[o + 1], p[o + 6] * (1 + p[o + 10] * k));
+      }
+      for (let i = 0; i < rn; i++) {
+        const o = i * R;
+        const k = r[o + 4] / r[o + 5];
+        const e = 1 - (1 - k) * (1 - k) * (1 - k) * (1 - k);
+        g.globalAlpha = Math.min(max, r[o + 7] * (1 - k));
+        g.strokeStyle = styles[rStyle[i]];
+        g.lineWidth = r[o + 6] * (1 - 0.6 * k);
+        g.beginPath();
+        g.arc(r[o], r[o + 1], r[o + 2] + (r[o + 3] - r[o + 2]) * e, 0, TAU);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    },
+    busy() {
+      return n + rn > 0;
+    },
+    clear() {
+      n = rn = 0;
+    },
+  };
+}

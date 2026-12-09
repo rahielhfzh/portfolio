@@ -6,6 +6,7 @@
 // pointer), its clock slows to a halt within five seconds, and then the loop
 // stops entirely until the next interaction (WCAG 2.2.2).
 import { clamp, easeOut, makeCanvas, smooth } from "./kit.js";
+import { createInput } from "./input.js";
 
 const LOAD = {
   midnight: () => import("./midnight.js"),
@@ -28,6 +29,10 @@ const STOP = 4800;
 // The outgoing scene sets (sun sinks, stars dim) before a theme reveal.
 const LEAVE = 0.32;
 const LEAVE_TO = 0.45;
+// Hovering or focusing the theme toggle lets the scene start to set, a hint
+// of what the button does: its fade eases to PREVIEW in PREVIEW_S seconds.
+const PREVIEW = 0.6;
+const PREVIEW_S = 0.35;
 
 export function initSky(el, isDark) {
   const desktop = window.matchMedia("(min-width: 1024px)");
@@ -61,7 +66,10 @@ export function initSky(el, isDark) {
   let lastLate = -1;
   let awakeAt = performance.now();
   let fadeUntil = 0;
+  let previewing = false;
+  let returning = false;
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+  const input = createInput(() => wake(false));
   // Whether the "Send an email" button is on screen, eased, and where it is,
   // shared by the closing scene at the foot of the page.
   // Its box is measured with the layout (load, resize, body resize), never
@@ -182,7 +190,12 @@ export function initSky(el, isDark) {
     ctx.globalCompositeOperation = "source-over";
     ctx.clearRect(0, 0, W, H);
     // One frame record per layer, refilled each frame (no garbage).
-    const f = l.f || (l.f = { t: 0, real: 0, dt: 0, s: 0, cam: 0, px: 0, py: 0, enter: 0, live: 0, btn: null });
+    const f =
+      l.f ||
+      (l.f = {
+        t: 0, real: 0, dt: 0, s: 0, cam: 0, px: 0, py: 0, enter: 0, live: 0, btn: null,
+        inp: input.state, calm: false,
+      });
     f.t = l.t;
     // Real seconds, for fades that must finish even after the clock stops.
     f.real = real;
@@ -194,6 +207,14 @@ export function initSky(el, isDark) {
     f.enter = easeOut(l.enter);
     f.live = live;
     f.btn = btn;
+    // Input: the mouse (hover) and reduced motion (respond in light, not in
+    // motion).
+    f.calm = calm.matches;
+    // Taps since the last frame go to the scene on screen, before
+    // it draws, so it can answer in this very frame.
+    if (l === active && l.scene.input) {
+      for (let i = 0; i < input.count; i++) l.scene.input(input.events[i], f);
+    }
     // The objects that roam the sky are dissolved evenly across the screen.
     l.scene.objects(ctx, f);
     ctx.globalCompositeOperation = "destination-out";
@@ -276,14 +297,21 @@ export function initSky(el, isDark) {
     }
     const speed = calm.matches ? 1 - smooth(RUN, STOP, now - awakeAt) : 1;
     readButton(dt);
+    input.step(dt);
 
     let fading = false;
     for (let i = 0; i < all.length; i++) {
       const l = all[i];
       if (!l.scene) continue;
       const was = l.enter;
-      const goal = l !== active ? 0 : leaving ? LEAVE_TO : 1;
-      const rate = leaving && l === active ? (1 - LEAVE_TO) / LEAVE : 1 / FADE;
+      const goal = l !== active ? 0 : leaving ? LEAVE_TO : previewing ? PREVIEW : 1;
+      if (returning && l === active && l.enter >= 1) returning = false;
+      const rate =
+        leaving && l === active
+          ? (1 - LEAVE_TO) / LEAVE
+          : l === active && (previewing || returning)
+            ? (1 - PREVIEW) / PREVIEW_S
+            : 1 / FADE;
       l.enter =
         l.enter < goal
           ? Math.min(goal, l.enter + dt * rate)
@@ -293,11 +321,14 @@ export function initSky(el, isDark) {
       if (l === active || l.enter > 0) draw(l, dt, scrolling);
       else if (was > 0) release(l);
     }
+    input.clear();
+    const busy = input.busy() || !!(active && active.scene && active.scene.busy && active.scene.busy());
 
     if (
       scrolling ||
       pointing ||
       fading ||
+      busy ||
       speed > 0 ||
       now < fadeUntil
     )
@@ -370,10 +401,19 @@ export function initSky(el, isDark) {
   measure();
   activate(isDark());
 
-  document.addEventListener("themechange", (ev) =>
-    activate(ev.detail.dark, ev.detail.instant),
-  );
+  document.addEventListener("themechange", (ev) => {
+    previewing = returning = false;
+    activate(ev.detail.dark, ev.detail.instant);
+  });
+  document.addEventListener("themepreview", (ev) => {
+    const on = !!ev.detail.on && !calm.matches;
+    if (on === previewing) return;
+    previewing = on;
+    returning = !on;
+    wake(false);
+  });
   document.addEventListener("themeleave", () => {
+    previewing = returning = false;
     if (!active || !active.scene) return;
     leaving = true;
     wake(false);

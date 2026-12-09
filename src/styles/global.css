@@ -22,8 +22,15 @@
     --accent: light-dark(#2b6a5b, #8ec3b5);
     --line: light-dark(#e1e3de, #252c2d);
     --line-strong: light-dark(#c9cdc7, #353d3e);
-    --accent-wash: light-dark(rgba(43, 106, 91, 0.08), rgba(142, 195, 181, 0.1));
+    --accent-wash: light-dark(
+      rgba(43, 106, 91, 0.08),
+      rgba(142, 195, 181, 0.1)
+    );
     --spot: light-dark(rgba(255, 178, 96, 0.17), rgba(176, 204, 255, 0.11));
+    /* Interaction light, per sky: sunrise warm, midnight cold. The focus
+       halo around the outline, and the glow a pressed button gives off. */
+    --halo: light-dark(rgba(255, 178, 96, 0.3), rgba(142, 195, 181, 0.3));
+    --press: light-dark(rgba(255, 210, 150, 0.6), rgba(220, 240, 255, 0.55));
     --night: 0;
     --trail-v: repeating-linear-gradient(
       to bottom,
@@ -85,7 +92,7 @@
         transparent 4.4px
       );
       --trail-mask: none;
-  }
+    }
   }
 }
 
@@ -155,6 +162,9 @@
     outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: 2px;
+    /* A soft halo in the sky's light beyond the outline (paint only, no
+       layout). */
+    box-shadow: 0 0 0 6px var(--halo);
   }
 }
 
@@ -425,7 +435,6 @@
   }
 
   @media (min-width: 1024px) {
-
     #about {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
@@ -584,6 +593,35 @@
     color: var(--accent);
   }
 
+  /* An underline drawn in from the left on hover or keyboard focus. */
+  .link {
+    position: relative;
+  }
+
+  .link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 11px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms var(--ease);
+    pointer-events: none;
+  }
+
+  .link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  @media (hover: hover) {
+    .link:hover::after {
+      transform: scaleX(1);
+    }
+  }
+
   .link:hover .icon,
   .ttl a:hover .icon {
     transform: translate(2px, -2px);
@@ -694,7 +732,15 @@
       opacity: 0;
       transition:
         opacity 300ms var(--ease),
+        transform 300ms var(--ease),
         backdrop-filter 300ms var(--ease);
+    }
+
+    /* Clicked: the light under the card presses in a touch. */
+    .entry:active::before,
+    .skill:active::before {
+      transform: scale(0.99);
+      transition-duration: 300ms, 80ms, 300ms;
     }
 
     .skill::before {
@@ -872,104 +918,6 @@
     margin-top: 32px;
   }
 
-  .btn--send {
-    position: relative;
-  }
-
-  .signal {
-    position: absolute;
-    right: -10px;
-    top: -30px;
-    width: 40px;
-    height: 40px;
-    opacity: var(--night);
-    pointer-events: none;
-  }
-
-  .signal i {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    border: 1.5px solid var(--accent);
-    border-left-color: transparent;
-    border-bottom-color: transparent;
-    border-top-right-radius: 100%;
-    transform-origin: bottom left;
-    opacity: 0;
-  }
-
-  .signal i:nth-child(1) {
-    width: 12px;
-    height: 12px;
-  }
-
-  .signal i:nth-child(2) {
-    width: 22px;
-    height: 22px;
-  }
-
-  .signal i:nth-child(3) {
-    width: 32px;
-    height: 32px;
-  }
-
-  .signal b {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
-    opacity: 0;
-    transition: opacity 300ms var(--ease);
-  }
-
-  .btn--send:is(:hover, :focus-visible) .signal i {
-    animation: signal 900ms var(--ease) both;
-  }
-
-  .btn--send:is(:hover, :focus-visible) .signal i:nth-child(2) {
-    animation-delay: 120ms;
-  }
-
-  .btn--send:is(:hover, :focus-visible) .signal i:nth-child(3) {
-    animation-delay: 240ms;
-  }
-
-  .btn--send:is(:hover, :focus-visible) .signal b {
-    opacity: 1;
-    animation: signal-ping 700ms var(--ease) 420ms both;
-  }
-
-  @keyframes signal {
-    from {
-      opacity: 0;
-      transform: scale(0.3);
-    }
-
-    40% {
-      opacity: 1;
-    }
-
-    to {
-      opacity: 0;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes signal-ping {
-    from {
-      transform: scale(1);
-    }
-
-    30% {
-      transform: scale(1.6);
-      box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
-    }
-  }
-
   .plane-fly {
     position: fixed;
     z-index: 60;
@@ -993,7 +941,11 @@
     margin: -2px 0 0 -31px;
     transform-origin: 31px 2px;
     border-radius: 2px;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 70%, #fff));
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--accent) 70%, #fff)
+    );
   }
 
   .star-fly::after {
@@ -1059,6 +1011,34 @@
     border-color: var(--accent);
   }
 
+  /* Pressed: light gathers where the button was pressed (--px/--py from
+     main.js) and fades as it is released. Opacity only; behind the label. */
+  .btn {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .btn::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1px;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at var(--px, 50%) var(--py, 50%),
+      var(--press),
+      transparent 70%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 380ms var(--ease);
+  }
+
+  .btn:is(:active, .is-pressed)::after {
+    opacity: 1;
+    transition-duration: 80ms;
+  }
+
   .btn .icon {
     width: 16px;
     height: 16px;
@@ -1092,6 +1072,35 @@
   .copy:hover,
   .palette-open:hover {
     color: var(--accent);
+  }
+
+  /* After a copy, "Copy" gives way to "Copied ✓" for a moment. Both labels
+     sit in one grid cell, so the button keeps its width. */
+  .copy {
+    display: inline-grid;
+  }
+
+  .copy > span {
+    grid-area: 1 / 1;
+    transition:
+      opacity 160ms var(--ease),
+      transform 200ms var(--ease);
+  }
+
+  .copy-done {
+    opacity: 0;
+    transform: translateY(4px);
+    color: var(--accent);
+  }
+
+  .copy.is-copied .copy-label {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  .copy.is-copied .copy-done {
+    opacity: 1;
+    transform: none;
   }
 
   kbd {
@@ -1323,7 +1332,10 @@
   }
 
   /* Pressed: .is-pressed comes from touch (main.js), :active from a mouse. */
-  :is(.link, .copy, .more-toggle, .palette-open, .ttl a):is(.is-pressed, :active) {
+  :is(.link, .copy, .more-toggle, .palette-open, .ttl a):is(
+    .is-pressed,
+    :active
+  ) {
     color: var(--accent);
   }
 
@@ -1731,5 +1743,26 @@
 
   html.is-hidden .status i::after {
     animation-play-state: paused;
+  }
+
+  /* Reduced motion: nothing glides, slides or loops. Transitions and
+     animations still run (1 ms), so anything waiting for them to end still
+     hears it; states simply arrive at once. The sky slows itself to a halt
+     (sky/index.js) and main.js skips the flights, count-ups and the circular
+     theme reveal. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      transition-delay: 0ms !important;
+    }
   }
 }
