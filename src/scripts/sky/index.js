@@ -11,10 +11,13 @@ const LOAD = {
   midnight: () => import("./midnight.js"),
   sunrise: () => import("./sunrise.js"),
 };
-// How much of each object is dissolved behind text columns. Layers as wide as
-// the screen are never veiled (that would show the columns as pillars); they
-// are painted dim enough for text instead.
+// How much of each sky object is dissolved. The veil is even across the whole
+// width, so the gap between the two text columns is no brighter than the
+// columns themselves. Layers as wide as the screen are not veiled; they are
+// painted dim enough for text instead.
 const VEIL = { midnight: 0.84, sunrise: 0.76 };
+// The whale's own layer is dissolved less, so it still reads behind text.
+const SOFT_VEIL = { midnight: 0.5, sunrise: 0.45 };
 // How far the camera travels over a whole page, in viewport heights.
 export const TRAVEL = 5;
 const FADE = 1.3;
@@ -61,14 +64,24 @@ export function initSky(el, isDark) {
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
   // Whether the "Send an email" button is on screen, eased, and where it is,
   // shared by the closing scene at the foot of the page.
-  let sendBtn = null;
+  // Its box is measured with the layout (load, resize, body resize), never
+  // per frame: a layout read inside the loop would force a synchronous
+  // reflow on every scrolled frame.
   let live = 0;
   let btn = null;
+  let btnBox = null;
+  function measureButton() {
+    const el = document.querySelector(".btn--send");
+    const b = el && el.getBoundingClientRect();
+    btnBox =
+      b && b.width > 0
+        ? { left: b.left, width: b.width, top: b.top + window.scrollY, bottom: b.bottom + window.scrollY }
+        : null;
+  }
   function readButton(dt) {
-    if (!sendBtn || !sendBtn.isConnected) sendBtn = document.querySelector(".btn--send");
-    const b = sendBtn && sendBtn.getBoundingClientRect();
-    const on = !!(b && b.width > 0 && b.bottom > 0 && b.top < view.H);
-    btn = on ? b : btn;
+    const y = window.scrollY;
+    const on = !!(btnBox && btnBox.bottom - y > 0 && btnBox.top - y < view.H);
+    if (on) btn = btnBox;
     live += ((on ? 1 : 0) - live) * (1 - Math.exp(-dt * 1.6));
     if (live < 0.001) live = 0;
   }
@@ -103,8 +116,10 @@ export function initSky(el, isDark) {
       left: columns[0][0],
       dpr: Math.min(window.devicePixelRatio || 1, 1.5),
     };
-    view.veil = makeVeil(view);
+    // Objects, stars and the whale: dimmed evenly everywhere.
+    view.veil = makeVeil({ W, columns: [[-Infinity, Infinity]] });
     readScroll();
+    measureButton();
     all.forEach((l) => {
       if (l.scene && (l === active || l.enter > 0)) fit(l);
     });
@@ -138,6 +153,14 @@ export function initSky(el, isDark) {
       l.canvas.width = w;
       l.canvas.height = h;
     }
+    if (!l.layer || l.layer.width !== w || l.layer.height !== h) {
+      l.layer = makeCanvas(w, h);
+      l.softBox = null;
+    } else if (l.softBox) {
+      // Same size, new view: drop whatever the whale left behind.
+      l.layer.getContext("2d").clearRect(0, 0, w, h);
+      l.softBox = null;
+    }
     l.scene.resize(view);
   }
 
@@ -158,26 +181,61 @@ export function initSky(el, isDark) {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
     ctx.clearRect(0, 0, W, H);
-    const f = {
-      t: l.t,
-      // Real seconds, for fades that must finish even after the clock stops.
-      real,
-      dt,
-      s: cam,
-      cam: cam * TRAVEL,
-      px: ptr.x,
-      py: ptr.y,
-      enter: easeOut(l.enter),
-      live,
-      btn,
-    };
-    // The objects that roam the sky are dissolved behind the text columns.
+    // One frame record per layer, refilled each frame (no garbage).
+    const f = l.f || (l.f = { t: 0, real: 0, dt: 0, s: 0, cam: 0, px: 0, py: 0, enter: 0, live: 0, btn: null });
+    f.t = l.t;
+    // Real seconds, for fades that must finish even after the clock stops.
+    f.real = real;
+    f.dt = dt;
+    f.s = cam;
+    f.cam = cam * TRAVEL;
+    f.px = ptr.x;
+    f.py = ptr.y;
+    f.enter = easeOut(l.enter);
+    f.live = live;
+    f.btn = btn;
+    // The objects that roam the sky are dissolved evenly across the screen.
     l.scene.objects(ctx, f);
     ctx.globalCompositeOperation = "destination-out";
     ctx.globalAlpha = VEIL[l.name];
     ctx.drawImage(view.veil, 0, 0, W, H);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
+    if (l.scene.soft && l.layer) {
+      // The whale's layer is touched only inside the rectangle it painted
+      // (last frame's, to clear; this frame's, to veil and composite), not
+      // over the whole screen.
+      const lg = l.layer.getContext("2d");
+      lg.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const was = l.softBox;
+      if (was) lg.clearRect(was[0], was[1], was[2] - was[0], was[3] - was[1]);
+      l.softBox = null;
+      const box = l.scene.soft(lg, f);
+      if (box) {
+        const x0 = Math.max(0, Math.floor(box[0]));
+        const y0 = Math.max(0, Math.floor(box[1]));
+        const x1 = Math.min(W, Math.ceil(box[2]));
+        const y1 = Math.min(H, Math.ceil(box[3]));
+        // Cleared next frame even when off screen: it may have painted.
+        const sb = l.softKeep || (l.softKeep = [0, 0, 0, 0]);
+        sb[0] = Math.floor(box[0]);
+        sb[1] = Math.floor(box[1]);
+        sb[2] = Math.ceil(box[2]);
+        sb[3] = Math.ceil(box[3]);
+        l.softBox = sb;
+        if (x1 > x0 && y1 > y0) {
+          const w = x1 - x0;
+          const h = y1 - y0;
+          const vw = view.veil.width;
+          lg.globalCompositeOperation = "destination-out";
+          lg.globalAlpha = SOFT_VEIL[l.name];
+          lg.drawImage(view.veil, (x0 / W) * vw, 0, (w / W) * vw, 1, x0, y0, w, h);
+          lg.globalAlpha = 1;
+          lg.globalCompositeOperation = "source-over";
+          ctx.drawImage(l.layer, x0 * dpr, y0 * dpr, w * dpr, h * dpr, x0, y0, w, h);
+        }
+      }
+    }
     l.scene.front(ctx, f);
     // The backdrop slides in underneath, so it is painted nearest layer first.
     ctx.globalCompositeOperation = "destination-over";
@@ -220,8 +278,9 @@ export function initSky(el, isDark) {
     readButton(dt);
 
     let fading = false;
-    all.forEach((l) => {
-      if (!l.scene) return;
+    for (let i = 0; i < all.length; i++) {
+      const l = all[i];
+      if (!l.scene) continue;
       const was = l.enter;
       const goal = l !== active ? 0 : leaving ? LEAVE_TO : 1;
       const rate = leaving && l === active ? (1 - LEAVE_TO) / LEAVE : 1 / FADE;
@@ -233,7 +292,7 @@ export function initSky(el, isDark) {
       l.t += dt * speed;
       if (l === active || l.enter > 0) draw(l, dt, scrolling);
       else if (was > 0) release(l);
-    });
+    }
 
     if (
       scrolling ||
@@ -253,9 +312,13 @@ export function initSky(el, isDark) {
     raf = requestAnimationFrame(frame);
   }
 
-  // The hidden theme keeps its sprites but gives its canvas memory back.
+  // The hidden theme keeps its sprites but gives its canvas memory back:
+  // both screen-sized canvases and the scene's screen-sized textures.
   function release(l) {
     l.canvas.width = l.canvas.height = 1;
+    l.layer = null;
+    l.softBox = null;
+    l.scene.sleep?.();
   }
 
   function load(l) {
@@ -326,6 +389,18 @@ export function initSky(el, isDark) {
     cancelAnimationFrame(raf);
     raf = 0;
   });
+  // Leaving the page (navigation, back/forward cache) stops the loop; a page
+  // restored from that cache picks up where it was.
+  window.addEventListener("pagehide", () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  });
+  window.addEventListener("pageshow", (ev) => {
+    if (ev.persisted) {
+      measure();
+      wake(false);
+    }
+  });
   calm.addEventListener?.("change", () => wake(true));
 
   window.addEventListener("scroll", () => wake(true), { passive: true });
@@ -341,6 +416,7 @@ export function initSky(el, isDark) {
   if ("ResizeObserver" in window)
     new ResizeObserver(() => {
       readScroll();
+      measureButton();
       wake(false);
     }).observe(document.body);
 

@@ -144,31 +144,50 @@
   var sideLinks = $$(".nav a[data-section]");
   var barEl = document.querySelector(".bar");
   var ticking = false;
+  // Section geometry is read once per layout change, not per scrolled frame:
+  // reading offsetTop between style writes forced a reflow for every link on
+  // every frame of a scroll.
+  var geo = null;
+  var lastP = [];
+  var lastPage = "";
+
+  function measureProgress() {
+    var doc = document.documentElement;
+    geo = {
+      max: doc.scrollHeight - window.innerHeight,
+      height: doc.scrollHeight,
+      secs: sideLinks.map(function (a) {
+        var sec = document.getElementById(a.dataset.section);
+        return sec ? { top: sec.offsetTop, h: Math.max(sec.offsetHeight, 1) } : null;
+      }),
+    };
+  }
 
   function updateProgress() {
     ticking = false;
+    if (!geo) measureProgress();
 
-    var doc = document.documentElement;
     var y = window.scrollY;
     var reading = y + window.innerHeight * 0.45;
 
-    sideLinks.forEach(function (a) {
-      var sec = document.getElementById(a.dataset.section);
+    // Reads above, writes below; unchanged values are not written again.
+    sideLinks.forEach(function (a, i) {
+      var sec = geo.secs[i];
       if (!sec) return;
-
-      var p = (reading - sec.offsetTop) / Math.max(sec.offsetHeight, 1);
-      a.style.setProperty("--p", Math.min(Math.max(p, 0), 1).toFixed(3));
+      var p = Math.min(Math.max((reading - sec.top) / sec.h, 0), 1).toFixed(3);
+      if (p !== lastP[i]) {
+        lastP[i] = p;
+        a.style.setProperty("--p", p);
+      }
     });
 
-    var max = doc.scrollHeight - window.innerHeight;
+    var page = (geo.max > 0 ? Math.min(y / geo.max, 1) : 0).toFixed(3);
+    if (barEl && page !== lastPage) {
+      lastPage = page;
+      barEl.style.setProperty("--page", page);
+    }
 
-    if (barEl)
-      barEl.style.setProperty(
-        "--page",
-        (max > 0 ? Math.min(y / max, 1) : 0).toFixed(3),
-      );
-
-    if (sections.length && window.innerHeight + y >= doc.scrollHeight - 2)
+    if (sections.length && window.innerHeight + y >= geo.height - 2)
       setActive(sections[sections.length - 1].id);
   }
 
@@ -182,8 +201,13 @@
     },
     { passive: true },
   );
-  window.addEventListener("resize", updateProgress);
-  updateProgress();
+  var remeasure = function () {
+    measureProgress();
+    updateProgress();
+  };
+  if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(document.body);
+  window.addEventListener("resize", remeasure);
+  remeasure();
 
   if (
     window.matchMedia("(hover: hover) and (pointer: fine)").matches

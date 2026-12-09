@@ -10,7 +10,7 @@ training:
     period: Aug 2023 — Jan 2024
     highlights:
       - >-
-        Designed a scalable Node.js and Express.js backend with caching and payload load balancing for low-latency, highly available operations.
+        Designed a scalable Node.js and Express.js with caching and payload load balancing for low-latency, highly available operations.
       - >-
         Designed CI/CD pipelines with Jenkins and Docker orchestration for container management, seamless rollbacks, and consistent deployments.
       - >-

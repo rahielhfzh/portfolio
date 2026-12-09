@@ -4,7 +4,7 @@
   description: Cloud-based HR and payroll platform
   highlights:
     - >-
-      Rebuilt the *Employee Self Service* app in Flutter from scratch for Android, iOS, and web, migrating from .NET MAUI with no backend changes.
+      Rebuilt the *Employee Self Service* app in Flutter from scratch for Android, iOS, and web, migrating from .NET MAUI.
     - >-
       Structured the codebase with feature-first Clean Architecture and Cubit, enforcing one-way dependencies through automated rule checks.
     - >-
@@ -72,7 +72,7 @@
   description: Jakarta, Indonesia · Internship
   highlights:
     - >-
-      Engineered the *MViCall* Flutter interface with Dart Futures and Streams, delivering adaptive layouts and asynchronous workflows.
+      Engineered the *MViCall* Flutter interface with Futures and Streams, delivering adaptive layouts and asynchronous workflows.
     - >-
       Engineered *MILOV* on Clean Architecture and BLoC, establishing a scalable structure with reusable components for stable releases.
     - >-
