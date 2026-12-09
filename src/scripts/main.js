@@ -141,18 +141,6 @@
     });
   }
 
-  // A click on empty sky (not on any content) reaches the background scene.
-  var EMPTY_SKY = "html, body, .wrap, .main, .aside, .section, .certs, .notfound";
-  document.addEventListener("click", function (ev) {
-    if (ev.button !== 0 || ev.defaultPrevented) return;
-    var t = ev.target;
-    if (!t || !t.matches || !t.matches(EMPTY_SKY)) return;
-    if (String(window.getSelection ? window.getSelection() : "")) return;
-    document.dispatchEvent(
-      new CustomEvent("skytap", { detail: { x: ev.clientX, y: ev.clientY } }),
-    );
-  });
-
   var sideLinks = $$(".nav a[data-section]");
   var barEl = document.querySelector(".bar");
   var ticking = false;

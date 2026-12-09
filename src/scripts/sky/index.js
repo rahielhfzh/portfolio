@@ -57,10 +57,9 @@ export function initSky(el, isDark) {
   let cam = null;
   let awakeAt = performance.now();
   let fadeUntil = 0;
-  let tapUntil = 0;
-  const ptr = { x: 0, y: 0, tx: 0, ty: 0, cx: -1e4, cy: -1e4 };
-  // General 17: whether the "Send an email" button is on screen, eased, and
-  // where it is, shared by every object that reacts to it.
+  const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+  // Whether the "Send an email" button is on screen, eased, and where it is,
+  // shared by the closing scene at the foot of the page.
   let sendBtn = null;
   let live = 0;
   let btn = null;
@@ -168,24 +167,19 @@ export function initSky(el, isDark) {
       px: ptr.x,
       py: ptr.y,
       enter: easeOut(l.enter),
-      // Planet surfaces pause while a phone scrolls, to keep scrolling smooth.
-      hold: scrolling && !view.desk,
-      // General 16: the shared periodic breeze (0..1).
+      // The shared periodic breeze (0..1).
       gust: gust(l.t),
       live,
       btn,
-      // General 18: the pointer in CSS pixels (far away when there is none).
-      mx: ptr.cx,
-      my: ptr.cy,
     };
+    // The objects that roam the sky are dissolved behind the text columns.
     l.scene.objects(ctx, f);
     ctx.globalCompositeOperation = "destination-out";
     ctx.globalAlpha = VEIL[l.name];
     ctx.drawImage(view.veil, 0, 0, W, H);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
-    if (l.scene.front) l.scene.front(ctx, f);
-    if (l.scene.taps) l.scene.taps(ctx, f);
+    l.scene.front(ctx, f);
     // The backdrop slides in underneath, so it is painted nearest layer first.
     ctx.globalCompositeOperation = "destination-over";
     l.scene.back(ctx, f);
@@ -241,8 +235,7 @@ export function initSky(el, isDark) {
       pointing ||
       fading ||
       speed > 0 ||
-      now < fadeUntil ||
-      now < tapUntil
+      now < fadeUntil
     )
       raf = requestAnimationFrame(frame);
   }
@@ -320,14 +313,6 @@ export function initSky(el, isDark) {
   document.addEventListener("themepreload", (ev) => {
     load(layers[ev.detail.dark ? "midnight" : "sunrise"]).catch(() => {});
   });
-  // A tap on empty sky: a meteor at midnight, a startled flock at sunrise.
-  document.addEventListener("skytap", (ev) => {
-    const l = active;
-    if (!l || !l.scene || !l.scene.tap || l.enter < 0.5) return;
-    const secs = l.scene.tap(ev.detail.x, ev.detail.y, real);
-    tapUntil = performance.now() + secs * 1000;
-    wake(false);
-  });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
       wake(false);
@@ -360,14 +345,9 @@ export function initSky(el, isDark) {
       (ev) => {
         ptr.tx = (ev.clientX / view.W - 0.5) * 2;
         ptr.ty = (ev.clientY / view.H - 0.5) * 2;
-        ptr.cx = ev.clientX;
-        ptr.cy = ev.clientY;
         wake(false);
       },
       { passive: true },
     );
-    document.documentElement.addEventListener("pointerleave", () => {
-      ptr.cx = ptr.cy = -1e4;
-    });
   }
 }

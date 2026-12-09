@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="50" height="54" viewBox="0 0 50 54">
-  <path d="M25 4v38" stroke="#9a7350" stroke-width="1.6"/>
-  <path d="M27 6c10 10 15 22 15 32H27Z" fill="#ffffff" stroke="#e2d8ca" stroke-width="1"/>
-  <path d="M23 12c-6 8-10 18-10 26h10Z" fill="#fbe6cf"/>
-  <path d="M25 2l8 3-8 3Z" fill="#e58f6a"/>
-  <path d="M5 42h40l-6 9H11Z" fill="#c98a64"/>
-  <path d="M5 42h40l-1 2H6Z" fill="#e8a888"/>
-</svg>

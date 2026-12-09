@@ -10,52 +10,6 @@ function image(w, h, channels, pixel) {
   return { w, h, channels, data };
 }
 
-// A planet surface as an equirectangular map: x is longitude, y is latitude.
-function sphere(surface, w = 384) {
-  const h = w / 2;
-  return image(w, h, 3, (i, j) => {
-    const lat = (j / (h - 1) - 0.5) * Math.PI;
-    const lon = (i / w) * TAU;
-    const cy = Math.cos(lat);
-    return surface(cy * Math.cos(lon), Math.sin(lat), cy * Math.sin(lon));
-  });
-}
-
-const giant = () =>
-  sphere((x, y, z) => {
-    const wob = fbm(x * 2.4, y * 5, z * 2.4, 3) - 0.5;
-    const band = 0.5 + 0.5 * Math.sin((y + wob * 0.16) * 19);
-    const fine = fbm(x * 3, y * 22, z * 3, 3);
-    return ramp(
-      [
-        [0, [84, 98, 128]],
-        [0.4, [140, 150, 160]],
-        [0.7, [206, 190, 164]],
-        [1, [232, 216, 188]],
-      ],
-      band * 0.65 + fine * 0.4,
-    );
-  });
-
-const world = () =>
-  sphere((x, y, z) => {
-    const h = fbm(x * 1.9 + 4, y * 1.9, z * 1.9, 5);
-    const cloud = smooth(0.52, 0.7, fbm(x * 2.6, y * 4.2 + 9, z * 2.6, 4));
-    const ice = smooth(0.8, 0.92, Math.abs(y) + (h - 0.5) * 0.3);
-    const land = ramp(
-      [
-        [0, [20, 58, 92]],
-        [0.49, [32, 96, 124]],
-        [0.52, [74, 112, 92]],
-        [0.6, [104, 112, 88]],
-        [0.75, [150, 140, 122]],
-      ],
-      h,
-    );
-    const white = Math.max(cloud * 0.85, ice);
-    return land.map((c) => mix(c, 236, white));
-  });
-
 const nebula = () =>
   image(300, 300, 4, (px, py) => {
     const x = px / 70;
@@ -114,8 +68,6 @@ const cloud = (seed) => () => {
 };
 
 export const TEXTURES = {
-  giant,
-  world,
   nebula,
   "cloud-0": cloud(11),
   "cloud-1": cloud(27),
