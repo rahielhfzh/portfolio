@@ -129,3 +129,9 @@ export const gustKick = (t) => {
   const k = ((t % GUST) + GUST) % GUST;
   return Math.exp(-k * 2.2) * Math.sin(k * TAU * 0.9) * smooth(0, 0.15, k);
 };
+
+// The breeze travels across the screen from left to right: a point at x
+// feels each gust GUST_LAG seconds after the left edge does. Pass the result
+// to gust(), gustTravel() or gustKick() in place of the scene clock.
+export const GUST_LAG = 1.4;
+export const gustLag = (t, x, W) => t - clamp(x / W, -0.3, 1.3) * GUST_LAG;

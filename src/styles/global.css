@@ -210,6 +210,36 @@
     opacity: 1;
   }
 
+  /* The sky moves through the morning (or towards dawn) as the page is
+     read: a second gradient fades in with the scroll (--sky-late, 0..1, set
+     by the sky loop). Opacity only, so it costs the compositor nothing. */
+  .sky-late {
+    position: absolute;
+    inset: 0;
+    opacity: var(--sky-late, 0);
+  }
+
+  .sky--sunrise .sky-late {
+    background: linear-gradient(
+      to bottom,
+      #cfe3f0 0%,
+      #e2edf2 36%,
+      #f1f3ee 70%,
+      #f6efe4 100%
+    );
+  }
+
+  .sky--midnight .sky-late {
+    background:
+      radial-gradient(
+        ellipse 130% 45% at 50% 108%,
+        rgba(96, 132, 172, 0.3),
+        rgba(120, 104, 176, 0.12) 45%,
+        transparent 75%
+      ),
+      linear-gradient(to bottom, transparent 55%, rgba(30, 44, 70, 0.35));
+  }
+
   .sky--midnight {
     background:
       radial-gradient(

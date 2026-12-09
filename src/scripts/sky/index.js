@@ -5,7 +5,7 @@
 // moves only after something happens (page load, scroll, theme change,
 // pointer), its clock slows to a halt within five seconds, and then the loop
 // stops entirely until the next interaction (WCAG 2.2.2).
-import { clamp, easeOut, gust, makeCanvas, smooth } from "./kit.js";
+import { clamp, easeOut, makeCanvas, smooth } from "./kit.js";
 
 const LOAD = {
   midnight: () => import("./midnight.js"),
@@ -55,6 +55,7 @@ export function initSky(el, isDark) {
   let real = 0;
   let maxScroll = 1;
   let cam = null;
+  let lastLate = -1;
   let awakeAt = performance.now();
   let fadeUntil = 0;
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -167,8 +168,6 @@ export function initSky(el, isDark) {
       px: ptr.x,
       py: ptr.y,
       enter: easeOut(l.enter),
-      // The shared periodic breeze (0..1).
-      gust: gust(l.t),
       live,
       btn,
     };
@@ -203,6 +202,12 @@ export function initSky(el, isDark) {
     cam += (target - cam) * (1 - Math.exp(-span * 7));
     const scrolling = Math.abs(target - cam) > 0.0004;
     if (!scrolling) cam = target;
+    // R1: the sky's own time of day follows the reader down the page.
+    const late = Math.round(smooth(0.08, 0.92, cam) * 400) / 400;
+    if (late !== lastLate) {
+      el.style.setProperty("--sky-late", late);
+      lastLate = late;
+    }
     ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 2.5));
     ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 2.5));
     const pointing =

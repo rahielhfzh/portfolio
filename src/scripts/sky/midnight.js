@@ -3,7 +3,11 @@
 // and the Dawn Star, which climbs as the page scrolls, plus a few things that
 // roam the whole sky: a star dragon, a murmuration of mantas, a star-chart
 // paper plane and cosmic spores. Every loop is a pure function of the scene
-// clock. Each object is the twin of the same object in the sunrise sky
+// clock. Further down the page a comet crosses with its tail turned from the
+// Dawn Star, a star whale swims past, meteors fall in a quiet shower and the
+// Swan (Cygnus) flies home. The Milky Way lies behind it all, the nebula
+// puffs catch the starlight on the side that faces it, and each gust of solar
+// wind sweeps across from left to right. Each object is the twin of the same object in the sunrise sky
 // (sunrise.js): the same place, size and rhythm, in a different form.
 // At the foot of the page the limb of a planet keeps watch over the "Send an
 // email" button: an astronaut fox waits by its landing beacon. Reactions
@@ -15,16 +19,23 @@ import {
   clamp,
   drawAt,
   glow,
+  easeOut,
+  gust,
   gustKick,
+  gustLag,
   gustTravel,
+  hash,
   makeCanvas,
   mix,
   noise,
+  paintRim,
   rng,
   smooth,
   sprite,
   store,
+  streak,
   texture,
+  whaleShape,
 } from "./kit.js";
 
 const IVORY = "236,233,226";
@@ -46,6 +57,7 @@ export function createScene(view, onAsset) {
     });
   const use = (name, f) => art.use(name, f);
   add("nebula", null, () => texture("nebula"));
+  add("milkyway", null, () => texture("milkyway"));
 
   const softStar = glow(IVORY, [[0, 1], [0.12, 0.55], [0.35, 0.1], [1, 0]]);
   const spark = glow("246,250,255", [[0, 1], [0.15, 0.8], [0.4, 0.2], [1, 0]]);
@@ -73,7 +85,13 @@ export function createScene(view, onAsset) {
   [0, 1, 2].forEach((i) =>
     texture(`cloud-${i}`).then(
       (img) => {
-        puffs[i] = { img: tintPuff(img, i), born: null };
+        const tinted = tintPuff(img, i);
+        // R5: a cold rim for each side, chosen by where the Dawn Star is.
+        puffs[i] = {
+          img: tinted,
+          rim: [paintRim(img, "214,228,255", 1), paintRim(img, "214,228,255", -1)],
+          born: null,
+        };
         onAsset();
       },
       () => {},
@@ -107,9 +125,9 @@ export function createScene(view, onAsset) {
     const area = v.W * v.H;
     const r = rng(41);
     starLayers = [
-      { n: area / 5200, size: [0.35, 0.7], a: [0.2, 0.5], depth: 0.1, sway: 3 },
-      { n: area / 13000, size: [0.6, 1], a: [0.35, 0.7], depth: 0.2, sway: 7 },
-      { n: area / 60000, size: [1, 1.5], a: [0.6, 0.9], depth: 0.34, sway: 12 },
+      { n: area / 3400, size: [0.35, 0.75], a: [0.3, 0.65], depth: 0.1, sway: 3 },
+      { n: area / 8500, size: [0.6, 1.1], a: [0.45, 0.85], depth: 0.2, sway: 7 },
+      { n: area / 32000, size: [1, 1.7], a: [0.7, 1], depth: 0.34, sway: 12 },
     ].map((spec) => ({ ...spec, img: paintStars(r, spec) }));
     blinkers = Array.from({ length: v.desk ? 26 : 12 }, () => ({
       x: r(),
@@ -169,6 +187,13 @@ export function createScene(view, onAsset) {
       g.beginPath();
       g.arc(r() * v.W, r() * v.H, mix(size[0], size[1], r()), 0, TAU);
       g.fill();
+    }
+    // Stars over the text columns are dimmed once, when painted: the columns
+    // only vary across the screen, and the layer only moves up and down.
+    if (v.veil) {
+      g.globalAlpha = 0.55;
+      g.globalCompositeOperation = "destination-out";
+      g.drawImage(v.veil, 0, 0, v.W, v.H);
     }
     return c;
   }
@@ -280,7 +305,8 @@ export function createScene(view, onAsset) {
 
   // ---- 4 Nebula puffs, breathing and pushed by the solar wind.
   function drawPuffs(g, f, from, to) {
-    const push = f.t + gustTravel(f.t) * 1.2;
+    const base = f.t + gustTravel(f.t) * 1.2;
+    const lit = v.desk ? 1 : 0;
     field.forEach((c) => {
       if (c.depth < from || c.depth >= to) return;
       const it = puffs[c.kind];
@@ -291,12 +317,25 @@ export function createScene(view, onAsset) {
       const y = (c.y - f.cam * c.depth) * v.H - f.py * 14 * c.depth;
       if (!seen(y, h)) return;
       const span = v.W + c.w * 2;
-      const x = wrap(c.x * span + push * c.speed, span) - c.w - f.px * 14 * c.depth;
-      g.globalAlpha = f.enter * (0.16 + 0.14 * c.depth) * clamp((f.real - it.born) / 1.2);
+      // R3: the solar wind reaches each puff when its travelling front does.
+      const x0 = wrap(c.x * span + base * c.speed, span) - c.w;
+      const tl = gustLag(f.t, x0, v.W);
+      const x = wrap(c.x * span + (f.t + gustTravel(tl) * 1.2) * c.speed, span) - c.w - f.px * 14 * c.depth;
+      const a = f.enter * (0.16 + 0.14 * c.depth) * clamp((f.real - it.born) / 1.2);
+      g.globalAlpha = a;
       g.save();
       g.translate(x, y);
-      g.scale(c.flip * breath * (1 + 0.04 * f.gust), 1);
+      g.scale(c.flip * breath * (1 + 0.04 * gust(tl)), 1);
       g.drawImage(it.img, -c.w / 2, -h / 2, c.w, h);
+      // R5: the side facing the Dawn Star catches its light.
+      if (lit > 0) {
+        const near = 1 - smooth(0, Math.max(v.W, v.H) * 0.75, Math.hypot(x - sunNow.x, y - sunNow.y));
+        if (near > 0.02) {
+          const right = sunNow.x > x;
+          g.globalAlpha = Math.min(1, a * 1.3) * (0.3 + 0.7 * near);
+          g.drawImage(it.rim[right === c.flip > 0 ? 0 : 1], -c.w / 2, -h / 2, c.w, h);
+        }
+      }
       g.restore();
     });
     g.globalAlpha = 1;
@@ -389,9 +428,11 @@ export function createScene(view, onAsset) {
   }
 
   function drawDragon(g, f) {
+    // Drawn large but soft, so it reads as part of the sky, not over the text.
+    const zk = u * 1.5;
     const y = sy(0.95, f);
     const Ay = v.H * 0.12;
-    if (!seen(y, Ay + 140 * u)) return;
+    if (!seen(y, Ay + 140 * zk)) return;
     const cx = v.W * 0.5 - f.px * 4;
     const cy = y - f.py * 4;
     const Ax = v.W * 0.38;
@@ -402,16 +443,16 @@ export function createScene(view, onAsset) {
       const [px, py] = dragonAt(tt, cx, cy, Ax, Ay);
       const [qx, qy] = dragonAt(tt - 0.02, cx, cy, Ax, Ay);
       const ang = Math.atan2(py - qy, px - qx);
-      const wave = Math.sin(TAU * (f.t / 3.2) - i * 0.45) * 9 * u * (0.3 + i / N);
-      pts.push({ x: px - Math.sin(ang) * wave, y: py + Math.cos(ang) * wave, ang, r: mix(24, 7, i / (N - 1)) * u });
+      const wave = Math.sin(TAU * (f.t / 3.2) - i * 0.45) * 9 * zk * (0.3 + i / N);
+      pts.push({ x: px - Math.sin(ang) * wave, y: py + Math.cos(ang) * wave, ang, r: mix(24, 7, i / (N - 1)) * zk });
     }
-    const a = 0.85 * f.enter;
+    const a = 0.6 * f.enter;
     const [ex, ey] = dragonAt(f.t + 0.35, cx, cy, Ax, Ay);
     const pulse = breathe(f.t, 2);
     g.globalAlpha = a * (0.6 + 0.4 * pulse);
-    drawAt(g, sunGlow, ex, ey, (40 + 16 * pulse) * u);
+    drawAt(g, sunGlow, ex, ey, (40 + 16 * pulse) * zk);
     g.globalAlpha = a;
-    drawAt(g, spark, ex, ey, 16 * u);
+    drawAt(g, spark, ex, ey, 16 * zk);
     // Nebula ribbon mane and body haze.
     for (let i = N - 1; i >= 1; i--) {
       const p = pts[i];
@@ -420,13 +461,13 @@ export function createScene(view, onAsset) {
     }
     [["167,155,230", 6, 0.9], [TEAL, 3, 0.6]].forEach(([rgb, lw, o]) => {
       g.strokeStyle = `rgba(${rgb},0.55)`;
-      g.lineWidth = lw * u;
+      g.lineWidth = lw * zk;
       g.lineCap = "round";
       g.globalAlpha = a;
       g.beginPath();
       for (let i = 1; i < 12; i++) {
         const p = pts[i];
-        const fl = Math.sin((f.t / 1.2) * TAU - i * 0.6) * 4 * u;
+        const fl = Math.sin((f.t / 1.2) * TAU - i * 0.6) * 4 * zk;
         const nx = p.x + Math.sin(p.ang) * (p.r * o + fl);
         const ny = p.y - Math.cos(p.ang) * (p.r * o + fl);
         if (i === 1) g.moveTo(nx, ny);
@@ -462,7 +503,7 @@ export function createScene(view, onAsset) {
     g.translate(h.x, h.y);
     g.rotate(h.ang);
     if (Math.cos(h.ang) < 0) g.scale(1, -1);
-    g.scale(u, u);
+    g.scale(zk, zk);
     g.globalAlpha = a;
     g.strokeStyle = `rgba(${IVORY},0.7)`;
     g.lineWidth = 1.2;
@@ -629,9 +670,11 @@ export function createScene(view, onAsset) {
   // 40 Cosmic spores drifting right and up, pushed along by the solar wind.
   function drawSpores(g, f) {
     const span = v.W + 80;
-    const push = f.t + gustTravel(f.t) * 0.9;
+    const base = f.t + gustTravel(f.t) * 0.9;
     spores.forEach((d) => {
-      const q = wrap(d.x * span + push * d.speed, span);
+      const q0 = wrap(d.x * span + base * d.speed, span);
+      const tl = gustLag(f.t, q0 - 40, v.W);
+      const q = wrap(d.x * span + (f.t + gustTravel(tl) * 0.9) * d.speed, span);
       const x = q - 40 - f.px * 16;
       const y = v.H * d.y - (q / span) * v.H * 0.18 + Math.sin((f.t / 7) * TAU + d.phase) * 10 - f.py * 16;
       g.globalAlpha = f.enter * 0.85 * smooth(0, 60, q) * (1 - smooth(span - 60, span, q));
@@ -666,11 +709,12 @@ export function createScene(view, onAsset) {
     offscreen(g, 1, 0, y0, v.W, v.H - y0, (s) => {
       // Aurora: curtains along the edge of the atmosphere, brighter with
       // each gust of solar wind.
-      const glowK = 0.35 + 0.65 * f.gust;
+
       [["142,195,181", 26, 0], ["167,155,230", 46, 1.7], ["142,195,181", 64, 3.1]].forEach(([rgb, off, ph], i) => {
         s.lineWidth = (14 - i * 3) * u;
         s.lineCap = "round";
         for (let x = 0; x < v.W; x += 12) {
+          const glowK = 0.35 + 0.65 * gust(gustLag(f.t, x, v.W));
           const wv = Math.sin(x * 0.012 + (f.t / 6) * TAU + ph) * 8 + Math.sin(x * 0.031 - (f.t / 4) * TAU) * 4;
           const top = crest(x) - off * u + wv;
           const a = (0.06 + 0.1 * glowK) * (0.6 + 0.4 * Math.sin(x * 0.02 + (f.t / 3) * TAU + ph));
@@ -715,7 +759,7 @@ export function createScene(view, onAsset) {
           s.fill();
           s.restore();
         });
-        const gl = Math.min(1, Math.pow(breathe(f.t, 3.4, c.p), 8) + Math.max(0, gustKick(f.t)) * 0.6);
+        const gl = Math.min(1, Math.pow(breathe(f.t, 3.4, c.p), 8) + Math.max(0, gustKick(gustLag(f.t, gx, v.W))) * 0.6);
         if (gl > 0.03) {
           s.globalAlpha = gl;
           drawAt(s, spark, 0, -t, 16 * u);
@@ -727,7 +771,7 @@ export function createScene(view, onAsset) {
       sprouts.forEach((sp) => {
         const gx = sp.x * v.W;
         const gy = crest(gx) + sp.d * u;
-        const sway = Math.sin((f.t / 3) * TAU - gx * 0.012) * 0.16 * (1 + 1.5 * f.gust);
+        const sway = Math.sin((f.t / 3) * TAU - gx * 0.012) * 0.16 * (1 + 1.5 * gust(gustLag(f.t, gx, v.W)));
         const hh = sp.h * u;
         const tx = gx + Math.sin(sway) * hh;
         const ty = gy - Math.cos(sway) * hh;
@@ -969,6 +1013,214 @@ export function createScene(view, onAsset) {
   }
 
 
+
+  // ---- R2 The Milky Way: a band of star dust laid diagonally across the
+  // sky, turning a little as the page scrolls and breathing over 10 s.
+  function drawMilkyWay(g, f, strength = 1) {
+    const n = use("milkyway", f);
+    if (!n) return;
+    const w = Math.hypot(v.W, v.H) * 1.2;
+    const h = Math.max(v.H * 0.46, 280);
+    const ang = -0.42 + f.s * 0.2;
+    g.globalAlpha = n.k * f.enter * strength * (0.8 + 0.2 * breathe(f.t, 10));
+    g.save();
+    g.translate(v.W * 0.5 - f.px * 3, v.H * 0.48 - f.py * 3);
+    g.rotate(ang);
+    g.drawImage(n.a, -w / 2, -h / 2, w, h);
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  // ---- R4 A quiet meteor shower: four meteors fall from the same radiant,
+  // one every 2.5 s, each in 0.9 s; where each one falls changes every lap.
+  function drawMeteors(g, f) {
+    const yc = sy(3.2, f);
+    if (!seen(yc, v.H * 0.7)) return;
+    const dx = -0.8;
+    const dy = 0.6;
+    for (let i = 0; i < 4; i++) {
+      const off = i * 2.5 + hash(i + 1) * 0.6;
+      const lap = Math.floor((f.t - off) / 10);
+      const k = (f.t - off - lap * 10) / 0.9;
+      if (k < 0 || k > 1) continue;
+      const sx = v.W * (0.3 + 0.65 * hash(i * 7 + lap * 13.1));
+      const sy0 = yc - v.H * 0.35 + v.H * 0.4 * hash(i * 3 + lap * 5.7 + 1);
+      const d = (220 + 120 * hash(i + lap * 2.3)) * u * easeOut(k);
+      const x = sx + dx * d - f.px * 6;
+      const y = sy0 + dy * d - f.py * 6;
+      const fade = Math.sin(Math.PI * k);
+      streak(g, x, y, -dx, -dy, (40 + 130 * fade) * u, 1.4 * u, IVORY, 0.85 * fade * f.enter);
+      g.globalAlpha = fade * f.enter;
+      drawAt(g, softStar, x, y, 14 * u);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // ---- P1 Comet: its head runs a screen-wide figure-eight (10 s a lap); the
+  // straight ion tail always points away from the Dawn Star, and the curved
+  // dust tail bends back along its path.
+  function cometAt(t, cx, cy, Ax, Ay) {
+    const th = (TAU * t) / 10;
+    return [cx - Ax * Math.sin(th), cy + Ay * Math.sin(2 * th)];
+  }
+
+  function drawComet(g, f) {
+    const y = sy(2.7, f);
+    const Ay = v.H * 0.09;
+    if (!seen(y, Ay + 160 * u)) return;
+    const cx = v.W * 0.5 - f.px * 6;
+    const cy = y - f.py * 6;
+    const Ax = v.W * 0.36;
+    const [x, hy] = cometAt(f.t, cx, cy, Ax, Ay);
+    const [px, py] = cometAt(f.t - 0.05, cx, cy, Ax, Ay);
+    let ax = x - sunNow.x;
+    let ay = hy - sunNow.y;
+    const al = Math.hypot(ax, ay) || 1;
+    ax /= al;
+    ay /= al;
+    let vx = px - x;
+    let vy = py - hy;
+    const vl = Math.hypot(vx, vy) || 1;
+    vx /= vl;
+    vy /= vl;
+    const a = f.enter;
+    // Dust tail: warm, curving from anti-star towards the path behind.
+    let tx = x;
+    let ty = hy;
+    for (let j = 1; j <= 14; j++) {
+      const m = 0.15 + j * 0.045;
+      let dx = mix(ax, vx, m);
+      let dy = mix(ay, vy, m);
+      const dl = Math.hypot(dx, dy) || 1;
+      tx += (dx / dl) * 11 * u;
+      ty += (dy / dl) * 11 * u;
+      g.globalAlpha = a * 0.5 * (1 - j / 15);
+      drawAt(g, lampGlow, tx, ty, (10 + j * 2.2) * u);
+    }
+    streak(g, x, hy, ax, ay, 200 * u, 2.4 * u, "190,215,255", 0.7 * a);
+    streak(g, x, hy, ax, ay, 120 * u, 1 * u, "235,242,255", 0.8 * a);
+    const pulse = breathe(f.t, 2);
+    g.globalAlpha = a * (0.5 + 0.3 * pulse);
+    drawAt(g, coldHalo, x, hy, (46 + 10 * pulse) * u);
+    g.globalAlpha = a;
+    drawAt(g, spark, x, hy, 16 * u);
+    g.globalAlpha = 1;
+  }
+
+  // ---- P2 Star whale: swims across the whole sky (one crossing in about
+  // half a minute), a nebula body outlined in constellation lines, rolling
+  // in a 4 s wave; every 8 s it blows a fountain of stars.
+  function drawWhale(g, f) {
+    const zk = u * 1.5;
+    const y0 = sy(3.6, f) + Math.sin((f.t / 9) * TAU) * 14 * zk - f.py * 8;
+    if (!seen(y0, 150 * zk)) return;
+    const len = 270 * zk;
+    const span = v.W + len * 2;
+    const hx = wrap(f.t * (v.W / 26) + span * 0.35, span) - len * 0.6 - f.px * 8;
+    const w = whaleShape(hx, y0, len, zk, f.t);
+    const a = f.enter;
+    // Nebula light inside, a translucent body, then constellation lines.
+    w.spine.forEach((p, i) => {
+      if (i % 2) return;
+      g.globalAlpha = a * 0.3;
+      drawAt(g, i % 6 ? violetGlow : tealGlow, p.x, p.y, p.w * 4.2, p.w * 3.2);
+    });
+    const grad = g.createLinearGradient(0, y0 - 34 * zk, 0, y0 + 40 * zk);
+    grad.addColorStop(0, "rgba(170,170,240,0.34)");
+    grad.addColorStop(0.55, "rgba(110,130,210,0.24)");
+    grad.addColorStop(1, "rgba(90,200,190,0.2)");
+    g.save();
+    g.globalAlpha = a;
+    g.shadowColor = "rgba(150,160,255,0.6)";
+    g.shadowBlur = 18 * zk;
+    g.fillStyle = grad;
+    g.fill(w.path);
+    g.restore();
+    g.globalAlpha = a;
+    g.strokeStyle = `rgba(${IVORY},0.55)`;
+    g.lineWidth = 1.1;
+    g.stroke(w.path);
+    g.strokeStyle = `rgba(${IVORY},0.25)`;
+    w.grooves.forEach(([p, q, r]) => {
+      g.beginPath();
+      g.moveTo(p[0], p[1]);
+      g.quadraticCurveTo(q[0], q[1], r[0], r[1]);
+      g.stroke();
+    });
+    // Stars on the outline twinkle from head to tail.
+    [...w.top.filter((_, i) => i % 4 === 2), ...w.bot.filter((_, i) => i % 5 === 3), ...w.flukeTips, w.finTip].forEach(([x, y], i) => {
+      const tw = Math.pow(breathe(f.t, 2.4, -i * 0.09), 6);
+      g.globalAlpha = a * (0.6 + 0.4 * tw);
+      drawAt(g, softStar, x, y, (10 + 8 * tw) * zk);
+    });
+    g.globalAlpha = a;
+    drawAt(g, spark, w.eye[0], w.eye[1], 13 * zk);
+    // The fountain: six stars rise and arc out, every 8 s.
+    const k = wrap(f.t, 8);
+    if (k < 2.2) {
+      const q = k / 2.2;
+      const [bx, by] = w.blow;
+      for (let j = 0; j < 6; j++) {
+        const s = (j - 2.5) / 2.5;
+        const rise = Math.sin(Math.PI * Math.min(1, q * 1.2)) * 70 * zk;
+        g.globalAlpha = a * bell(q);
+        drawAt(g, softStar, bx + s * 40 * zk * q, by - rise * (1 - Math.abs(s) * 0.3), 10 * zk);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+
+  // ---- P3 Cygnus, the Swan: nine stars and their lines fly home right to
+  // left, the wings beating on a 2.2 s stroke; Albireo at the beak shows its
+  // gold and blue pair.
+  function drawCygnus(g, f) {
+    const y0 = sy(4.5, f) + Math.sin((f.t / 10) * TAU) * 10 * u - f.py * 8;
+    if (!seen(y0, 140 * u)) return;
+    const k = 1.7 * u;
+    const span = v.W + 260 * k;
+    const x0 = v.W + 120 * k - wrap(f.t * (v.W / 22) + span * 0.6, span) - f.px * 8;
+    const flap = Math.sin(TAU * (f.t / 2.2));
+    const wy = 0.6 + 0.4 * flap;
+    const P = {
+      deneb: [52, 0],
+      sadr: [0, 0],
+      eta: [-30, 1],
+      albireo: [-64, -2],
+      delta: [-4, -26 * wy],
+      kappa: [6 - 6 * flap, -54 * wy],
+      gienah: [-4, 26 * wy],
+      zeta: [6 - 6 * flap, 54 * wy],
+    };
+    const at = ([x, y]) => [x0 + x * k, y0 + y * k];
+    const a = f.enter;
+    g.globalAlpha = a * 0.3;
+    drawAt(g, violetGlow, x0, y0, 150 * k, 70 * k);
+    g.strokeStyle = `rgba(${IVORY},0.45)`;
+    g.lineWidth = 1;
+    g.beginPath();
+    [["deneb", "sadr", "eta", "albireo"], ["kappa", "delta", "sadr", "gienah", "zeta"]].forEach((line) =>
+      line.forEach((n, i) => {
+        const [x, y] = at(P[n]);
+        if (i) g.lineTo(x, y);
+        else g.moveTo(x, y);
+      }),
+    );
+    g.globalAlpha = a;
+    g.stroke();
+    Object.entries(P).forEach(([n, pt], i) => {
+      const [x, y] = at(pt);
+      const tw = Math.pow(breathe(f.t, 2.6, i * 0.3), 4);
+      const big = n === "deneb" ? 1.6 : n === "sadr" ? 1.3 : 1;
+      g.globalAlpha = a * (0.7 + 0.3 * tw);
+      drawAt(g, softStar, x, y, (12 + 6 * tw) * big * u);
+    });
+    const [bx, by] = at(P.albireo);
+    g.globalAlpha = a * 0.9;
+    drawAt(g, sunGlow, bx - 2 * u, by, 14 * u);
+    drawAt(g, coldHalo, bx + 3 * u, by + 2 * u, 12 * u);
+    g.globalAlpha = 1;
+  }
+
   // ---- Passes. The backdrop slides in underneath, nearest layer first.
   function back(g, f) {
     prepare(f.cam);
@@ -978,14 +1230,22 @@ export function createScene(view, onAsset) {
     drawBlinkers(g, f);
     drawStar(g, f);
     drawStars(g, f);
+    drawMilkyWay(g, f, 0.6);
     drawNebula(g, f);
   }
 
   function objects(g, f) {
     tick(f);
+    // The Milky Way again, brighter, among the objects: it glows in the open
+    // sky and is dissolved behind the text columns with them.
+    drawMilkyWay(g, f, 0.9);
+    drawMeteors(g, f);
     drawDragon(g, f);
     drawMantas(g, f);
     drawPaperPlane(g, f);
+    drawComet(g, f);
+    drawWhale(g, f);
+    drawCygnus(g, f);
     drawSpores(g, f);
   }
 
