@@ -1,0 +1,152 @@
+/* The collapsible full project archive and its table. */
+
+@layer tokens, base, components, utilities;
+
+@layer components {
+  .archive {
+    margin-top: 48px;
+    border-top: 1px solid var(--line);
+  }
+
+  .archive summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: color var(--fast) var(--ease);
+  }
+
+  .archive summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .archive summary .count {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-right: auto;
+  }
+
+  .archive summary .icon {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+    transition: transform var(--base) var(--ease);
+  }
+
+  .archive[open] summary .icon {
+    transform: rotate(45deg);
+  }
+
+  .archive summary:hover {
+    color: var(--accent);
+  }
+
+  .archive table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  .archive th {
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 12px 16px 12px 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .archive td {
+    padding: 14px 16px 14px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    color: var(--muted);
+  }
+
+  .archive td:first-child {
+    font-variant-numeric: tabular-nums;
+    width: 64px;
+  }
+
+  .archive td:nth-child(2) {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .archive td a {
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: color var(--fast) var(--ease);
+  }
+
+  .archive td a + a {
+    margin-left: 12px;
+  }
+
+  .archive tbody tr {
+    transition: background var(--fast) var(--ease);
+  }
+
+  @media (hover: hover) {
+    .archive tbody tr:hover {
+      background: var(--accent-wash);
+    }
+  }
+
+  .archive th:first-child,
+  .archive td:first-child {
+    padding-left: 8px;
+  }
+
+  .archive td a:hover {
+    color: var(--accent);
+  }
+
+  .archive td a .icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  @media (max-width: 639px) {
+    .archive table {
+      font-size: 13px;
+    }
+
+    .stack thead {
+      display: none;
+    }
+
+    .stack tr {
+      display: grid;
+      padding-block: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stack td {
+      display: flow-root;
+      border: 0;
+      padding: 3px 0;
+      padding-inline-start: 7em;
+      width: auto;
+    }
+
+    .stack td::before {
+      content: attr(data-label);
+      float: inline-start;
+      width: 6.5em;
+      margin-inline-start: -7em;
+      color: var(--muted);
+      font-weight: 400;
+    }
+  }
+}

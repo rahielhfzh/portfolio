@@ -2,6 +2,7 @@
 import serifFont from "../assets/fonts/InstrumentSerif-Regular.ttf?url";
 import Atmosphere from "../components/Atmosphere.astro";
 import Seo from "../components/Seo.astro";
+import boot from "../scripts/boot.js?raw";
 import "../styles/global.css";
 
 const interCss =
@@ -20,22 +21,9 @@ const { title, noindex } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline>
-      document.documentElement.classList.add("js");
-    </script>
-    <script is:inline>
-      try {
-        var t = localStorage.getItem("theme");
-        if (t === "light" || t === "dark") {
-          document.documentElement.dataset.theme = t;
-          document
-            .querySelectorAll('meta[name="theme-color"]')
-            .forEach(function (m) {
-              m.content = t === "dark" ? "#0f1314" : "#f7f7f4";
-            });
-        }
-      } catch (e) {}
-    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script is:inline data-font={interCss} set:html={boot} />
     <Seo title={title} noindex={noindex} />
     <link
       rel="preload"
@@ -43,14 +31,6 @@ const { title, noindex } = Astro.props;
       as="font"
       type="font/ttf"
       crossorigin
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href={interCss}
-      media="print"
-      onload="this.media='all'"
     />
     <noscript>
       <link rel="stylesheet" href={interCss} />

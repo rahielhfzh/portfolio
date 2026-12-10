@@ -2,6 +2,7 @@
 import photo from "../assets/img/profile.jpeg";
 import { profile } from "../lib/content";
 import { Image } from "astro:assets";
+import "../styles/components/portrait.css";
 
 interface Props {
   class?: string;
@@ -23,50 +24,3 @@ const { class: className } = Astro.props;
   />
 </figure>
 
-<style>
-  @layer tokens, base, components, utilities;
-
-  @layer components {
-    .portrait {
-      position: relative;
-      margin: 0;
-      aspect-ratio: 4 / 5;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--surface);
-    }
-
-    .portrait :global(img) {
-      position: absolute;
-      left: -107.69%;
-      top: -47.69%;
-      width: 307.69%;
-      max-width: none;
-      height: auto;
-      display: block;
-    }
-
-    .portrait--header {
-      width: 120px;
-      margin-bottom: 32px;
-    }
-
-    .portrait--about {
-      display: none;
-    }
-
-    @media (min-width: 1024px) {
-      .portrait--header {
-        display: none;
-      }
-    }
-
-    @media (max-width: 639px) {
-      .portrait--header {
-        width: 104px;
-        margin-bottom: 24px;
-      }
-    }
-  }
-</style>

@@ -3,6 +3,7 @@ import { certificateItems } from "../lib/certificates";
 import { withBase } from "../lib/format";
 import Icon from "./Icon.astro";
 import { Image } from "astro:assets";
+import "../styles/components/certificate-teaser.css";
 
 const preview = certificateItems.slice(0, 3);
 const issuers = [...new Set(certificateItems.map((c) => c.issuer))];
@@ -38,107 +39,3 @@ const issuers = [...new Set(certificateItems.map((c) => c.issuer))];
   </span>
 </a>
 
-<style>
-  @layer tokens, base, components, utilities;
-
-  @layer components {
-    .cert-teaser {
-      position: relative;
-      display: grid;
-      grid-template-columns: 200px minmax(0, 1fr);
-      align-items: center;
-      gap: 32px;
-      padding: 24px;
-      border: 1px solid var(--glass-line);
-      border-radius: 12px;
-      background: var(--glass);
-      box-shadow: 0 16px 40px -28px var(--glass-shadow);
-      backdrop-filter: var(--glass-blur);
-      isolation: isolate;
-      transition:
-        border-color var(--base) var(--ease),
-        background var(--base) var(--ease);
-    }
-
-    .cert-teaser:hover {
-      border-color: var(--accent);
-      background: color-mix(in srgb, var(--glass) 70%, var(--surface));
-    }
-
-    .cert-stack {
-      position: relative;
-      display: block;
-      height: 132px;
-    }
-
-    .cert-stack :global(img) {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 150px;
-      height: auto;
-      border: 1px solid var(--line-strong);
-      border-radius: 4px;
-      box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.45);
-      transform: translate(-50%, -50%) rotate(calc((var(--i) - 1) * -6deg))
-        translateX(calc((var(--i) - 1) * -10px));
-      transition: transform 500ms var(--ease);
-    }
-
-    .cert-stack :global(img):first-child {
-      z-index: 2;
-    }
-
-    .cert-stack :global(img):nth-child(2) {
-      z-index: 1;
-    }
-
-    .cert-teaser:hover .cert-stack :global(img) {
-      transform: translate(-50%, calc(-50% - 4px))
-        rotate(calc((var(--i) - 1) * -10deg))
-        translateX(calc((var(--i) - 1) * -26px));
-    }
-
-    .cert-teaser-body {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .cert-teaser-body .meta {
-      margin: 0;
-    }
-
-    .cert-teaser-title {
-      font: 400 26px/1.15 var(--serif);
-      color: var(--ink);
-      text-wrap: balance;
-      transition: color var(--fast) var(--ease);
-    }
-
-    .cert-teaser-title :global(.icon) {
-      display: inline-block;
-      vertical-align: -1px;
-      margin-left: 6px;
-      width: 16px;
-      height: 16px;
-      transition: transform var(--base) var(--ease);
-    }
-
-    .cert-teaser:hover .cert-teaser-title {
-      color: var(--accent);
-    }
-
-    .cert-teaser:hover .cert-teaser-title :global(.icon) {
-      transform: translateX(4px);
-    }
-
-    @media (max-width: 639px) {
-      .cert-teaser {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 20px;
-        padding: 20px;
-      }
-    }
-  }
-</style>

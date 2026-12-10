@@ -1,0 +1,63 @@
+/* Technology tags under entries; pressing one filters the page. */
+
+@layer tokens, base, components, utilities;
+
+@layer components {
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .tags li {
+    flex-grow: 1;
+  }
+
+  /* Takes the spare room of the last row, so only full rows are justified. */
+  .tags::after {
+    content: "";
+    flex-grow: 999;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 28px;
+    padding: 0 10px;
+    margin: 0;
+    border: 1px solid var(--tag-line);
+    border-radius: 6px;
+    background: var(--tag-fill);
+    font: 500 13px/1 var(--sans);
+    color: var(--ink-2);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--fast) var(--ease),
+      background var(--fast) var(--ease),
+      border-color var(--fast) var(--ease),
+      transform var(--fast) var(--ease);
+  }
+
+  .tag:hover {
+    color: var(--ink);
+    border-color: var(--accent);
+    background: var(--accent-wash);
+  }
+
+  .tag[aria-pressed="true"],
+  .tag.is-hit {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-wash);
+  }
+
+  .tag:is(.is-pressed, :active) {
+    color: var(--ink);
+    border-color: var(--accent);
+    transform: scale(0.96);
+  }
+}
