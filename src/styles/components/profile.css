@@ -1,13 +1,13 @@
 @layer components {
   .name {
-    font: 400 clamp(48px, 5.2vw, 72px)/1 var(--serif);
+    font: 400 var(--fs-display)/1 var(--serif);
     letter-spacing: -0.01em;
     color: var(--ink);
     text-wrap: balance;
   }
 
   .role {
-    font: 500 18px/1.4 var(--sans);
+    font: 500 var(--fs-xl)/1.4 var(--sans);
     color: var(--ink);
     margin: 16px 0 0;
   }
@@ -22,7 +22,7 @@
     align-items: center;
     gap: 10px;
     margin: 24px 0 0;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     line-height: 1.5;
     color: var(--muted);
   }
@@ -90,12 +90,6 @@
     100% {
       transform: scale(2.8);
       opacity: 0;
-    }
-  }
-
-  @media (max-width: 1023px) {
-    .name {
-      font-size: clamp(44px, 8vw, 60px);
     }
   }
 }

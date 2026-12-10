@@ -13,7 +13,7 @@
     background: none;
     cursor: pointer;
     gap: 6px;
-    font: 500 14px/1 var(--sans);
+    font: 500 var(--fs-sm)/1 var(--sans);
     color: var(--ink);
     transition: color var(--fast) var(--ease);
   }
@@ -74,7 +74,7 @@
   .theme-toggle--foot {
     min-height: 32px;
     margin-left: 20px;
-    font-size: 13px;
+    font-size: var(--fs-xs);
   }
 
   .theme-toggle--foot .icon {

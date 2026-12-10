@@ -4,7 +4,7 @@
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--ink);
     transition: color var(--fast) var(--ease);

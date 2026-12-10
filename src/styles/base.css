@@ -14,7 +14,7 @@
     margin: 0;
     background: var(--bg);
     color: var(--ink-2);
-    font: 400 16px/1.65 var(--sans);
+    font: 400 var(--fs-base)/1.65 var(--sans);
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;

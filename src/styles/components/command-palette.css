@@ -35,7 +35,7 @@
     border: 0;
     outline: 0;
     background: none;
-    font: 400 16px/1 var(--sans);
+    font: 400 var(--fs-base)/1 var(--sans);
     color: var(--ink);
   }
 
@@ -58,7 +58,7 @@
     padding: 0 12px;
     border-radius: 4px;
     cursor: pointer;
-    font-size: 15px;
+    font-size: var(--fs-md);
     color: var(--ink-2);
   }
 
@@ -72,14 +72,14 @@
   }
 
   .palette-group {
-    font-size: 13px;
+    font-size: var(--fs-xs);
     color: var(--muted);
   }
 
   .palette-empty {
     margin: 0;
     padding: 16px 20px 20px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--muted);
   }
 }

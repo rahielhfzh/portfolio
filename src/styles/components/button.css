@@ -18,7 +18,7 @@
     border: 1px solid var(--ink);
     background: var(--ink);
     color: var(--bg);
-    font-size: 15px;
+    font-size: var(--fs-md);
     font-weight: 500;
     transition:
       background var(--fast) var(--ease),
@@ -64,7 +64,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--muted);
     margin-top: 16px;
   }
@@ -80,7 +80,7 @@
     border: 0;
     background: none;
     cursor: pointer;
-    font: 500 13px/1 var(--sans);
+    font: 500 var(--fs-xs)/1 var(--sans);
     color: var(--ink);
     transition: color var(--fast) var(--ease);
   }
@@ -127,7 +127,7 @@
     padding: 0 5px;
     border: 1px solid var(--line-strong);
     border-radius: 4px;
-    font: 500 12px/1 var(--sans);
+    font: 500 var(--fs-2xs)/1 var(--sans);
     color: var(--muted);
   }
 

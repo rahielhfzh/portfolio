@@ -8,7 +8,7 @@
     align-items: center;
     gap: 14px;
     height: 40px;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--muted);
     transition: color var(--fast) var(--ease);
@@ -164,7 +164,7 @@
       display: flex;
       align-items: center;
       height: 52px;
-      font-size: 14px;
+      font-size: var(--fs-sm);
       font-weight: 500;
       color: var(--muted);
       border-bottom: 1px solid transparent;

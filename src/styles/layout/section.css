@@ -5,7 +5,7 @@
   }
 
   .h2 {
-    font: 400 36px/1.1 var(--serif);
+    font: 400 var(--fs-h2)/1.1 var(--serif);
     letter-spacing: -0.005em;
     color: var(--ink);
     margin: 0 0 40px;
@@ -13,7 +13,9 @@
   }
 
   .h3 {
-    font: 500 14px/1.4 var(--sans);
+    font: 500 var(--fs-2xs)/1.4 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--muted);
     margin: 48px 0 0;
   }
@@ -23,7 +25,7 @@
   }
 
   .lead {
-    font-size: 18px;
+    font-size: var(--fs-lead);
     line-height: 1.6;
   }
 
@@ -34,10 +36,23 @@
   .pts li {
     text-align: justify;
     text-justify: inter-word;
-    hyphens: manual;
-    -webkit-hyphens: manual;
+    /* Justified text needs hyphenation at every width, or narrow columns
+       (the sidebar intro, phones) open wide gaps between words. Long words
+       only, at most two hyphenated lines in a row; names stay whole. */
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+    -webkit-hyphenate-limit-before: 3;
+    -webkit-hyphenate-limit-after: 3;
+    -webkit-hyphenate-limit-lines: 2;
+    hyphenate-limit-lines: 2;
     overflow-wrap: break-word;
     word-spacing: -0.06em;
+  }
+
+  :is(.intro, .section > p, .desc, .pts li) :is(strong, em) {
+    hyphens: manual;
+    -webkit-hyphens: manual;
   }
 
   @media (max-width: 639px) {
@@ -46,19 +61,7 @@
     .section > p,
     .desc,
     .pts li {
-      hyphens: auto;
-      -webkit-hyphens: auto;
-      hyphenate-limit-chars: 7 3 3;
-      -webkit-hyphenate-limit-before: 3;
-      -webkit-hyphenate-limit-after: 3;
-      -webkit-hyphenate-limit-lines: 2;
-      hyphenate-limit-lines: 2;
       word-spacing: -0.04em;
-    }
-
-    :is(.intro, .section > p, .desc, .pts li) :is(strong, em) {
-      hyphens: manual;
-      -webkit-hyphens: manual;
     }
   }
 
@@ -71,16 +74,11 @@
 
   @media (max-width: 639px) {
     .h2 {
-      font-size: 30px;
       margin-bottom: 32px;
     }
 
     .section {
       margin-bottom: 72px;
-    }
-
-    .lead {
-      font-size: 17px;
     }
   }
 }

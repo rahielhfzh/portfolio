@@ -101,7 +101,7 @@
   }
 
   .cert-title {
-    font: 500 15px/1.45 var(--sans);
+    font: 500 var(--fs-md)/1.45 var(--sans);
     color: var(--ink);
     text-wrap: pretty;
     transition: color var(--fast) var(--ease);
@@ -111,7 +111,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 13px;
+    font-size: var(--fs-xs);
     color: var(--muted);
     transition: color var(--fast) var(--ease);
   }
@@ -371,7 +371,7 @@
   }
 
   .viewer-title {
-    font: 400 24px/1.2 var(--serif);
+    font: 400 var(--fs-h4)/1.2 var(--serif);
     color: var(--ink);
     text-wrap: balance;
   }
@@ -388,10 +388,6 @@
 
     .viewer-figure {
       padding: 12px 12px 0;
-    }
-
-    .viewer-title {
-      font-size: 20px;
     }
   }
 }

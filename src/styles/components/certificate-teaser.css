@@ -72,7 +72,7 @@
   }
 
   .cert-teaser-title {
-    font: 400 26px/1.15 var(--serif);
+    font: 400 var(--fs-h3)/1.15 var(--serif);
     color: var(--ink);
     text-wrap: balance;
     transition: color var(--fast) var(--ease);

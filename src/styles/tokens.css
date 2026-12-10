@@ -54,6 +54,23 @@
       "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
       sans-serif;
 
+    /* Type scale. Instrument Serif carries the display steps, which grow
+       smoothly with the viewport (375px to 1024px or 1440px, never shrinking
+       as the screen widens); Inter carries everything else in fixed steps,
+       each with one job. */
+    --fs-display: clamp(44px, 34.1px + 2.63vw, 72px); /* page name */
+    --fs-h2: clamp(30px, 26.5px + 0.925vw, 36px); /* section headings, figures */
+    --fs-h3: clamp(22px, 19.7px + 0.62vw, 26px); /* serif card titles */
+    --fs-h4: clamp(20px, 17.7px + 0.62vw, 24px); /* viewer title */
+    --fs-lead: clamp(17px, 16.4px + 0.155vw, 18px); /* opening paragraphs */
+    --fs-xl: 18px; /* role line */
+    --fs-lg: 17px; /* entry titles */
+    --fs-base: 16px; /* body text */
+    --fs-md: 15px; /* controls and lists: buttons, skills, card titles */
+    --fs-sm: 14px; /* navigation, links, meta, labels */
+    --fs-xs: 13px; /* dates, tags, captions, footer */
+    --fs-2xs: 12px; /* badges, keycaps, eyebrow labels */
+
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     --fast: 160ms;
     --base: 200ms;

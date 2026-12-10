@@ -1,4 +1,3 @@
-/* Lowest priority first. A component's own <style> joins "components". */
 @layer tokens, base, components, utilities;
 
 @import "./tokens.css";

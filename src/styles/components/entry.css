@@ -20,7 +20,7 @@
 
   .when {
     margin: 0 0 4px;
-    font-size: 13px;
+    font-size: var(--fs-xs);
     line-height: 24px;
     font-weight: 500;
     color: var(--muted);
@@ -54,7 +54,7 @@
   }
 
   .ttl {
-    font: 500 17px/24px var(--sans);
+    font: 500 var(--fs-lg)/24px var(--sans);
     color: var(--ink);
     display: flex;
     flex-wrap: wrap;
@@ -79,7 +79,7 @@
   }
 
   .meta {
-    font-size: 14px;
+    font-size: var(--fs-sm);
     line-height: 1.5;
     color: var(--muted);
     margin: 4px 0 0;
@@ -115,7 +115,7 @@
   }
 
   .badge {
-    font: 500 12px/1 var(--sans);
+    font: 500 var(--fs-2xs)/1 var(--sans);
     color: var(--accent);
     border: 1px solid currentColor;
     border-radius: 999px;
@@ -145,7 +145,7 @@
     border: 0;
     background: none;
     cursor: pointer;
-    font: 500 14px/1 var(--sans);
+    font: 500 var(--fs-sm)/1 var(--sans);
     color: var(--ink);
     transition: color var(--fast) var(--ease);
   }

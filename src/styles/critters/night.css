@@ -396,7 +396,7 @@
   border-radius: 4px;
   background: rgba(15, 19, 20, 0.6);
   color: #8ec3b5;
-  font: 700 10px/1 var(--sans);
+  font: 500 10px/1 var(--sans);
   letter-spacing: 0.08em;
   white-space: nowrap;
   opacity: 0;

@@ -51,7 +51,7 @@
   }
 
   .skill dt {
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--ink);
     line-height: 24px;
@@ -65,7 +65,7 @@
     column-gap: var(--gap);
     overflow-x: clip;
     margin: 0;
-    font-size: 15px;
+    font-size: var(--fs-md);
     line-height: 24px;
     color: var(--ink-2);
   }

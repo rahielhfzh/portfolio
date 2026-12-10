@@ -9,7 +9,7 @@
   }
 
   .figures dt {
-    font: 400 36px/1 var(--serif);
+    font: 400 var(--fs-h2)/1 var(--serif);
     color: var(--ink);
     letter-spacing: -0.005em;
     font-variant-numeric: tabular-nums;
@@ -51,7 +51,7 @@
 
   .figures dd {
     margin: 12px 0 0;
-    font-size: 13px;
+    font-size: var(--fs-xs);
     line-height: 1.5;
     color: var(--muted);
   }
@@ -61,10 +61,6 @@
       gap: 16px;
       margin-top: 32px;
       padding-top: 24px;
-    }
-
-    .figures dt {
-      font-size: 30px;
     }
   }
 }

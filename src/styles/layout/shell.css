@@ -8,7 +8,7 @@
     border-radius: 8px;
     background: var(--ink);
     color: var(--bg);
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 500;
   }
 
@@ -52,7 +52,7 @@
   .foot {
     border-top: 1px solid var(--line);
     padding-top: 24px;
-    font-size: 13px;
+    font-size: var(--fs-xs);
     line-height: 1.6;
     color: var(--muted);
   }
