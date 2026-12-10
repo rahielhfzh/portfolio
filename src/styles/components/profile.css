@@ -1,6 +1,3 @@
-/* The introduction: name, role, intro, the current-status line, and the
-   About section's desktop layout. */
-
 @layer components {
   .name {
     font: 400 clamp(48px, 5.2vw, 72px)/1 var(--serif);

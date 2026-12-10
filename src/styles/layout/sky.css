@@ -1,6 +1,3 @@
-/* The animated sky behind the page (scripts/sky): its two scenes, the
-   theme crossfade, view transitions and the grain over it. */
-
 @layer components {
   body {
     position: relative;
@@ -36,9 +33,7 @@
     opacity: 1;
   }
 
-  /* The sky moves through the morning (or towards dawn) as the page is
-     read: a second gradient fades in with the scroll (--sky-late, 0..1, set
-     by the sky loop). Opacity only, so it costs the compositor nothing. */
+  /* --sky-late (0..1) is set by the sky loop. */
   .sky-late {
     position: absolute;
     inset: 0;

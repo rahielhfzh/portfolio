@@ -1,5 +1,4 @@
-/* Shared pressed states. .is-pressed comes from touch (main.js), :active
-   from a mouse. Loaded after every component so it wins on equal terms. */
+/* .is-pressed comes from touch (main.js). Must load after every component. */
 
 @layer components {
   :is(.link, .copy, .more-toggle, .palette-open, .ttl a):is(

@@ -1,6 +1,3 @@
-/* The two bars fixed at the bottom: the active technology filter and the
-   toast. */
-
 @layer components {
   .tech-bar,
   .toast {

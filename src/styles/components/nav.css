@@ -1,6 +1,3 @@
-/* Section navigation: the sidebar list with its trail, and the bar that
-   replaces it on smaller screens. */
-
 @layer components {
   .nav {
     margin-top: 64px;

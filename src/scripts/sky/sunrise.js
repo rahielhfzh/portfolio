@@ -1,16 +1,4 @@
-// Sunrise: a calm morning sky behind the page. Only the backdrop moves: a
-// pink-gold veil, drifting clouds, light dust, twinkling motes and the sun,
-// which climbs as the page scrolls, plus a few things that roam the whole
-// sky: a cloud dragon, a murmuration, a paper plane and dandelion seeds.
-// At the foot of the page a closing ridge keeps watch over the "Send an
-// email" button: a postal fox waits by its mailbox among trees and flowers.
-// Reactions read f.live and f.btn (email button).
-// Further down the page a silk ribbon rides the breeze, a cloud whale swims
-// across, a faint rainbow blooms once the sun is high and a skein of cranes
-// flies home. High cirrus drifts behind it all, the clouds catch the sun on
-// the side that faces it, and each gust sweeps across from left to right.
-// Every loop is a pure function of the scene clock. Each object has a twin in
-// the midnight sky (midnight.js) with the same place, size and rhythm.
+// Twin of midnight.js: each object keeps the same place, size and rhythm.
 import {
   TAU,
   bell,
@@ -64,9 +52,7 @@ const GOLD = "#e9b45a";
 const PINK = "#f2a7b8";
 const TEAL = "#2b6a5b";
 
-// Ridge trees' crowns (offset, radius in tree heights, colour), the dawn
-// shaft layers' periods, and the two cirrus layers (height, scale, alpha,
-// speed).
+// CIRRUS: height, scale, alpha, speed.
 const TREE_CROWN = [
   [0, -0.78, 0.36, "#8cc470"],
   [-0.22, -0.6, 0.27, "#7fb36a"],
@@ -80,11 +66,10 @@ const CIRRUS = [
   [0.42, 0.7, 0.35, 1.8],
 ];
 
-// The three halo rings: radius (in R) and seconds per turn.
+// Radius (in R) and seconds per turn.
 const RING_K = [1.75, 2.6, 3.7];
 const RING_P = [8, 9, 10];
 
-// A filled triangle (the paper plane's folds).
 function tri(g, color, x0, y0, x1, y1, x2, y2) {
   g.fillStyle = color;
   g.beginPath();
@@ -94,14 +79,12 @@ function tri(g, color, x0, y0, x1, y1, x2, y2) {
   g.fill();
 }
 
-// Where a path helper (dragonAt, planeAt, ...) puts its point: a typed pair,
-// so asking for a point allocates nothing.
+// Path helpers write their point here, so asking for one allocates nothing.
 const AT = new Float64Array(2);
 
-// How much of the sun's core (halos, rings, disc) is dissolved, evenly.
+// How much of the core is dissolved, so text over it stays readable.
 const CORE_VEIL = 0.25;
 
-// Neck mane and tail tuft colours, alternating.
 const HAIR = [GOLD, PINK];
 const CORAL = "#e58f6a";
 const SKY = "#5f86a8";
@@ -154,9 +137,7 @@ export function createScene(view, onAsset) {
     [1, 0],
   ]);
 
-  // Responses to taps, holds and the mouse (input.js): a fixed pool drawn
-  // in the front pass with sprites from this list (by index), never brighter
-  // than half, so a response never covers the text.
+  // Indexed by the pool; capped at half alpha, so a response never covers text.
   const FX = [spark, mote, goldGlow, pinkGlow, haloSoft];
   const fx = createFx(view.desk ? 48 : 24, FX, 0.5);
 
@@ -179,7 +160,7 @@ export function createScene(view, onAsset) {
   [0, 1, 2].forEach((i) =>
     texture(`cloud-${i}`).then(
       (img) => {
-        // R5: a warm rim for each side, chosen by where the sun is.
+        // One rim per side, chosen by where the light is.
         clouds[i] = {
           img,
           rim: [
@@ -194,7 +175,6 @@ export function createScene(view, onAsset) {
     ),
   );
 
-  // R2: high cirrus, seamless left to right.
   let cirrus = null;
   texture("cirrus").then(
     (img) => {
@@ -204,8 +184,7 @@ export function createScene(view, onAsset) {
     () => {},
   );
 
-  // The sun's core and the closing ridge are composed on their own canvases
-  // in painter's order, then laid down as one image.
+  // Composed in painter's order on their own canvases, then laid as one image.
   const scratch = [makeCanvas(2, 2), makeCanvas(2, 2)];
 
   let v = view;
@@ -219,8 +198,7 @@ export function createScene(view, onAsset) {
   let ridge = null;
   let sunNow = { x: 0, y: 0, R: 60 };
 
-  // The closing scene reacts to the email button, so it keeps a little state;
-  // everything else is a pure function of the clock.
+  // State for the email button only; the rest is a pure function of the clock.
   let lastT = null;
   let foxT = 0;
 
@@ -271,7 +249,7 @@ export function createScene(view, onAsset) {
         kind: i % 3,
         flip: r() < 0.5 ? -1 : 1,
         phase: r() * TAU,
-        // Pushed by taps, breath and the mouse (react.js); where last drawn.
+        // Offsets from input (react.js), and where last drawn.
         ox: 0,
         oy: 0,
         ovx: 0,
@@ -334,7 +312,7 @@ export function createScene(view, onAsset) {
     return c;
   }
 
-  // The closing ridge (28): same arc as the midnight limb, in morning green.
+  // Same arc as the midnight limb.
   function paintRidge() {
     const h = v.H * 0.62;
     const c = makeCanvas(v.W / 2, h / 2);
@@ -368,7 +346,6 @@ export function createScene(view, onAsset) {
     g.stroke();
     g.restore();
 
-    // A low fence along the crest.
     const crest = (x) => cy - Math.sqrt(Math.max(0, R * R - (x - cx) ** 2));
     g.strokeStyle = "rgba(154,115,80,0.5)";
     g.lineWidth = 2;
@@ -414,7 +391,6 @@ export function createScene(view, onAsset) {
     g.drawImage(c, 0, 0, cw, ch, x0, y0, w, h);
   }
 
-  // ---- 1 Light dust, three layers.
   function drawDust(g, f) {
     g.globalAlpha = f.enter;
     for (let n = 0; n < dust.length; n++) {
@@ -430,8 +406,6 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // ---- 2 Twinkling light motes: sine-squared, bigger when bright, drifting
-  // up 4–10 px/s and swaying over 6 s (twin of midnight 2).
   function drawTwinkles(g, f) {
     for (let n = 0; n < twinkles.length; n++) {
       const m = twinkles[n];
@@ -451,7 +425,6 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // ---- 3 Dawn veil: a pink-gold wash that sways and rises with the page.
   function drawVeil(g, f) {
     const w = Math.max(v.W * 1.25, v.H * 1.5);
     const h = v.H * 1.9;
@@ -469,7 +442,6 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // ---- 4 Breathing clouds, pushed by the breeze.
   function drawClouds(g, f, from, to) {
     const base = f.t + gustTravel(f.t) * 1.2;
     const lit = v.desk ? 0.45 * (0.55 + 0.45 * (1 - smooth(0, 0.8, f.s))) : 0;
@@ -488,7 +460,7 @@ export function createScene(view, onAsset) {
 
       const span = v.W + c.w * 2;
 
-      // R3: the gust reaches each cloud when the travelling front gets there.
+      // The gust arrives when its travelling front does.
       const x0 = wrap(c.x * span + base * c.speed, span) - c.w;
       const tl = gustLag(f.t, x0, v.W);
 
@@ -508,7 +480,6 @@ export function createScene(view, onAsset) {
       g.scale(c.flip * breath * (1 + 0.04 * gust(tl)), 1);
       g.drawImage(it.img, -c.w / 2, -h / 2, c.w, h);
 
-      // R5: the side facing the sun is lit, more strongly near it.
       if (lit > 0) {
         const near =
           1 -
@@ -518,7 +489,6 @@ export function createScene(view, onAsset) {
             norm(x - sunNow.x, y - sunNow.y),
           );
 
-        // A tap on the sun sends a wave of light out across the rims.
         const wave = star.ring >= 0 ? sunWave(x, y) : 0;
         if (near > 0.02 || wave > 0.02) {
           const right = sunNow.x > x;
@@ -541,7 +511,6 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // ---- 5–7 The sun, its halo rings and rays. Back pass: top layer first.
   function sunPos(f) {
     const R = v.desk ? clamp(v.H * 0.09, 58, 92) : clamp(v.W * 0.13, 44, 76);
     const x = v.gapX - f.px * 6;
@@ -561,10 +530,7 @@ export function createScene(view, onAsset) {
     const warm = 1 - smooth(0, 0.8, f.s);
     const big = Math.max(v.W, v.H);
 
-    // The core (the 7R and 3.6R halos, the three rings and the disc) is painted
-    // apart and dissolved evenly by CORE_VEIL, so text over it stays readable
-    // and the glow has no edge at the text columns; it still sits in
-    // the back pass, behind the landscape.
+    // Painted apart, so text stays readable and the glow shows no edge.
     const reach = R * 3.8;
     const x0 = Math.max(0, Math.floor(x - reach));
     const y0 = Math.max(0, Math.floor(y - reach));
@@ -612,15 +578,13 @@ export function createScene(view, onAsset) {
       s.globalAlpha = f.enter;
       drawAt(s, disc, x, y, R * 2.14);
 
-      // Dimmed evenly, so the glow fades out round instead of being cut
-      // off in straight lines at the edges of the text columns.
+      // Dimmed evenly, so the glow fades out round, not in straight lines.
       s.globalCompositeOperation = "destination-out";
       s.globalAlpha = CORE_VEIL;
       s.fillStyle = "#000";
       s.fillRect(0, 0, v.W, v.H);
     });
 
-    // A tap sweeps the rays round and brightens them.
     const glare = star.kick;
     g.globalAlpha = glare
       ? Math.min(1, f.enter * 0.5 * (1 + 0.5 * glare))
@@ -644,24 +608,17 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // ---- Sky wanderers (veiled evenly across the screen).
-
-  // 31 Cloud dragon: a body of 20 cloud puffs follows the head along a
-  // screen-wide figure-eight (10 s a lap), chasing a glowing pearl; a wave
-  // runs down the body, whiskers and mane trail behind, scales glint in turn.
-  // Where the dragon's path is at time t, written to AT.
+  // Path at time t, written to AT.
   function dragonAt(t, cx, cy, Ax, Ay) {
     const th = (TAU * t) / 10;
     AT[0] = cx + Ax * Math.sin(th);
     AT[1] = cy + Ay * Math.sin(2 * th);
   }
 
-  // The spine's samples, reused every frame.
+  // Reused every frame.
   const spine = [];
 
   function drawDragon(g, f) {
-    // Cloud dragon: a pearl-white serpent with a peach belly, gold crest and
-    // antlers, pink mane, chasing its pearl. Drawn large but soft.
     const zk = u * 1.5;
     const y = sy(0.95, f);
     const Ay = v.H * 0.12;
@@ -671,8 +628,6 @@ export function createScene(view, onAsset) {
     const cy = y - f.py * 4;
     const Ax = v.W * 0.38;
 
-    // 40 spine samples trail the head by 1.95 s along its path, with a
-    // serpentine wave travelling down the body.
     const N = 36;
 
     // Its path runs on its own clock, sped ahead by a sprint (react.js).
@@ -719,7 +674,6 @@ export function createScene(view, onAsset) {
     const hs = h.side >= 0 ? Math.max(0.3, h.side) : Math.min(-0.3, h.side);
     const jaw = 0.06 + 0.06 * breathe(f.t, 3);
 
-    // The head turns a little toward a cursor that comes near.
     const hx = h.x + h.tx * R * 0.25;
     const hy = h.y + h.ty * R * 0.25;
     dragonGaze(dm, f, hx, hy, h.ang, 220 * u);
@@ -744,8 +698,6 @@ export function createScene(view, onAsset) {
     g.lineCap = "round";
     g.lineJoin = "round";
 
-    // The pearl it chases.
-    // The pearl brightens for a near cursor (hover) or a tap.
     const glowUp = 0.3 * dm.near + 0.6 * dm.flash;
     g.globalAlpha = glowUp
       ? Math.min(1, a * (0.6 + 0.4 * pulse) * (1 + glowUp))
@@ -754,7 +706,6 @@ export function createScene(view, onAsset) {
     g.globalAlpha = a;
     drawAt(g, spark, ex, ey, 16 * zk);
 
-    // Cloud wisps shed from the tail.
     for (let i = 0; i < 4; i++) {
       const p = spine[N - 1 - i * 4];
       g.globalAlpha = a * 0.5 * (1 - i * 0.2);
@@ -769,7 +720,6 @@ export function createScene(view, onAsset) {
       );
     }
 
-    // Mane behind the head.
     inHead();
     for (let k = 0; k < hp.maneRoots.length; k++) {
       g.strokeStyle = k % 2 ? PINK : GOLD;
@@ -782,7 +732,6 @@ export function createScene(view, onAsset) {
     }
     g.restore();
 
-    // Neck mane and tail tuft, behind the body.
     for (let i = 0; i < d.mane.length + d.tailFan.length; i++) {
       const tail = i >= d.mane.length;
       g.strokeStyle = HAIR[(tail ? i - d.mane.length + 1 : i) % 2];
@@ -791,7 +740,6 @@ export function createScene(view, onAsset) {
       strokeStrand(g, tail ? d.tailFan[i - d.mane.length] : d.mane[i]);
     }
 
-    // Body with a warm halo, crest, belly band and scales, a sheen.
     g.save();
     g.globalAlpha = a;
     g.shadowColor = "rgba(255,240,222,0.95)";
@@ -829,7 +777,6 @@ export function createScene(view, onAsset) {
     g.lineWidth = 0.9;
     g.stroke(d.body);
 
-    // Legs over the body edge.
     g.globalAlpha = a;
     paintLeg(
       g,
@@ -851,7 +798,6 @@ export function createScene(view, onAsset) {
       zk,
     );
 
-    // Head: antlers, skull, jaw, brow, eye, fangs, whiskers.
     inHead();
     {
       g.globalAlpha = a;
@@ -918,7 +864,7 @@ export function createScene(view, onAsset) {
     }
     g.restore();
 
-    // Where it is now, for taps and its breath.
+    // Read by taps and the breath.
     dm.seen = true;
     dm.hx = hx;
     dm.hy = hy;
@@ -931,8 +877,7 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // 38 A murmuration: 24 birds morph from V to circle to spiral to wave and
-  // back within 10 s, flapping and gliding in turn.
+  // V, circle, spiral, wave.
   const FORM = (n, i, t) => {
     if (n === 0) {
       const row = (i + 1) >> 1;
@@ -987,8 +932,6 @@ export function createScene(view, onAsset) {
       const x = cx + mix(ax, bx, m) * u * dir + Math.sin(f.t * 0.7 + i) * 3;
       const by2 = cy + mix(ay, by, m) * u + Math.sin(f.t * 0.9 + i * 2) * 3;
 
-      // Hover: shy of a cursor that comes near; a tap scatters them
-      // (react.js).
       const b = fm.birds[i];
       flockShy(b, x + b.ox, by2 + b.oy, f, 110 * u);
       b.sx = x + b.ox;
@@ -1019,7 +962,7 @@ export function createScene(view, onAsset) {
     g.stroke();
   }
 
-  // 39 Paper plane on a figure-eight (8 s a lap) with one loop per lap.
+  // Figure-eight (8 s a lap) with one loop per lap, written to AT.
   function planeAt(t, cx, cy, Ax, Ay) {
     const fr = frac(t / 8);
     const th = TAU * fr;
@@ -1075,7 +1018,6 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // 40 Dandelion seeds drifting right and up, pushed along by the breeze.
   function drawSeeds(g, f) {
     const span = v.W + 80;
     const base = f.t + gustTravel(f.t) * 0.9;
@@ -1110,8 +1052,7 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // The fox advances its own clock by the scene clock's step, pausing while
-  // the email button is on screen.
+  // The fox's own clock pauses while the email button is on screen.
   function tick(f) {
     stir = react(f);
     const dt = lastT === null ? 0 : clamp(f.t - lastT, 0, 0.1);
@@ -1119,14 +1060,7 @@ export function createScene(view, onAsset) {
     foxT += dt * (1 - f.live);
   }
 
-  // ---- The closing ridge at the foot of the page.
-
-  // ---- 28 + 29 The closing ridge with its dawn rays (three layers on 6, 4
-  // and 3 s, widening in the breeze), its mailbox (an idle roof lamp breathes
-  // every 1.6 s) and the postal fox: it sniffs every 8 s with a dust puff and,
-  // while the button is live, sits and waves the letter twice per 1.6 s.
-  // A shaft's gradient depends only on its layer's length, so each layer's
-  // is made once per size instead of for every shaft on every frame.
+  // Depends only on the layer's length: made once per size, not every frame.
   const rayGrads = [null, null, null];
   const rayLens = [0, 0, 0];
 
@@ -1164,8 +1098,6 @@ export function createScene(view, onAsset) {
         drawAt(s, haloSoft, mx, crest(mx) - 4 + i * 12, v.W * 0.45, 30);
       }
 
-      // Dawn rays: three layers of light shafts over the crest fanning on
-      // 6, 4 and 3 s, widening in each gust.
       for (let L = 0; L < 3; L++) {
         const period = RAY_PERIOD[L];
         for (let i = 0; i < 5; i++) {
@@ -1253,7 +1185,7 @@ export function createScene(view, onAsset) {
   }
 
   function drawMailbox(s, f, crest) {
-    // On desktops it stands in the right margin, clear of the text column.
+    // Desktop: in the right margin, clear of the text column.
     const x = v.desk ? v.right + (v.W - v.right) / 2 : v.W * 0.18;
     const gy = crest(x) + 12 * u;
     s.save();
@@ -1274,7 +1206,6 @@ export function createScene(view, onAsset) {
     s.lineTo(4, -39);
     s.stroke();
 
-    // Idle lamp on the roof, breathing every 1.6 s until the flag goes up.
     const idle = (1 - f.live) * (0.35 + 0.55 * breathe(f.t, 1.6));
     s.globalAlpha = idle;
     drawAt(s, haloWarm, 0, -48, 12 + 12 * idle);
@@ -1472,7 +1403,6 @@ export function createScene(view, onAsset) {
     s.arc(1, -9, 1, 0, TAU);
     s.fill();
     if (sit > 0.05) {
-      // The letter is waved twice in every 1.6 s.
       const wq = wrap(f.t, 1.6) / 1.6;
       const wave = Math.max(bell(wq / 0.22), bell((wq - 0.3) / 0.22));
       s.save();
@@ -1499,7 +1429,6 @@ export function createScene(view, onAsset) {
     }
     s.restore();
 
-    // Sniffing kicks up a small dust puff at the nose.
     if (sniff > 0.05) {
       s.fillStyle = "rgb(190,150,110)";
       for (let j = 0; j < 4; j++) {
@@ -1520,8 +1449,6 @@ export function createScene(view, onAsset) {
     }
   }
 
-  // ---- R2 High cirrus: two thin layers drifting slower than the clouds,
-  // nudged by each gust, rising slowly as the page scrolls.
   function drawCirrus(g, f) {
     if (!cirrus) return;
 
@@ -1552,8 +1479,6 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // ---- R4 Rainbow: a faint arc across the whole sky once the sun is high,
-  // blooming and fading over 10 s.
   const BANDS = [
     "255,120,120",
     "255,176,96",
@@ -1599,16 +1524,13 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // ---- P1 Silk ribbon riding the breeze: its head runs a screen-wide
-  // figure-eight (10 s a lap); the cloth twists to show both faces, and each
-  // gust, when its front arrives, shakes a fast wave down its length.
   function ribbonAt(t, cx, cy, Ax, Ay) {
     const th = (TAU * t) / 10;
     AT[0] = cx - Ax * Math.sin(th);
     AT[1] = cy + Ay * Math.sin(2 * th);
   }
 
-  // The ribbon's cross-sections, reused every frame.
+  // Reused every frame.
   const ribbonPts = [];
 
   function drawRibbon(g, f) {
@@ -1661,7 +1583,6 @@ export function createScene(view, onAsset) {
       g.fill();
     }
 
-    // A thin gold hem along one edge.
     g.strokeStyle = "rgba(233,180,90,0.8)";
     g.lineWidth = 1;
     g.beginPath();
@@ -1671,9 +1592,6 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // ---- P2 Cloud orca: swims across the whole sky (one crossing in about
-  // half a minute, like the clouds), its body rolling in a 4 s wave; it
-  // blows a cloud spout every 8 s.
   const sheen = glow("255,255,255", [
     [0, 0.9],
     [0.45, 0.35],
@@ -1686,8 +1604,7 @@ export function createScene(view, onAsset) {
     [1, 0],
   ]);
 
-  // The rectangle the whale painted in: its outline plus room for the halo,
-  // glows and the spout above the blowhole.
+  // The painted rectangle: outline plus room for the halo, glows and spout.
   const box = [0, 0, 0, 0];
 
   const grow = (p) => {
@@ -1716,7 +1633,6 @@ export function createScene(view, onAsset) {
   }
 
   function drawWhale(g, f) {
-    // The largest wanderer: an apex predator, unhurried and heavy.
     const len = 470 * u;
     const y0 = sy(3.6, f) + Math.sin((f.t / 10) * TAU) * 10 * u - f.py * 8;
     if (!seen(y0, 0.4 * len)) return false;
@@ -1729,8 +1645,6 @@ export function createScene(view, onAsset) {
     const w = orcaShape(hx, y0, len, f.t);
     const a = f.enter;
 
-    // Dusk-blue orca: countershaded body with a cream halo, a sheen along
-    // the back, shade under the chest, cream markings and a misty saddle.
     for (let i = 0; i < w.belly.length; i += 3) {
       g.globalAlpha = a * 0.18;
       drawAt(
@@ -1819,7 +1733,6 @@ export function createScene(view, onAsset) {
     g.arc(w.eye[0], w.eye[1], 2.4 * u, 0, TAU);
     g.fill();
 
-    // The spout: five puffs rise and open out, every 8 s.
     const k = wrap(f.t, 8);
     if (k < 2.2) {
       const q = k / 2.2;
@@ -1844,9 +1757,6 @@ export function createScene(view, onAsset) {
     return whaleBox(w, len);
   }
 
-  // ---- P3 A skein of six cranes flying home, right to left, in a slow V;
-  // their wings beat on a 1.8 s stroke a beat apart, and the lead drops back
-  // every 10 s while the next bird takes the point.
   function drawCranes(g, f) {
     const y0 = sy(4.5, f) + Math.sin((f.t / 10) * TAU) * 10 * u - f.py * 8;
     if (!seen(y0, 140 * u)) return;
@@ -1884,12 +1794,8 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  // One crane facing left: long neck forward, legs trailing behind.
   function drawCrane(g, x, y, k, phase, depth) {
-    // A red-crowned crane in side view from slightly above: neck stretched
-    // forward (to the left), legs trailing, white wings with black
-    // secondaries and fingered primaries. The beat is a quick downstroke and
-    // a slower upstroke in which the hand folds and sweeps back.
+    // A quick downstroke and a slower upstroke.
     const ph = phase + 0.28 * Math.sin(phase);
     const e = 0.95 * Math.cos(ph); // wing elevation
     const fold = Math.max(0, -Math.sin(ph));
@@ -1912,10 +1818,9 @@ export function createScene(view, onAsset) {
     g.scale(k, k);
     g.globalAlpha *= depth;
 
-    // Far wing behind the body, a shade darker; its underside shows when up.
+    // Far wing first, behind the body.
     craneWing(g, -1, "#e3ddd2");
 
-    // Legs trailing behind, feet together.
     g.strokeStyle = "#4b4c4a";
     g.lineWidth = 1.1;
     g.lineCap = "round";
@@ -1926,7 +1831,6 @@ export function createScene(view, onAsset) {
     g.lineTo(36, 4.6 + bob);
     g.stroke();
 
-    // Body, black tertials draping the tail, neck, head, bill.
     const { body, neck, tertials, bill } = cranePaths();
     g.save();
     g.translate(0, bob);
@@ -1960,25 +1864,21 @@ export function createScene(view, onAsset) {
     g.fill(bill);
     g.restore();
 
-    // Near wing in front.
     craneWing(g, 1, "#fdfbf7");
     g.restore();
   }
 
-  // ---- Answers to a click or a tap (input.js, react.js), left or right
-  // button alike. They only add offsets that settle back; idle, the sky is
-  // unchanged.
+  // Responses only add offsets that settle back; idle, the sky is unchanged.
   const dm = dragonMind();
   const fm = flockMind(24);
   let stir = false;
   let breathAcc = 0;
 
-  // Breath sprites (indices into FX) and the dragon's body radius.
+  // BREATH_FX: indices into FX; BODY: the dragon's body radius.
   const BREATH_FX = [1, 2, 4];
   const BODY = 30;
 
-  // Once a frame, before the wanderers are drawn: everything settles a step.
-  // Returns whether anything still moves (the loop keeps running for it).
+  // Runs before the wanderers are drawn; returns whether anything still moves.
   function react(f) {
     dm.seen = false;
     fm.seen = false;
@@ -1989,7 +1889,6 @@ export function createScene(view, onAsset) {
     const inp = f.calm ? null : f.inp;
     for (let n = 0; n < field.length; n++) {
       const c = field[n];
-      // Hover: carried a little by a cursor passing quickly.
       if (inp) carry(c, c.sx, c.sy, inp, 220 * u, f.dt);
       if (drift(c, f.dt, 2.2, 90 * u)) busy = true;
     }
@@ -2003,8 +1902,7 @@ export function createScene(view, onAsset) {
     return busy;
   }
 
-  // A push on the clouds and the light ones, from a point (dx = dy = 0) or
-  // along a direction.
+  // From a point when dx = dy = 0, else along that direction.
   function gustAt(x, y, dx, dy, radius, kick) {
     for (let n = 0; n < field.length; n++) {
       const c = field[n];
@@ -2017,8 +1915,6 @@ export function createScene(view, onAsset) {
     }
   }
 
-  // The breath: a stream of light from the mouth for as long as it lasts,
-  // its first moment a gust that pushes what lies ahead.
   function breathOut(f, zk) {
     if (dm.burst) {
       dm.burst = false;
@@ -2058,8 +1954,6 @@ export function createScene(view, onAsset) {
     }
   }
 
-  // A click or tap on the flock: it scatters from that point and moves on
-  // to its next figure.
   function scatter(ev, f) {
     if (f.calm) return;
 
@@ -2078,9 +1972,7 @@ export function createScene(view, onAsset) {
     return dx * dx + dy * dy < r * r && sunNow.y > -r && sunNow.y < v.H + r;
   }
 
-  // The sun: a tap sweeps its rays round (`lead`) and brightens them
-  // (`kick`, half-life 0.35 s), and sends a gold wave out to 9 sun radii
-  // over 1.4 s that lights the clouds' rims as it passes (`ring` is its age).
+  // `lead`: ray sweep; `kick`: brightness; `ring`: age of the light wave.
   const WAVE_LIFE = 1.4;
   const star = { kick: 0, at: -99, lead: 0, ring: -1, rx: 0, ry: 0, R: 1 };
 
@@ -2129,8 +2021,7 @@ export function createScene(view, onAsset) {
     star.R = R;
   }
 
-  // Open sky: a breath of breeze that blows the clouds and seeds aside and
-  // sends a few motes of light spinning out. At most every 0.35 s.
+  // At most every 0.35 s.
   let skyAt = -99;
 
   function skyTap(ev, f) {
@@ -2164,7 +2055,7 @@ export function createScene(view, onAsset) {
     gustAt(ev.x, ev.y, 0, 0, 320 * u, 260 * u);
   }
 
-  // The dragon first (it flies in front), then the flock, the sun, then open sky.
+  // Front to back: dragon, flock, sun, open sky.
   function input(ev, f) {
     if (onDragon(dm, spine, ev.x, ev.y, BODY * u))
       dragonTap(dm, f.real, f.calm);
@@ -2173,7 +2064,7 @@ export function createScene(view, onAsset) {
     else skyTap(ev, f);
   }
 
-  // ---- Passes. The backdrop slides in underneath, nearest layer first.
+  // The backdrop slides in underneath, nearest layer first.
   function back(g, f) {
     sunPos(f);
     drawRidgeGroup(g, f);
@@ -2204,12 +2095,10 @@ export function createScene(view, onAsset) {
 
   resize(view);
 
-  // The whale swims on its own layer with a lighter veil (index.js), so
-  // the largest wanderer still reads behind the text columns.
+  // Own layer with a lighter veil (index.js), so it still reads behind text.
   const soft = (g, f) => drawWhale(g, f);
 
-  // While the other theme shows, the screen-sized textures are given back;
-  // resize() repaints them identically (seeded) when this scene returns.
+  // resize() repaints the released textures identically (seeded).
   function sleep() {
     fx.clear();
 
@@ -2222,14 +2111,13 @@ export function createScene(view, onAsset) {
     ridge = null;
   }
 
-  // Whether a response is still playing (the loop keeps running for it).
+  // The loop keeps running while a response is playing.
   const busy = () => fx.busy() || stir;
 
   return { resize, objects, soft, front, back, sleep, busy, input };
 }
 
-// One crane wing. The pose (elevation, hand fold, bob, size) is set by
-// drawCrane in `crane`; outline points are reused between wings.
+// Pose is set by drawCrane in `crane`; outline points are reused.
 const CRANE_PLAN = [
   [-3, 0],
   [-6, 0.2],
@@ -2253,8 +2141,6 @@ const CRANE_PLAN = [
   [12, 0.02],
 ];
 
-// Planform: wrist forward, five fingered primaries, broad secondaries; the
-// black secondaries as their own patch.
 const CRANE_SECOND = [
   [18.4, 0.55],
   [18.4, 0.35],
@@ -2271,7 +2157,7 @@ const CRANE_SECOND = [
 const crane = { e: 0, e2: 0, fold: 0, tilt: 0, wrist: 0, bob: 0, L: 0 };
 const wingPts = Array.from({ length: CRANE_PLAN.length }, () => [0, 0]);
 
-// Wing point (x along the body, s along the span) projected to screen.
+// x along the body, s along the span, projected to screen.
 function craneWingPts(sd, list) {
   const { e, e2, fold, tilt, wrist, bob, L } = crane;
   for (let i = 0; i < list.length; i++) {
@@ -2304,7 +2190,7 @@ function craneWing(g, sd, light) {
   g.stroke(path);
 }
 
-// The crane's rigid parts, parsed once on first use.
+// Parsed once on first use.
 let craneCache = null;
 
 function cranePaths() {
@@ -2323,8 +2209,6 @@ function cranePaths() {
     };
   return craneCache;
 }
-
-// ---- Sprites, painted once.
 
 function paintRays() {
   const r = rng(5);
@@ -2390,7 +2274,6 @@ function paintPuff() {
   });
 }
 
-// A dandelion seed: a short stalk under a clock of fine filaments.
 function paintSeed() {
   return sprite(24, 24, (g) => {
     g.strokeStyle = "rgba(122,106,90,0.75)";

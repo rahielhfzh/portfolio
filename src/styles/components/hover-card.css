@@ -1,7 +1,3 @@
-/* The card that lights up behind an entry or a skill: on hover with a
-   mouse, and while reading or pressing on touch. Shared by entry and
-   skill. */
-
 @layer components {
   @media (min-width: 1024px) and (hover: hover) {
     .entry::before,
@@ -30,7 +26,6 @@
         backdrop-filter 300ms var(--ease);
     }
 
-    /* Clicked: the light under the card presses in a touch. */
     .entry:active::before,
     .skill:active::before {
       transform: scale(0.99);
@@ -47,8 +42,7 @@
       opacity: 0.6;
     }
 
-    /* I5 + G2: hover, or keyboard focus inside the card, lights the panel and
-       frosts the sky behind it so the text reads on a calmer ground. */
+    /* Frosts the sky behind, so the text reads on a calmer ground. */
     .entry:is(:hover, :has(:focus-visible))::before,
     .skill:is(:hover, :has(:focus-visible))::before {
       opacity: 1;

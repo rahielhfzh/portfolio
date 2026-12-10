@@ -1,6 +1,3 @@
-/* The page frame: skip link, the two columns (sidebar and main), the
-   social row and the footer, and how they stack on smaller screens. */
-
 @layer components {
   .skip {
     position: absolute;

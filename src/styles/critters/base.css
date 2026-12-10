@@ -1,7 +1,4 @@
-/* The residents (scripts/critters.js): every one is absolutely placed
-   inside its control (no layout shift), ignores the pointer, and moves only
-   with transform and opacity. Hover states are CSS transitions on `.is-on`;
-   clicks are Web Animations in the script. */
+/* Absolutely placed, transform and opacity only: no layout shift. */
 
 /* The controls they live on become their positioning box. */
 .mail > span,

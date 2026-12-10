@@ -1,6 +1,3 @@
-/* Filtering by technology: entries and skills that do not match step
-   back, matching words light up. */
-
 @layer components {
   html[data-tech] .entry:not(.is-match),
   html[data-tech] .skill:not(.is-match) {

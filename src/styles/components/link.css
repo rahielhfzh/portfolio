@@ -1,5 +1,3 @@
-/* Inline links with an underline drawn in, and the small arrow icon. */
-
 @layer components {
   .link {
     display: inline-flex;
@@ -28,7 +26,6 @@
     color: var(--accent);
   }
 
-  /* An underline drawn in from the left on hover or keyboard focus. */
   .link::after {
     content: "";
     position: absolute;

@@ -1,24 +1,6 @@
-// The page's little residents: at Midnight, friendly aliens and monsters;
-// at Sunrise, quick woodland animals (each one the other's counterpart, on
-// the same control, answering the same way). Each one has a hover response (only where
-// the device can hover, or on keyboard focus) and a click response, which a
-// left click, a right click, a tap and Enter/Space all give alike.
-//
-// Rules they keep:
-// - They are decoration on top of a working control: aria-hidden, no
-//   pointer events, absolutely placed (no layout shift), and they never
-//   call preventDefault or hold up a link: a click's own action happens at
-//   once, the monster plays alongside it.
-// - Only transform and opacity are animated (CSS transitions for hover, the
-//   Web Animations API for clicks). One response at a time per monster: a
-//   click during one is ignored, so quick clicks never stack.
-// - Reduced motion: they appear and fade in place, nothing travels.
-// - main.js starts them for the theme on show; a change of theme stops
-//   them (every listener and every monster removed) and starts the other
-//   cast.
+// Decoration only: never calls preventDefault or holds up a control's action.
 import "../styles/critters/index.css";
 
-// ---- Colours: Midnight's own (violet, teal, ice) and ink for the eyes.
 const V = "#a79be6";
 const VD = "#6f61c0";
 const VL = "#cbc2f5";
@@ -32,7 +14,6 @@ const VOID = "#0b0918";
 
 const MAC = /Mac/.test(navigator.platform || navigator.userAgent);
 
-// An eye: white, pupil, glint. Its group blinks (CSS) when the monster shows.
 const eye = (x, y, r, c = "") =>
   `<g class="c-eye ${c}"><circle cx="${x}" cy="${y}" r="${r}" fill="${W}" stroke="${K}" stroke-width=".9"/>` +
   `<circle class="c-pupil" cx="${x + r * 0.15}" cy="${y + r * 0.12}" r="${(r * 0.5).toFixed(2)}" fill="${K}"/>` +
@@ -41,7 +22,6 @@ const eye = (x, y, r, c = "") =>
 const svg = (w, h, body) =>
   `<span class="c-art"><svg viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg></span>`;
 
-// A furry outline: a circle of little bumps.
 function fuzz(cx, cy, r, n) {
   let d = "";
   for (let i = 0; i <= n; i++) {
@@ -60,10 +40,6 @@ function fuzz(cx, cy, r, n) {
   return d + "Z";
 }
 
-// ---- The monsters.
-
-// Pip, the alien postman: a violet drop with three eyes, a glowing antenna
-// and a mailbag too big for it. Its saucer shows when it flies off.
 const PIP = svg(
   40,
   48,
@@ -85,7 +61,6 @@ const PIP = svg(
   <circle cx="10" cy="42.6" r=".9" fill="${W}"/><circle cx="20" cy="43.4" r=".9" fill="${W}"/><circle cx="30" cy="42.6" r=".9" fill="${W}"/></g>`,
 );
 
-// Glorp: a teal jelly with a bubble on its head, leaving a glowing trail.
 const GLORP =
   `<span class="c-trail"></span>` +
   svg(
@@ -98,8 +73,6 @@ const GLORP =
     <circle cx="13.6" cy="3" r="2" stroke="${I}" stroke-width=".8"/></g>`,
   );
 
-// The monster in the closet: two eyes in a dark slit; it climbs out to push
-// the extra points out, and pulls them back in.
 const CLOSET = svg(
   36,
   30,
@@ -112,8 +85,6 @@ const CLOSET = svg(
   <circle cx="28.5" cy="19" r="2.1" fill="${V}" stroke="${VD}" stroke-width=".9"/></g>`,
 );
 
-// Zib, the office alien: icy oval head, a tie and a tiny briefcase. It holds
-// out a card with where the link goes, and leaves in a bubble.
 const ZIB = (host) =>
   `<span class="c-card">${cardText(host)}</span>` +
   svg(
@@ -134,7 +105,6 @@ const ZIB = (host) =>
     <path d="M12.6 17.6h2.8" stroke="${K}" stroke-width=".9"/>`,
   );
 
-// A six-armed tinkerer in goggles, putting together a </> out of blocks.
 const TINKER = svg(
   50,
   32,
@@ -150,9 +120,6 @@ const TINKER = svg(
   <path class="c-b c-b3" d="m43 10 4 6-4 6" stroke="${I}" stroke-width="2.2"/></g>`,
 );
 
-// Bloop, the night monster: round, furry, small horns and a nightcap. It
-// dozes, opens one eye when someone comes near, yawns and pulls up its
-// blanket when the night ends, and stretches awake when it comes back.
 const BLOOP = svg(
   34,
   30,
@@ -170,7 +137,6 @@ const BLOOP = svg(
   <circle cx="9" cy="26" r=".8" fill="${W}"/><circle cx="17" cy="25" r=".8" fill="${W}"/><circle cx="24.5" cy="26.6" r=".8" fill="${W}"/></g>`,
 );
 
-// Wisp: a little propeller alien whose eyes are torches.
 const WISP =
   `<span class="c-beam"></span>` +
   svg(
@@ -185,7 +151,6 @@ const WISP =
     <path d="M10 21 9 23.6M16 21l1 2.6" stroke="${ID}" stroke-width="1.2"/>`,
   );
 
-// A saucer with a small alien waving from its dome.
 const UFO = svg(
   40,
   34,
@@ -198,7 +163,6 @@ const UFO = svg(
   <circle class="c-lights" cx="11" cy="17.2" r="1" fill="${T}"/><circle class="c-lights" cx="20" cy="18.6" r="1" fill="${T}"/><circle class="c-lights" cx="29" cy="17.2" r="1" fill="${T}"/></g>`,
 );
 
-// Two eyes on stalks, peering over a tag.
 const STALK = svg(
   18,
   22,
@@ -206,7 +170,6 @@ const STALK = svg(
   ${eye(6, 6.4, 3.2, "c-e1")}${eye(12, 6.8, 3, "c-e2")}`,
 );
 
-// The archivist: one big eye behind a monocle and a big stamp.
 const ARCHIVIST =
   `<span class="c-mark">✓ VERIFIED</span>` +
   svg(
@@ -222,7 +185,6 @@ const ARCHIVIST =
     <rect x="20.5" y="10.6" width="8" height="3.6" rx="1" fill="${T}" stroke="${TD}" stroke-width=".8"/></g>`,
   );
 
-// A guide with one long bendy arm, pointing the way.
 const GUIDE = svg(
   26,
   42,
@@ -234,7 +196,6 @@ const GUIDE = svg(
   <path d="M11 13.4q2 1.4 4 0" stroke="${K}" stroke-width=".9"/>`,
 );
 
-// A baby monster in its glass incubator.
 const INCUBATOR = svg(
   24,
   26,
@@ -248,7 +209,6 @@ const INCUBATOR = svg(
   <circle cx="7" cy="23" r=".7" fill="${T}"/><circle cx="12" cy="23" r=".7" fill="${T}"/><circle cx="17" cy="23" r=".7" fill="${T}"/>`,
 );
 
-// A lost alien with its map upside down.
 const LOST = svg(
   34,
   38,
@@ -266,10 +226,7 @@ const LOST = svg(
   <path d="m29 21.6-1.4 2.2h2.8Z" fill="${K}"/></g>`,
 );
 
-// ---- Sunrise: warm and quick. Orange, gold, cream, leaf, sky, and a
-// brown ink that reads on the light page. Parts share the night cast's class
-// names (c-saucer: its ride or its dust; c-bubble: its speed lines; ...),
-// so one set of motions serves both.
+// Parts reuse the night cast's class names, so one set of motions serves both.
 const O = "#f08a3c";
 const OD = "#b85f1f";
 const G = "#f6c453";
@@ -284,13 +241,10 @@ const S = "#7cc4e4";
 const SD = "#3f8db3";
 const N = "#2b1d14";
 
-// Speed lines and a puff of dust, left behind on a dash.
 const dust = (x, y) =>
   `<g class="c-saucer"><path d="M${x - 4} ${y - 14}h-12M${x - 2} ${y - 8}h-16M${x - 6} ${y - 2}h-9" stroke="${GD}" stroke-width="1.4"/>` +
   `<circle cx="${x - 2}" cy="${y + 2}" r="3" fill="${C}" stroke="${GD}" stroke-width=".7"/><circle cx="${x - 7}" cy="${y + 1}" r="2.2" fill="${C}" stroke="${GD}" stroke-width=".7"/></g>`;
 
-// Chip, the chipmunk courier: striped head, stuffed cheeks, a leaf-green
-// satchel and running shoes.
 const CHIP = svg(
   40,
   48,
@@ -314,7 +268,6 @@ const CHIP = svg(
   <path d="M10.8 42.6h8.4M20.9 42.6h8.4" stroke="${C}" stroke-width="1"/>`,
 );
 
-// Buzz, a bee in flying goggles, leaving a trail of pollen.
 const BUZZ =
   `<span class="c-trail"></span>` +
   svg(
@@ -331,8 +284,6 @@ const BUZZ =
     <path d="M15.4 13q1 .6 2 0" stroke="${N}" stroke-width=".7"/></g>`,
   );
 
-// Digger, the mole: two eyes in a molehill; it climbs out with a sprout on
-// its head to push the extra points out, and digs back in.
 const DIGGER = svg(
   36,
   30,
@@ -348,8 +299,6 @@ const DIGGER = svg(
   <path d="M25.5 20.5l1-3 1 3 1-3 2 3" fill="#f29aa0" stroke="${BD}" stroke-width=".6"/></g>`,
 );
 
-// Zoom, the hare courier: goggles up, a scarf flying, holding out a card;
-// it leaves at a sprint.
 const ZOOM = (host) =>
   `<span class="c-card">${cardText(host)}</span>` +
   svg(
@@ -369,7 +318,6 @@ const ZOOM = (host) =>
     <path d="M12.6 19.8q1.4 1 2.8 0" stroke="${N}" stroke-width=".8"/>`,
   );
 
-// Chomp, the beaver builder: hard hat, big teeth, stacking a </> of wood.
 const CHOMP = svg(
   50,
   32,
@@ -387,9 +335,6 @@ const CHOMP = svg(
   <path class="c-b c-b3" d="m43 10 4 6-4 6" stroke="#a0612e" stroke-width="2.6"/></g>`,
 );
 
-// Sunny, the chick with a comb like a rising sun: napping between crows. It
-// opens one eye when someone comes near, yawns and pulls a leaf over itself
-// when the night comes, and crows awake when the morning returns.
 const SUNNY = svg(
   34,
   30,
@@ -408,7 +353,6 @@ const SUNNY = svg(
   <text class="c-notes" x="27" y="7" fill="${OD}" font-size="8" font-family="sans-serif">♪</text>`,
 );
 
-// Zip, the hummingbird: wings a blur, its glint pointing at the link.
 const ZIP =
   `<span class="c-beam"></span>` +
   svg(
@@ -423,7 +367,6 @@ const ZIP =
     <path d="M7 12.8-0.6 13.6" stroke="${N}" stroke-width="1.1"/>`,
   );
 
-// Glide, a flying squirrel in goggles, skin spread, riding the wind.
 const GLIDE = svg(
   40,
   34,
@@ -440,7 +383,6 @@ const GLIDE = svg(
   <circle class="c-lights" cx="10" cy="24" r="1" fill="${G}"/><circle class="c-lights" cx="20" cy="25.4" r="1" fill="${G}"/><circle class="c-lights" cx="30" cy="24" r="1" fill="${G}"/></g>`,
 );
 
-// A ladybird peeking over a tag, eyes wide.
 const LADYBIRD = svg(
   18,
   22,
@@ -452,7 +394,6 @@ const LADYBIRD = svg(
   ${eye(6.6, 8.6, 2.8, "c-e1")}${eye(11.4, 8.8, 2.6, "c-e2")}`,
 );
 
-// Badger, the postmaster: striped face, sky-blue cap and a wooden stamp.
 const BADGER =
   `<span class="c-mark">✓ VERIFIED</span>` +
   svg(
@@ -470,7 +411,6 @@ const BADGER =
     <rect x="20.5" y="10.6" width="8" height="3.6" rx="1" fill="${G}" stroke="${GD}" stroke-width=".8"/></g>`,
   );
 
-// A meerkat on lookout, pointing the way with one long arm.
 const MEERKAT = svg(
   26,
   42,
@@ -485,7 +425,6 @@ const MEERKAT = svg(
   <path d="M11.6 15.2q1.4 1 2.8 0" stroke="${N}" stroke-width=".8"/>`,
 );
 
-// A chick hatching in its nest.
 const NEST = svg(
   24,
   26,
@@ -499,7 +438,6 @@ const NEST = svg(
   <path d="M3.4 19.6 9 22M21 19.4 14 22.6M6 23.4l6-1" stroke="${BD}" stroke-width=".7"/>`,
 );
 
-// A lost raccoon, its map upside down.
 const RACCOON = svg(
   34,
   38,
@@ -517,7 +455,6 @@ const RACCOON = svg(
   <path d="m29 21.6-1.4 2.2h2.8Z" fill="${N}"/></g>`,
 );
 
-// Who lives where, by theme.
 const NIGHT = {
   pip: PIP,
   pipmini: PIP,
@@ -559,7 +496,6 @@ function art(name, host) {
   return typeof a === "function" ? a(host) : a;
 }
 
-// The card Zib holds out: where the link goes, and that it opens a tab.
 function cardText(host) {
   let to = "";
   try {
@@ -568,7 +504,7 @@ function cardText(host) {
     to = "";
   }
 
-  return to + (host.target === "_blank" ? " · new tab" : "");
+  return to;
 }
 
 let calm = () => false;
@@ -578,12 +514,12 @@ function play(rec, el, frames, opts) {
 
   const a = el.animate(frames, opts);
   rec.anims.push(a);
-  return a.finished.catch(() => {});
+  return a.finished.catch(() => { });
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Text end of an element, relative to `to`'s box (for placing beside words).
+// Relative to `to`'s box.
 function textEnd(el, to) {
   const r = document.createRange();
   r.selectNodeContents(el);
@@ -599,9 +535,7 @@ function textEnd(el, to) {
   return { x: best.right - b.left, y: best.top - b.top + best.height / 2 };
 }
 
-// ---- What each monster does. `hover`: the elements it shows for; `press`
-// (default: hover): what a click answers on; `act`: its click response; `anchor`: where it lives;
-// `key`: which monster serves a host (one per anchor by default).
+// `hover`: shown for; `press`: click target; `key`: one monster per host.
 const KINDS = [
   {
     name: "pip",
@@ -620,7 +554,6 @@ const KINDS = [
         { duration: 700, fill: "forwards" },
       );
 
-      // Sunrise: Chip crouches and dashes off along the button, dust behind.
       if (day) {
         return play(
           rec,
@@ -703,8 +636,7 @@ const KINDS = [
     },
 
     act(rec) {
-      // The copy button sends a shooting star off (main.js); Glorp hops
-      // after it and is gone.
+      // The copy button sends the shooting star itself (main.js).
       const span = rec.el.parentElement;
       const sb = span.getBoundingClientRect();
       const bb = rec.host.getBoundingClientRect();
@@ -754,7 +686,6 @@ const KINDS = [
       rec.el.classList.add("is-on");
 
       if (open) {
-        // It climbs out and pushes the new points out one by one.
         const list = document.getElementById(
           rec.host.getAttribute("aria-controls"),
         );
@@ -824,8 +755,6 @@ const KINDS = [
         );
       }
 
-      // Closed: it pulls everything back in and the slit closes behind it,
-      // leaving its eyes blinking a moment.
       play(
         rec,
         fur,
@@ -876,7 +805,6 @@ const KINDS = [
         { duration: 200, fill: "forwards" },
       );
 
-      // Sunrise: Zoom crouches and sprints off to the new tab.
       if (day) {
         return play(
           rec,
@@ -963,8 +891,7 @@ const KINDS = [
     html: (host) => art("bloop", host),
     flies: true,
 
-    // Its theme is ending: a yawn, the blanket (or leaf) up, before the sky
-    // turns (main.js waits 320 ms before the theme's transition).
+    // Plays before the sky turns: main.js waits 320 ms for it.
     act(rec) {
       rec.el.classList.add("is-on");
       const yawn = rec.el.querySelector(".c-yawn");
@@ -1266,8 +1193,6 @@ const KINDS = [
   },
 ];
 
-// Wisp at the heading it led to: it shines on it a moment, once the page has
-// scrolled there.
 let visit = null;
 
 function arrive(h2) {
@@ -1313,7 +1238,7 @@ function arrive(h2) {
   window.addEventListener("scrollend", go, { once: true });
 }
 
-// Light motes from a tag to the cards it picked out (at most 6, on screen).
+// At most 6, only to cards on screen.
 function motes(rec) {
   const tb = rec.host.getBoundingClientRect();
   const x0 = tb.left + tb.width / 2;
@@ -1366,7 +1291,6 @@ function motes(rec) {
   }
 }
 
-// ---- Monsters on hosts.
 const recs = new Set();
 let byKey = new WeakMap();
 
@@ -1419,8 +1343,7 @@ function hide(rec) {
   rec.on = false;
 }
 
-// After a response: put everything back as CSS has it, without a flash (the
-// animations that ended invisible are dropped with transitions off).
+// Reset with transitions off, so animations that ended invisible don't flash.
 function settle(rec) {
   rec.busy = false;
   const gone = rec.k.flies || rec.gone;
@@ -1433,7 +1356,6 @@ function settle(rec) {
     void rec.el.offsetWidth;
     rec.el.classList.remove("c-snap");
 
-    // Still pointed at: it comes back after a moment.
     if (rec.hovered)
       rec.t = setTimeout(() => rec.hovered && !rec.busy && show(rec), 650);
 
@@ -1453,7 +1375,6 @@ function act(k, host) {
   if (k.place) k.place(rec);
 
   if (calm()) {
-    // Reduced motion: the monster shows where it is, nothing travels.
     rec.el.classList.add("is-on");
     rec.on = true;
     setTimeout(() => {
@@ -1470,7 +1391,6 @@ function act(k, host) {
   Promise.race([p, wait(2000)]).then(() => settle(rec));
 }
 
-// ---- Events, on the document while Midnight shows.
 const hoverMQ = window.matchMedia("(hover: hover)");
 
 function find(t, which) {
@@ -1488,9 +1408,7 @@ function find(t, which) {
   return null;
 }
 
-// Links (and the status line, which is not a control) answer on press, so
-// the monster starts before the page moves on; buttons answer on click,
-// after their own action. Keyboard clicks (detail 0) always answer.
+// Links answer on press, before the page moves on; keyboard clicks always do.
 const onPress = (m) => m.target.tagName === "A" || m.k.name === "incubator";
 
 function over(ev) {
@@ -1589,9 +1507,6 @@ export function start(opts) {
   if (opts && opts.wake) wake(opts.wake);
 }
 
-// The toggle's resident, woken by its theme coming back (Bloop at night,
-// Sunny in the morning): the blanket drops, it stretches, both eyes open
-// (Sunny crows), and it settles down again.
 function wake(toggle) {
   const k = KINDS.find((x) => x.name === "bloop");
   const rec = ensure(k, toggle);

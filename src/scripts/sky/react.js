@@ -1,16 +1,8 @@
-// How the sky answers a click or a tap (input.js), shared by both scenes. Every
-// response is an offset that settles back to rest: the sky itself stays a
-// pure function of its clock, so when nothing is touched it draws exactly
-// what it always drew. Nothing here allocates once created.
-//
-// Reduced motion (f.calm): responses keep their light (a glow, a brighter
-// star) and drop their motion (no bursts, rings, pushes or speed-ups).
+// Reduced motion (f.calm): responses keep their light and drop their motion.
 import { decay } from "./kit.js";
 import { clamp, smooth } from "./math.js";
 
-// ---- Drift: a small displacement any sky object can carry ({ox, oy, ovx,
-// ovy}), pushed by taps, breath and the hovering mouse, pulled home by a critically
-// damped spring (no overshoot), and capped so nothing is thrown off course.
+// Critically damped and capped, so nothing is thrown off course.
 export function drift(o, dt, w, lim) {
   if (o.ox === 0 && o.oy === 0 && o.ovx === 0 && o.ovy === 0) return false;
 
@@ -29,9 +21,7 @@ export function drift(o, dt, w, lim) {
   return true;
 }
 
-// A push from (x, y) on an object last seen at (px, py): away from the point
-// when (dx, dy) is zero, else along that unit direction; strongest at the
-// point, gone at `radius`. `kick` is the speed given, in px/s.
+// Away from (x, y) when dx = dy = 0, else along that direction; `kick` in px/s.
 export function push(o, px, py, x, y, dx, dy, radius, kick) {
   const rx = px - x;
   const ry = py - y;
@@ -49,8 +39,6 @@ export function push(o, px, py, x, y, dx, dy, radius, kick) {
   }
 }
 
-// Hover: an object near a fast-moving cursor is carried a little along
-// with it, for as long as the cursor keeps moving.
 export function carry(o, px, py, inp, radius, dt) {
   if (!inp.mouse || inp.speed < 160) return;
 
@@ -64,14 +52,7 @@ export function carry(o, px, py, inp, radius, dt) {
   o.ovy += inp.vy * 0.9 * k * k * dt * 6;
 }
 
-// ---- The dragon's mind: where it looks, how far its path has been sped
-// ahead, and its breath.
-//
-// A click or tap on it: its pearl and stars flash (half-life 0.18 s) and it
-// breathes for BREATH s, unless a breath began within BREATH_GAP (then it
-// only flashes, so quick clicks never stack). The third tap within TAP_SPAN
-// sends it on a sprint: its clock runs up to 2.2x and back over SPRINT s
-// (a sine, never a jump), then not again for SPRINT_GAP s.
+// BREATH_GAP keeps quick clicks from stacking; 3 taps in TAP_SPAN: a sprint.
 const BREATH = 0.6;
 const BREATH_GAP = 1.2;
 const TAP_SPAN = 4;
@@ -131,8 +112,7 @@ function breathe(m, real, power, time) {
   m.burst = true;
 }
 
-// Once a frame, before the dragon is drawn. Returns whether anything is
-// still settling (the loop keeps running for it).
+// Runs before the dragon is drawn; returns whether anything is settling.
 export function dragonStep(m, f) {
   const dt = f.dt;
   if (m.sprint >= 0) {
@@ -156,9 +136,7 @@ export function dragonStep(m, f) {
   return m.sprint >= 0 || m.breath > 0 || m.flash > 0 || m.gaze !== 0;
 }
 
-// Hover (devices that have it): the head turns toward a cursor that comes
-// near (up to 15 degrees), and the pearl brightens with it; both ease back
-// when it leaves.
+// Turns up to 15 degrees towards a near cursor.
 export function dragonGaze(m, f, hx, hy, ang, reach) {
   let target = 0;
   let near = 0;
@@ -183,8 +161,7 @@ export function dragonGaze(m, f, hx, hy, ang, reach) {
   if (m.near < 0.001 && near === 0) m.near = 0;
 }
 
-// Whether (x, y) is on the dragon as last drawn: its head or any part of its
-// body (samples every other spine point).
+// As last drawn; samples every other spine point.
 export function onDragon(m, spine, x, y, R) {
   if (!m.seen) return false;
 
@@ -203,11 +180,6 @@ export function onDragon(m, spine, x, y, R) {
   return false;
 }
 
-// ---- The flock (mantas at midnight, birds at sunrise).
-//
-// Hover: the cursor coming near scares the nearest ones aside. A click or
-// tap on the flock scatters it from that point and moves it on to its next
-// formation.
 export function flockMind(n) {
   const birds = [];
   for (let i = 0; i < n; i++)
@@ -232,7 +204,7 @@ export function flockStep(m, f) {
   return moving;
 }
 
-// Scares one bird away from the cursor, before it is drawn at (x, y).
+// Call before the bird is drawn at (x, y).
 export function flockShy(o, x, y, f, radius) {
   const p = f.inp;
   if (!p || !p.mouse || f.calm) return;

@@ -255,7 +255,6 @@ const startsRow = (i: number) => i > 0 && isPortrait(i) !== isPortrait(i - 1);
         box-shadow 400ms var(--ease);
     }
 
-    /* The cursor light the experience cards use, following the pointer. */
     @media (hover: hover) and (pointer: fine) {
       .cert-frame::after {
         content: "";
@@ -619,7 +618,7 @@ const startsRow = (i: number) => i > 0 && isPortrait(i) !== isPortrait(i - 1);
     const onScreen = (r?: DOMRect) =>
       !!r && r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
 
-    // The box the picture actually fills inside the (contain-fit) viewer image.
+    // The box the picture actually fills inside the (contain-fit) image.
     const picture = () => {
       const box = img.getBoundingClientRect();
       const [w, h] = certs[current].ratio.split("/").map(Number);
@@ -634,7 +633,6 @@ const startsRow = (i: number) => i > 0 && isPortrait(i) !== isPortrait(i - 1);
       );
     };
 
-    // A copy of the picture flies between the card and the viewer.
     const fly = (card: DOMRect, big: DOMRect, src: string, back: boolean) => {
       const ghost = document.createElement("img");
       ghost.className = "viewer-ghost";

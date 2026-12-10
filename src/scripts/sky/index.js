@@ -1,10 +1,4 @@
-// The background sky: one loop, two scenes (midnight for dark, sunrise for
-// light). By default the sky animates continuously; every object loops
-// seamlessly on the scene clock. The loop only pauses while the tab is hidden.
-// Visitors who ask for reduced motion get the calm behaviour instead: the sky
-// moves only after something happens (page load, scroll, theme change,
-// pointer), its clock slows to a halt within five seconds, and then the loop
-// stops entirely until the next interaction (WCAG 2.2.2).
+// Reduced motion: the loop halts within 5 s of an interaction (WCAG 2.2.2).
 import { createInput } from "./input.js";
 import { clamp, easeOut, makeCanvas, smooth } from "./kit.js";
 
@@ -13,10 +7,7 @@ const LOAD = {
   sunrise: () => import("./sunrise.js"),
 };
 
-// How much of each sky object is dissolved. The veil is even across the whole
-// width, so the gap between the two text columns is no brighter than the
-// columns themselves. Layers as wide as the screen are not veiled; they are
-// painted dim enough for text instead.
+// Even across the width, so the column gap is no brighter than the columns.
 const VEIL = { midnight: 0.84, sunrise: 0.76 };
 
 // The whale's own layer is dissolved less, so it still reads behind text.
@@ -26,17 +17,15 @@ const SOFT_VEIL = { midnight: 0.5, sunrise: 0.45 };
 export const TRAVEL = 5;
 const FADE = 1.3;
 
-// The scene clock runs at full speed for RUN ms after a wake, then eases to a
-// stop by STOP ms.
+// Full speed for RUN ms after a wake, then eases to a stop by STOP ms.
 const RUN = 3000;
 const STOP = 4800;
 
-// The outgoing scene sets (sun sinks, stars dim) before a theme reveal.
+// The outgoing scene sets before a theme reveal.
 const LEAVE = 0.32;
 const LEAVE_TO = 0.45;
 
-// Hovering or focusing the theme toggle lets the scene start to set, a hint
-// of what the button does: its fade eases to PREVIEW in PREVIEW_S seconds.
+// Toggle hover: the fade eases to PREVIEW in PREVIEW_S seconds.
 const PREVIEW = 0.6;
 const PREVIEW_S = 0.35;
 
@@ -78,11 +67,7 @@ export function initSky(el, isDark) {
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
   const input = createInput(() => wake(false));
 
-  // Whether the "Send an email" button is on screen, eased, and where it is,
-  // shared by the closing scene at the foot of the page.
-  // Its box is measured with the layout (load, resize, body resize), never
-  // per frame: a layout read inside the loop would force a synchronous
-  // reflow on every scrolled frame.
+  // Measured with the layout: a read inside the loop would force a reflow.
   let live = 0;
   let btn = null;
   let btnBox = null;
@@ -136,14 +121,12 @@ export function initSky(el, isDark) {
       H,
       desk,
       columns,
-      // The empty column between sidebar and content.
       gapX: split ? (aside.right + main.left) / 2 : W / 2,
       right: split ? main.right : columns[0][1],
       left: columns[0][0],
       dpr: Math.min(window.devicePixelRatio || 1, 1.5),
     };
 
-    // Objects, stars and the whale: dimmed evenly everywhere.
     view.veil = makeVeil({ W, columns: [[-Infinity, Infinity]] });
     readScroll();
     measureButton();
@@ -244,17 +227,14 @@ export function initSky(el, isDark) {
     f.live = live;
     f.btn = btn;
 
-    // Input: the mouse (hover) and reduced motion (respond in light, not in
-    // motion).
+    // Reduced motion: respond in light, not in motion.
     f.calm = calm.matches;
 
-    // Taps since the last frame go to the scene on screen, before
-    // it draws, so it can answer in this very frame.
+    // Handed over before drawing, so the scene answers in this very frame.
     if (l === active && l.scene.input) {
       for (let i = 0; i < input.count; i++) l.scene.input(input.events[i], f);
     }
 
-    // The objects that roam the sky are dissolved evenly across the screen.
     l.scene.objects(ctx, f);
     ctx.globalCompositeOperation = "destination-out";
     ctx.globalAlpha = VEIL[l.name];
@@ -262,9 +242,7 @@ export function initSky(el, isDark) {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
     if (l.scene.soft && l.layer) {
-      // The whale's layer is touched only inside the rectangle it painted
-      // (last frame's, to clear; this frame's, to veil and composite), not
-      // over the whole screen.
+      // Only the rectangle the whale painted is touched, not the whole screen.
       const lg = l.layer.getContext("2d");
       lg.setTransform(dpr, 0, 0, dpr, 0, 0);
       const was = l.softBox;
@@ -337,8 +315,7 @@ export function initSky(el, isDark) {
       return;
     }
 
-    // The camera follows real time, so it never trails behind on slow
-    // devices; the scene clock is capped to avoid jumps.
+    // The camera follows real time; the scene clock is capped to avoid jumps.
     const span = Math.min((now - lastDraw) / 1000, 0.25);
     const dt = Math.min(span, 0.05);
     lastDraw = now;
@@ -349,7 +326,6 @@ export function initSky(el, isDark) {
     const scrolling = Math.abs(target - cam) > 0.0004;
     if (!scrolling) cam = target;
 
-    // R1: the sky's own time of day follows the reader down the page.
     const late = Math.round(smooth(0.08, 0.92, cam) * 400) / 400;
     if (late !== lastLate) {
       el.style.setProperty("--sky-late", late);
@@ -412,8 +388,7 @@ export function initSky(el, isDark) {
     raf = requestAnimationFrame(frame);
   }
 
-  // The hidden theme keeps its sprites but gives its canvas memory back:
-  // both screen-sized canvases and the scene's screen-sized textures.
+  // The hidden theme gives its screen-sized canvases and textures back.
   function release(l) {
     l.canvas.width = l.canvas.height = 1;
     l.layer = null;
@@ -452,8 +427,7 @@ export function initSky(el, isDark) {
     wake(true);
   }
 
-  // `instant` comes from the circular reveal: the old picture is already a
-  // snapshot, so the outgoing scene is dropped at once.
+  // `instant`: the old picture is already a snapshot, so it is dropped at once.
   function activate(dark, instant) {
     active = layers[dark ? "midnight" : "sunrise"];
     leaving = false;
@@ -511,8 +485,7 @@ export function initSky(el, isDark) {
     raf = 0;
   });
 
-  // Leaving the page (navigation, back/forward cache) stops the loop; a page
-  // restored from that cache picks up where it was.
+  // A page restored from the back/forward cache picks up where it was.
   window.addEventListener("pagehide", () => {
     cancelAnimationFrame(raf);
     raf = 0;

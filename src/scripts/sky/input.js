@@ -1,20 +1,6 @@
-// Pointer input for the sky. The sky sits behind the page (pointer-events:
-// none), so input is read on the document and handed to the scene once per
-// frame. It never calls preventDefault and never changes touch-action:
-// scrolling, zooming, text selection, the context menu and the browser's own
-// gestures always win, and anything that starts on page content is left to
-// the page.
-//
-// The sky answers two things only:
-// - a tap: a left-button press released within TAP_MS, moving less than
-//   TAP_MOVE px, with no scroll in between (mouse, pen and touch alike); or a
-//   right-button press (mouse, pen), taken at once on pointerdown because a
-//   context menu that opens on press can swallow the pointerup.
-// - hover: where the mouse (or pen) is and how fast it moves, on devices
-//   that can hover.
+// Never calls preventDefault: the page and the browser's gestures always win.
 
-// Where a press belongs to the page, not to the sky: controls, cards, text
-// and media.
+// A press on these belongs to the page, not to the sky.
 const PAGE =
   "a, button, input, select, textarea, summary, label, dialog, [role], [tabindex], [contenteditable], " +
   ".tag, .entry, .skill, .palette, p, h1, h2, h3, h4, h5, h6, li, dt, dd, figure, img, picture, svg, " +
@@ -29,9 +15,7 @@ const QUEUE = 4;
 const MAC = /Mac/.test(navigator.platform || navigator.userAgent);
 
 export function createInput(wake) {
-  // Read by the scenes every frame (one object, updated in place): the mouse
-  // over the window, in CSS px, and its speed in px/s (eased), only where
-  // the device can hover.
+  // One object, updated in place: mouse in CSS px, eased speed in px/s.
   const state = { mouse: false, mx: 0, my: 0, vx: 0, vy: 0, speed: 0 };
   let lastX = 0;
   let lastY = 0;
@@ -43,7 +27,6 @@ export function createInput(wake) {
     events.push({ type: "tap", x: 0, y: 0, touch: false });
   let count = 0;
 
-  // The left press being watched.
   let id = -1;
   let sx = 0;
   let sy = 0;
@@ -87,8 +70,7 @@ export function createInput(wake) {
 
     const isTouch = ev.pointerType === "touch";
 
-    // Right click (or Ctrl+click on a Mac): the same answer as a left click,
-    // and the browser's menu still opens.
+    // Taken on pointerdown: a context menu can swallow the pointerup.
     if (
       !isTouch &&
       (ev.button === 2 || (MAC && ev.button === 0 && ev.ctrlKey))
@@ -137,7 +119,6 @@ export function createInput(wake) {
     if (id >= 0 && Math.abs(window.scrollY - scroll0) > 2) drop();
   }
 
-  // Hover, only where there is one.
   function hover(ev) {
     if (ev.pointerType === "touch" || !ev.isPrimary) return;
 
@@ -190,7 +171,7 @@ export function createInput(wake) {
     state,
     events,
 
-    // How many taps are queued; the loop reads them, then calls clear().
+    // The loop reads the queued taps, then calls clear().
     get count() {
       return count;
     },
@@ -199,7 +180,6 @@ export function createInput(wake) {
       count = 0;
     },
 
-    // Once a frame: the hovering mouse's speed.
     step(dt) {
       if (dt > 0) {
         const k = 1 - Math.exp(-dt * 12);
@@ -218,8 +198,7 @@ export function createInput(wake) {
       moved = false;
     },
 
-    // Whether the loop must keep running for the mouse alone (it is still
-    // slowing down).
+    // Keeps the loop running while the mouse is still slowing down.
     busy() {
       return state.speed > 0;
     },

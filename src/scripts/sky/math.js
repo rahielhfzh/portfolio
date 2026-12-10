@@ -96,9 +96,7 @@ export function ramp(stops, v) {
   return stops[0][1];
 }
 
-// Motion helpers. Every loop below is a pure function of the scene clock, so
-// the end of one cycle is exactly the start of the next: nothing resets.
-// 0 → 1 → 0 over `period` seconds, easing in and out at both ends.
+// Pure functions of the clock: each cycle ends exactly where the next starts.
 export const breathe = (t, period, phase = 0) =>
   0.5 - 0.5 * Math.cos(((t + phase) / period) * TAU);
 
@@ -106,9 +104,7 @@ export const breathe = (t, period, phase = 0) =>
 export const bell = (k) =>
   k <= 0 || k >= 1 ? 0 : Math.pow(Math.sin(Math.PI * k), 2);
 
-// Repeating timetable: in every `period` the object is out for `len` seconds
-// starting at `start`. Returns progress k (0..1) and the cycle number, or null
-// while it waits off screen. Objects that share a period never overlap.
+// Returns progress k (0..1) and the cycle number, or null while off screen.
 export function cycle(t, period, start, len) {
   const u = t - start;
   const n = Math.floor(u / period);
@@ -126,8 +122,7 @@ export const hash = (n) => {
 export const edges = (k, a, b = a) =>
   smooth(0, a, k) * (1 - smooth(1 - b, 1, k));
 
-// General 16, periodic breeze shared by both skies: every GUST seconds the
-// wind rises in 0.4 s and settles over 2.5 s. Pure functions of the clock.
+// Every GUST seconds the wind rises in 0.4 s and settles over 2.5 s.
 export const GUST = 8;
 
 export const gust = (t) => {
@@ -135,8 +130,7 @@ export const gust = (t) => {
   return smooth(0, 0.4, k) * (1 - smooth(0.4, 2.9, k));
 };
 
-// Integral of gust(t): extra distance travelled by anything the wind pushes,
-// so pushed objects stay a pure function of the clock (no stored velocity).
+// Integral of gust(t), so pushed objects need no stored velocity.
 const GUST_N = 320;
 
 const GUST_SUM = (() => {
@@ -158,14 +152,11 @@ export const gustTravel = (t) => {
   );
 };
 
-// Damped spring kicked at each gust onset: dips, overshoots and settles.
 export const gustKick = (t) => {
   const k = ((t % GUST) + GUST) % GUST;
   return Math.exp(-k * 2.2) * Math.sin(k * TAU * 0.9) * smooth(0, 0.15, k);
 };
 
-// The breeze travels across the screen from left to right: a point at x
-// feels each gust GUST_LAG seconds after the left edge does. Pass the result
-// to gust(), gustTravel() or gustKick() in place of the scene clock.
+// Pass gustLag() to gust(), gustTravel() or gustKick() in place of the clock.
 export const GUST_LAG = 1.4;
 export const gustLag = (t, x, W) => t - clamp(x / W, -0.3, 1.3) * GUST_LAG;

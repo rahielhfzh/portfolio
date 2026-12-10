@@ -1,5 +1,3 @@
-/* The skills list and the skill map beside it. */
-
 @layer components {
   .skill-map {
     position: absolute;

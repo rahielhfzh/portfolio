@@ -1,5 +1,3 @@
-/* The figures row and its counting tally. */
-
 @layer components {
   .figures {
     display: grid;

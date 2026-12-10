@@ -1,9 +1,6 @@
-// Shared drawing tools for the two skies: loaders, sprites and planets.
-// Noise textures are prebuilt WebP files and objects are SVG files; both are
-// rasterised once into a small canvas and reused every frame.
 import { TAU, clamp, mix, smooth } from "./math.js";
 
-// Length of (x, y). Math.hypot allocates its argument list on each call.
+// Math.hypot allocates its argument list on each call.
 export const norm = (x, y) => Math.sqrt(x * x + y * y);
 
 export * from "./math.js";
@@ -49,7 +46,6 @@ export function drawAt(g, img, x, y, w, h = w, angle = 0) {
   g.restore();
 }
 
-// Soft painted light inside a shape: clip to it, then lay a glow on it.
 export function clipGlow(g, path, img, x, y, w, h, rot, alpha) {
   g.save();
   g.clip(path);
@@ -65,10 +61,9 @@ export function loadImage(src) {
   return img.decode().then(() => img);
 }
 
-// A prebuilt noise texture (src/scripts/sky/textures.js), as an image.
+// Prebuilt at build time (src/scripts/sky/textures.js).
 export const texture = (name) => loadImage(`${BASE}sky/${name}.webp`);
 
-// Assets arrive at different times; each one fades in once it is ready.
 export function store(onAsset) {
   const items = {};
   return {
@@ -103,9 +98,7 @@ export function store(onAsset) {
   };
 }
 
-// A cloud's rim on one side, tinted: the cloud minus a copy of itself shifted
-// away from the light, so only the lit edge is left. `side` is 1 for a rim on
-// the right, -1 for the left; the rim also leans a little to the top.
+// `side`: 1 for a rim on the right, -1 for the left.
 export function paintRim(img, rgb, side) {
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
@@ -118,8 +111,7 @@ export function paintRim(img, rgb, side) {
   g.fillStyle = `rgb(${rgb})`;
   g.fillRect(0, 0, w, h);
 
-  // Softened, so the thin rim never shows the texture's pixels when it is
-  // drawn larger than it was painted (browsers without filter skip this).
+  // Blurred, so the rim never shows pixels when drawn enlarged.
   const soft = makeCanvas(w, h);
   const sg = soft.getContext("2d");
   sg.filter = "blur(2px)";
@@ -128,7 +120,6 @@ export function paintRim(img, rgb, side) {
   return soft;
 }
 
-// A tapered streak of light from (x, y) along (dx, dy), fading to its tail.
 export function streak(g, x, y, dx, dy, len, width, rgb, alpha) {
   if (len < 1) return;
 
@@ -145,13 +136,7 @@ export function streak(g, x, y, dx, dy, len, width, rgb, alpha) {
   g.fill();
 }
 
-// An orca for the two skies' P2, drawn from anatomy rather than built from
-// circles. The outline is authored once in a side-view design space (snout
-// at x 0, fluke notch near x 1.04, y down, one unit = body length) as smooth
-// curves: the rounded melon, a deep chest, the long back tapering to a keeled
-// tail stock, a bull's tall dorsal fin, paddle flippers and swept flukes.
-// Each frame the design is mapped onto a spine that swims the way an orca
-// does: head steady, the rear body and flukes beating up and down.
+// Design space: snout at x 0, fluke notch at 1.04, y down, unit = body length.
 const ORCA_TOP_FRONT = [
   [0.0, 0.022],
   [0.012, -0.02],
@@ -191,8 +176,6 @@ const ORCA_BOTTOM = [
   [0.015, 0.041],
 ];
 
-// White chin, throat and belly band, and the flank patch sweeping up behind
-// the dorsal fin; its lower edge runs just inside the belly.
 const ORCA_WHITE_EDGE = [
   [0.012, 0.036],
   [0.05, 0.036],
@@ -212,10 +195,7 @@ const ORCA_WHITE_EDGE = [
   [0.765, 0.05],
 ];
 
-// ---- Reused memory. Shapes are rebuilt every frame, so their points live in
-// arrays allocated once and overwritten in place: drawing makes no garbage
-// for the collector to sweep (less CPU, less battery). A shape's points stay
-// valid until that shape is built again, which callers never outlast.
+// Points are overwritten in place: valid only until the shape is built again.
 function slots(arr, n) {
   while (arr.length < n) arr.push([0, 0]);
   return arr;
@@ -242,15 +222,13 @@ const ORCA_BACK = [
   [0.75, -0.04],
 ];
 
-// The orca being built: its frame, and the last point mapped to screen.
 let oHx = 0;
 let oY0 = 0;
 let oLen = 0;
 let oPh = 0;
 let oRow = 0;
 
-// The last mapped point, in a typed array: a plain module variable holding a
-// fraction is re-boxed on every write, which allocates.
+// Typed array: a module variable holding a fraction allocates on every write.
 const M = new Float64Array(2);
 
 const oWave = (x) =>
@@ -282,7 +260,7 @@ function oTurnMap(x, y) {
 
 const oBuf = [];
 
-// Smooth curve through anchor points (Catmull-Rom as cubic Béziers).
+// Catmull-Rom as cubic Béziers.
 function oSpline(path, pts, first) {
   const m = slots(oBuf, pts.length);
   for (let i = 0; i < pts.length; i++) {
@@ -343,11 +321,9 @@ export function orcaShape(hx, y0, len, t) {
   const ph = oPh;
   const body = new Path2D();
 
-  // Belly from the tail stock to the chin, round the snout, over the melon.
   oSpline(body, ORCA_RING, true);
 
-  // Dorsal fin: bowed leading edge, slightly rounded tip, hollow trailing
-  // edge. It leans a touch with the beat.
+  // Dorsal fin.
   const lean = Math.sin(ph - 1.7) * 0.004;
   oCubic(body, 0.335, -0.2, 0.36, -0.3, 0.394 + lean, -0.352);
   oMap(0.406 + lean, -0.364);
@@ -358,14 +334,14 @@ export function orcaShape(hx, y0, len, t) {
   oCubic(body, 0.411, -0.27, 0.43, -0.16, 0.47, -0.121);
   oSpline(body, ORCA_TOP_BACK, false);
 
-  // Flukes, seen from the side as two swept lobes either side of the notch.
+  // Flukes.
   oCubic(body, 0.97, -0.036, 1.03, -0.068, 1.085, -0.102);
   oCubic(body, 1.074, -0.07, 1.056, -0.03, 1.05, 0);
   oCubic(body, 1.056, 0.03, 1.074, 0.072, 1.083, 0.106);
   oCubic(body, 1.03, 0.072, 0.97, 0.032, 0.935, 0.02);
   body.closePath();
 
-  // Flipper: a broad paddle hanging back from the chest, rowing gently.
+  // Flipper.
   oRow = Math.sin(ph + 0.8) * 0.12;
   oTurnMap(0.163, 0.088);
   body.moveTo(M[0], M[1]);
@@ -374,13 +350,12 @@ export function orcaShape(hx, y0, len, t) {
   oCubic(body, 0.292, 0.162, 0.262, 0.126, 0.246, 0.102, true);
   body.closePath();
 
-  // Markings.
   const white = new Path2D();
   oSpline(white, ORCA_WHITE_EDGE, true);
   oSpline(white, ORCA_WHITE_BOTTOM, false);
   white.closePath();
 
-  // Eye patch: a long teardrop above and behind the eye.
+  // Eye patch.
   oMap(0.118, 0.0);
   white.moveTo(M[0], M[1]);
   oCubic(white, 0.13, -0.028, 0.188, -0.044, 0.214, -0.031);
@@ -396,8 +371,7 @@ export function orcaShape(hx, y0, len, t) {
   orca.white = white;
   orca.mouth = mouth;
 
-  // Grey saddle behind the fin, and a light along the back: centre, length
-  // and angle, so each sky can paint them soft.
+  // Grey saddle behind the fin.
   const sd = orca.saddle;
   oInto(sd.at, 0.53, -0.1);
   sd.w = 0.17 * len;
@@ -421,8 +395,7 @@ export function orcaShape(hx, y0, len, t) {
   return orca;
 }
 
-// ---- Smooth outlines: Catmull-Rom curves through screen points.
-// `count` points of `pts` from `from`, optionally in reverse order.
+// Catmull-Rom through `count` points of `pts` from `from`, optionally reversed.
 const pick = (pts, from, count, rev, k) =>
   pts[rev ? from + count - 1 - k : from + k];
 
@@ -470,14 +443,7 @@ export function smoothClosed(path, pts, n = pts.length) {
   path.closePath();
 }
 
-// ---- Eastern dragon (wanderer 31), shared by both skies. A long serpent
-// body that tapers from a slim neck to a full chest and on to a fine tail,
-// a sawtooth crest along the back, a pale scaled belly, four clawed legs that
-// paddle as it swims through the air, and a long-snouted head with antlers,
-// brow ridge, fangs, mane and flowing whiskers.
-// The body rolls as it turns: `side` runs from 1 (back up) through 0 (seen
-// from above) to -1 (back down), so crest and belly slide round the body
-// instead of flipping.
+// `side`: 1 back up, 0 seen from above, -1 back down, so nothing flips.
 const dragon = {
   body: null,
   belly: null,
@@ -523,7 +489,6 @@ export function dragonBody(spine, R) {
   smoothRange(body, right, 0, N, false, true);
   body.closePath();
 
-  // Belly band, on the underside of the roll.
   const bandIn = slots(d.bandIn, N);
   const bandOut = slots(d.bandOut, N);
   for (let i = 0; i < N; i++) {
@@ -542,7 +507,6 @@ export function dragonBody(spine, R) {
   smoothRange(belly, bandOut, 1, N - 3, false, true);
   belly.closePath();
 
-  // Scale rings across the belly band.
   const scales = d.scales;
   let ns = 0;
   for (let i = 3; i < N - 4; i += 2) {
@@ -555,7 +519,6 @@ export function dragonBody(spine, R) {
 
   scales.length = ns;
 
-  // Crest: soft sawtooth fins along the back, tallest over the shoulders.
   const crest = new Path2D();
   for (let i = 2; i < N - 3; i += 2) {
     const p = spine[i];
@@ -583,9 +546,7 @@ export function dragonBody(spine, R) {
     crest.closePath();
   }
 
-  // Legs: front pair under the chest, hind pair before the tail. They hang
-  // on the belly side and, when the body is seen from above, towards the
-  // ground, so they never swing up over the back.
+  // Belly side or towards the ground, so they never swing over the back.
   for (let k = 0; k < 2; k++) {
     const p = spine[Math.round(LEG_AT[k] * (N - 1))];
     let bx = -p.nx * p.side;
@@ -604,7 +565,6 @@ export function dragonBody(spine, R) {
     leg.r = p.r;
   }
 
-  // Mane: long hair streaming back from the nape along the neck.
   const mane = d.mane;
   let nm = 0;
   for (let i = 1; i < Math.round(N * 0.3); i++) {
@@ -632,7 +592,6 @@ export function dragonBody(spine, R) {
 
   mane.length = nm;
 
-  // Tail tuft: a flame-like fan of hair at the tip.
   const tailFan = d.tailFan;
   for (let m = 0; m < 6; m++) {
     const sp = (m - 2.5) * 0.22;
@@ -659,9 +618,6 @@ export function dragonBody(spine, R) {
   return d;
 }
 
-// One clawed leg, shaped rather than stroked: a muscular thigh tapering
-// through the knee to a slim wrist, three hooked claws, and the tuft of fur
-// at the elbow of an Eastern dragon. Thigh and shin swing as it paddles.
 const legOut = [{}, {}];
 const legRing = slots([], 8);
 const CLAW_SPREAD = [-0.75, -0.25, 0.25, 0.75];
@@ -672,8 +628,6 @@ export function dragonLeg(leg, len, t) {
   const fy = Math.sin(leg.ang);
   const L = len * leg.fore;
 
-  // Thigh reaches back and down; the forearm swings down and forward to a
-  // splayed foot, as a dragon paddles through cloud.
   let ux = -fx * (0.55 + 0.3 * swing) + leg.bx;
   let uy = -fy * (0.55 + 0.3 * swing) + leg.by;
   let ul = norm(ux, uy) || 1;
@@ -717,7 +671,6 @@ export function dragonLeg(leg, len, t) {
   setPt(ring[7], leg.x - d1x * w1 * 0.6, leg.y - d1y * w1 * 0.6);
   smoothClosed(shape, ring, 8);
 
-  // Four splayed talons hooking downwards.
   const claws = new Path2D();
   const a2 = Math.atan2(d2y, d2x);
   for (let n = 0; n < 4; n++) {
@@ -737,7 +690,6 @@ export function dragonLeg(leg, len, t) {
     );
   }
 
-  // Elbow tuft streaming back from the knee.
   const tuft = new Path2D();
   const b0x = kx - dky * w2 * 1.4;
   const b0y = ky + dkx * w2 * 1.4;
@@ -774,8 +726,7 @@ export function dragonLeg(leg, len, t) {
   return out;
 }
 
-// The head in its own frame: x forward (one unit ~ head length / 36), y
-// down; created once, drawn under a transform.
+// Head frame: x forward (one unit ~ head length / 36), y down.
 let headPaths = null;
 
 export function dragonHeadPaths() {
@@ -815,8 +766,7 @@ export function dragonHeadPaths() {
   return headPaths;
 }
 
-// Wavy strand trailing back from a root in the head frame (mane, whiskers).
-// The points are reused: draw them before asking for the next strand.
+// Points are reused: draw a strand before asking for the next one.
 const strandBuf = [];
 
 export function strand(root, len, n, t, phase, droop) {
@@ -838,7 +788,6 @@ export function strand(root, len, n, t, phase, droop) {
   return pts;
 }
 
-// A strand of hair or whisker as one smooth stroke through its points.
 export function strokeStrand(g, pts) {
   g.beginPath();
   g.moveTo(pts[0][0], pts[0][1]);
@@ -856,8 +805,6 @@ export function strokeStrand(g, pts) {
   g.stroke();
 }
 
-// One leg as dragonLeg built it: elbow tuft, the limb with a fine edge, then
-// the claws.
 export function paintLeg(g, l, fill, edge, tuft, claw, zk) {
   g.fillStyle = tuft;
   g.fill(l.tuft);
@@ -871,10 +818,7 @@ export function paintLeg(g, l, fill, edge, tuft, claw, zk) {
   g.stroke(l.claws);
 }
 
-// ---- Interaction: short responses layered over the clock-driven sky.
-//
-// The sky stays a pure function of its clock; input only adds offsets that
-// fade back to rest. Nothing here allocates once created.
+// Input only adds offsets that fade back to rest; nothing here allocates.
 
 // `v` halved every `half` seconds, snapped to 0 when it no longer shows.
 export function decay(v, dt, half) {
@@ -882,19 +826,13 @@ export function decay(v, dt, half) {
   return v * Math.pow(0.5, dt / half);
 }
 
-// A critically damped spring pulling `s.x` back to 0 (no overshoot), at
-// angular speed `w` (about 4 / w seconds to settle). `s` is {x, v}; kick it
-// by setting x (a displacement) or v (a push).
+// Critically damped: settles in about 4 / w s; kick `s` by setting x or v.
 export function settle(s, dt, w) {
   s.v += (-w * w * s.x - 2 * w * s.v) * dt;
   s.x += s.v * dt;
   if (Math.abs(s.x) < 0.01 && Math.abs(s.v) < 0.01) s.x = s.v = 0;
 }
 
-// A small pool of particles and rings for input responses: fixed size,
-// typed storage, drawn with sprites the scene already painted (no gradient
-// per frame). Each particle eases in, drifts with drag (and an optional
-// fall), grows and fades out; each ring widens with an ease-out and fades.
 // `max` caps the alpha of everything drawn, so a response never covers text.
 const P = 12; // x y vx vy age life size alpha drag fall grow sprite
 const R = 8; // x y r0 r1 age life width alpha
@@ -908,8 +846,7 @@ export function createFx(cap, sprites, max = 0.5) {
   let n = 0;
   let rn = 0;
   return {
-    // `style` is a colour string; it is kept in a small table, so a scene
-    // should pass the same few constants.
+    // `style` is kept in a small table: pass the same few constants.
     ring(x, y, r0, r1, life, width, alpha, style) {
       let i = styles.indexOf(style);
       if (i < 0 && styles.length < RING_STYLE) i = styles.push(style) - 1;

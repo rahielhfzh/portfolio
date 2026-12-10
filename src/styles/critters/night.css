@@ -1,7 +1,6 @@
-/* Midnight's monsters, one block per control. Sunrise's animals reuse the
-   same classes and placement (day.css only recolours). */
+/* Sunrise's animals reuse these classes and placement (see day.css). */
 
-/* ---- Pip, on "Send an email": peeks over the button's top edge. */
+/* On "Send an email". */
 .critter--pip {
   left: 18px;
   bottom: 100%;
@@ -26,7 +25,7 @@
   opacity: 0;
 }
 
-/* ---- Pip's antenna, over the sidebar's Email link. */
+/* Over the sidebar's Email link. */
 .critter--pipmini {
   left: 50%;
   bottom: calc(100% - 13px);
@@ -44,8 +43,7 @@
   transform: translateY(58%);
 }
 
-/* ---- Glorp, under the email address: crawls along it, leaving a trail
-   that shows what Copy will copy. */
+/* Under the email address. */
 .critter--glorp {
   left: 0;
   top: 100%;
@@ -95,7 +93,7 @@
   opacity: 1;
 }
 
-/* ---- The closet monster, beside "Show more". */
+/* Beside "Show more". */
 .critter--closet {
   left: calc(100% + 6px);
   top: 50%;
@@ -131,7 +129,7 @@
   animation: c-look 2.6s ease-in-out infinite;
 }
 
-/* ---- Zib (LinkedIn) and the tinkerer (GitHub): above the link's arrow. */
+/* Over the LinkedIn (zib) and GitHub (tinker) links. */
 .critter--zib,
 .critter--tinker {
   bottom: calc(100% - 12px);
@@ -221,7 +219,7 @@
   animation-delay: 0.12s;
 }
 
-/* ---- Bloop, on the theme toggle. */
+/* On the theme toggle. */
 .critter--bloop {
   left: -8px;
   bottom: calc(100% - 12px);
@@ -251,7 +249,7 @@
   transform: translateY(12px);
 }
 
-/* Someone near: it opens one eye. Woken: both. */
+/* Someone near: one eye opens. Woken: both. */
 .critter--bloop .c-open-l,
 .critter--bloop .c-shut-l,
 .critter--bloop .c-open-r,
@@ -271,8 +269,7 @@
   transition-delay: 320ms;
 }
 
-/* ---- Wisp, beside the hovered section link; it shines its torch back on
-   the link's words. */
+/* Beside the hovered section link. */
 .critter--wisp {
   left: 0;
   top: 0;
@@ -306,12 +303,11 @@
   animation: c-spin 0.18s linear infinite alternate;
 }
 
-/* At the heading it led to. */
 .critter--wisp.is-visit {
   transition: none;
 }
 
-/* ---- The UFO, beside a project's year. */
+/* Beside a project's year. */
 .critter--ufo {
   width: 40px;
   height: 34px;
@@ -333,7 +329,7 @@
   animation: c-bob 1.2s ease-in-out infinite alternate;
 }
 
-/* ---- Eyes on stalks, over a tag's top edge. */
+/* Over a tag's top edge. */
 .critter--stalk {
   right: 4px;
   bottom: 100%;
@@ -368,7 +364,7 @@
   opacity: 0;
 }
 
-/* ---- The archivist, at the certificates' corner, stamping the top one. */
+/* At the certificates' corner. */
 .critter--archivist {
   inset: 0;
 }
@@ -415,7 +411,7 @@
   transform: translate(-50%, -50%) rotate(-12deg);
 }
 
-/* ---- The guide, over "Jump to a section /", pointing at the key. */
+/* Over "Jump to a section". */
 .critter--guide {
   right: -2px;
   bottom: calc(100% - 6px);
@@ -442,7 +438,7 @@
   transform: none;
 }
 
-/* ---- The incubator, over the "Currently" dot. */
+/* Over the "Currently" dot. */
 .critter--incubator {
   left: 50%;
   bottom: calc(100% + 3px);
@@ -460,8 +456,7 @@
   transform: none;
 }
 
-/* ---- The lost alien (404), beside the way home (the line above it is
-   left clear). */
+/* Beside the way home (404). */
 .critter--lost {
   right: calc(100% + 10px);
   bottom: 4px;

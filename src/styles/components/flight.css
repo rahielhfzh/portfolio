@@ -1,5 +1,3 @@
-/* The paper plane and the shooting star a copy or a send sets off. */
-
 @layer components {
   .plane-fly {
     position: fixed;
@@ -17,7 +15,6 @@
     pointer-events: none;
   }
 
-  /* A bright head with a tail trailing back along the flight. */
   .star-fly {
     width: 34px;
     height: 4px;
@@ -52,7 +49,6 @@
     box-shadow: 0 0 6px 2px color-mix(in srgb, var(--accent) 60%, #fff);
   }
 
-  /* A small petal the paper plane unravels into. */
   .plane-petal {
     position: fixed;
     z-index: 60;

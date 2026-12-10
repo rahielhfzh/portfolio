@@ -52,7 +52,6 @@ const issuers = [...new Set(certificateItems.map((c) => c.issuer))];
       border: 1px solid var(--line);
       border-radius: 8px;
       background: color-mix(in srgb, var(--surface) 60%, transparent);
-      /* Frosted: the sky behind the text is softened, not shown sharp. */
       backdrop-filter: blur(10px);
       isolation: isolate;
       transition:
@@ -65,7 +64,6 @@ const issuers = [...new Set(certificateItems.map((c) => c.issuer))];
       background: color-mix(in srgb, var(--accent-wash) 60%, var(--surface));
     }
 
-    /* The cursor light the experience cards use, following the pointer. */
     @media (hover: hover) and (pointer: fine) {
       .cert-teaser::before {
         content: "";

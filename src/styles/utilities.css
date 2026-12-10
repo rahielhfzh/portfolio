@@ -1,6 +1,3 @@
-/* Overrides that win over everything: print, a hidden tab, and reduced
-   motion. */
-
 @layer utilities {
   @media print {
     .reveal {
@@ -18,11 +15,7 @@
     animation-play-state: paused;
   }
 
-  /* Reduced motion: nothing glides, slides or loops. Transitions and
-     animations still run (1 ms), so anything waiting for them to end still
-     hears it; states simply arrive at once. The sky slows itself to a halt
-     (sky/index.js) and main.js skips the flights, count-ups and the circular
-     theme reveal. */
+  /* 1 ms rather than none, so anything waiting for their end still hears it. */
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

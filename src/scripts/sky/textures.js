@@ -1,6 +1,4 @@
-// Noise textures for both skies. They are computed once at build time and
-// shipped as small WebP files (see src/pages/sky/[name].webp.ts), so the
-// browser never spends time on noise maths.
+// Computed at build time (src/pages/sky/[name].webp.ts), never in the browser.
 import { TAU, fbm, hash, mix, ramp, rng, smooth } from "./math.js";
 
 function image(w, h, channels, pixel) {
@@ -39,7 +37,6 @@ const nebula = () =>
     return [c[0], c[1], c[2], a * 255];
   });
 
-// White crowns, peach undersides lit by the low sun.
 const cloud = (seed) => () => {
   const w = 320;
   const h = 148;
@@ -78,8 +75,7 @@ const cloud = (seed) => () => {
   });
 };
 
-// High cirrus for the morning: long thin streaks, seamless left to right
-// (the noise is sampled round a cylinder) so the layer can drift forever.
+// Noise is sampled round a cylinder, so the layer tiles and can drift forever.
 const cirrus = () =>
   image(512, 160, 4, (px, py) => {
     const a = (px / 512) * TAU;
@@ -105,8 +101,7 @@ const cirrus = () =>
     return [255, 255, 255, al * 230];
   });
 
-// The Milky Way: a soft band of star dust with a dark rift along its core and
-// fine stars caught in it. Drawn once across the screen, so its ends fade.
+// Drawn once across the screen, so its ends fade.
 const milkyway = () =>
   image(640, 200, 4, (px, py) => {
     const x = px / 640;
@@ -137,7 +132,6 @@ const milkyway = () =>
       ends *
       0.42;
 
-    // Fine stars, denser along the core.
     if (hash(px * 0.731 + py * 91.3) > 0.9955 - core * 0.006) {
       const glint = 0.45 + 0.5 * hash(px * 3.17 + py * 7.9);
       return [

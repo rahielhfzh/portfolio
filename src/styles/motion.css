@@ -1,6 +1,3 @@
-/* Entrance motion: the staggered rise, the scroll reveal and their
-   keyframes. */
-
 @layer components {
   .rise {
     animation: rise 700ms var(--ease) both;

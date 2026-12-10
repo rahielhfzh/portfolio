@@ -1,4 +1,4 @@
-// Build-time noise textures for the background sky (see src/scripts/sky/textures.js).
+// Build-time noise textures (see src/scripts/sky/textures.js).
 import { TEXTURES } from "../../scripts/sky/textures.js";
 import type { APIRoute, GetStaticPaths } from "astro";
 import sharp from "sharp";

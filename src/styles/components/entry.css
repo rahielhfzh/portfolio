@@ -1,6 +1,3 @@
-/* Experience and project entries: title, meta, points, badges and the
-   "Show more" toggle. */
-
 @layer components {
   .entry {
     --pt: 32px;

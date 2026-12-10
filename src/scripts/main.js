@@ -7,9 +7,7 @@
     return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
   };
 
-  // Visitors who ask for reduced motion get jumps instead of glides, no
-  // flights or count-ups, and an instant theme switch (the CSS side lives in
-  // global.css). Read when used, so a change in the settings applies at once.
+  // Read when used, so a change in the settings applies at once.
   var calmMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   var calm = function () {
@@ -112,7 +110,6 @@
     });
   }
 
-  // Impact figures count up once, the first time they come into view.
   var countUp = function (el) {
     var run = el.querySelector(".tally-run");
     var m = /^(\D*)([\d.,]*\d)(.*)$/.exec(el.dataset.count || "");
@@ -171,9 +168,7 @@
   var barEl = document.querySelector(".bar");
   var ticking = false;
 
-  // Section geometry is read once per layout change, not per scrolled frame:
-  // reading offsetTop between style writes forced a reflow for every link on
-  // every frame of a scroll.
+  // Read once per layout change: offsetTop per frame forced a reflow on scroll.
   var geo = null;
   var lastP = [];
   var lastPage = "";
@@ -263,8 +258,7 @@
           return;
         }
 
-        // Entering a card: place the light under the cursor at once, so it
-        // fades in where the cursor is instead of sliding over from the last spot.
+        // Placed at once, so the light does not slide over from the last card.
         if (target !== last) {
           last = target;
           spot(target, ev);
@@ -378,14 +372,11 @@
     }
   }
 
-  // At sunrise, copying the address sends a paper plane off the button.
   var PLANE =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">' +
     '<path d="M2.5 11 21.5 3l-6 18-3.6-7.2Z" fill="currentColor" fill-opacity=".18"/>' +
     '<path d="M11.9 13.8 21.5 3"/></svg>';
 
-  // At midnight a shooting star leaves the button on a curve and bursts into
-  // three sparks where it fades.
   var launchStar = function (button) {
     var box = button.getBoundingClientRect();
     var x0 = box.right - 8;
@@ -505,8 +496,6 @@
       .finished.then(
         function () {
           plane.remove();
-          // The plane unravels into three petals that drift apart (520 ms),
-          // the twin of the shooting star's sparks.
           [-50, 20, 100].forEach(function (deg, i) {
             var petal = document.createElement("span");
             petal.className = "plane-petal";
@@ -670,7 +659,6 @@
   document.addEventListener(
     "pointerdown",
     function (ev) {
-      // A pressed button glows from where it was pressed (any pointer).
       var btn = ev.target.closest && ev.target.closest(".btn");
       if (btn) {
         var r = btn.getBoundingClientRect();
@@ -929,8 +917,6 @@
       );
     };
 
-    // Hovering or focusing the toggle lets the sky start to set (a hint of
-    // what the button does); leaving or blurring it brings the sky back.
     var preview = function (on) {
       document.dispatchEvent(
         new CustomEvent("themepreview", { detail: { on: on } }),
@@ -953,16 +939,12 @@
     });
 
     b.addEventListener("click", function () {
-      // The other theme coming in: its resident on this toggle wakes up
-      // (critters.js).
       wakeToggle = b;
       switchTheme(b);
     });
   });
 
-  // The page's residents (critters.js): Midnight's monsters or Sunrise's
-  // animals, loaded after the page and swapped, listeners and all, when the
-  // theme changes.
+  // Loaded after the page; swapped with its listeners when the theme changes.
   var critters = null;
 
   var syncCritters = function () {

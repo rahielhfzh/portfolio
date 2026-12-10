@@ -1,5 +1,3 @@
-/* Element defaults: box model, page, text and focus. */
-
 @layer base {
   * {
     box-sizing: border-box;
@@ -66,8 +64,7 @@
     outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: 2px;
-    /* A soft halo in the sky's light beyond the outline (paint only, no
-       layout). */
+    /* Paint only, no layout. */
     box-shadow: 0 0 0 6px var(--halo);
   }
 }

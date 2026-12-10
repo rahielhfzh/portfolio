@@ -1,14 +1,4 @@
-/* Entry point for the site's global styles (imported by BaseLayout).
-   Cascade layers, lowest priority first. Component styles that live in a
-   component's own <style> also join the "components" layer.
-
-   tokens.css      design tokens
-   base.css        element defaults
-   layout/         the page frame, the sky, sections
-   components/     one file per UI part; states.css (shared pressed
-                   states) comes last so it wins on equal terms
-   motion.css      entrance motion
-   utilities.css   print, hidden tab, reduced motion */
+/* Lowest priority first. A component's own <style> joins "components". */
 @layer tokens, base, components, utilities;
 
 @import "./tokens.css";
