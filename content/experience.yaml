@@ -22,17 +22,13 @@
       Dart,
       Flutter,
       Cubit,
-      Clean Architecture,
       .NET MAUI,
       Mobile App Development,
-      Amazon DynamoDB,
       AWS Lambda,
+      DynamoDB,
       Amazon S3,
       Amazon Rekognition,
       Firebase,
-      Git,
-      GitHub,
-      GitHub Actions,
     ]
 
 - role: IT Asset Management
@@ -68,7 +64,6 @@
       Web App Development,
       SQL Server,
       Stored Procedures,
-      Query Tuning,
       Data Visualization,
       Process Automation,
     ]

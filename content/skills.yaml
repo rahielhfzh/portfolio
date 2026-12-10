@@ -33,7 +33,7 @@
     [
       SQL Server,
       Cloud SQL,
-      Amazon DynamoDB,
+      DynamoDB,
       BigQuery,
       Stored Procedures,
       Query Tuning,

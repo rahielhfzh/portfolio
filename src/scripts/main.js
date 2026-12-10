@@ -20,6 +20,26 @@
       scrollBehavior = calm() ? "auto" : "smooth";
     });
 
+  // Text here is not selectable, so a long press on a phone opens the
+  // browser's page menu (Download, Share, Print) instead. Hold it back
+  // for touch only, and keep it on links, images and fields, where the
+  // menu does something useful. Mouse right-click is left alone.
+  var lastPointer = "";
+  document.addEventListener(
+    "pointerdown",
+    function (ev) {
+      lastPointer = ev.pointerType;
+    },
+    { passive: true, capture: true }
+  );
+  document.addEventListener("contextmenu", function (ev) {
+    var type = ev.pointerType || lastPointer;
+    if (type !== "touch" && type !== "pen") return;
+    var t = ev.target;
+    if (t.closest && t.closest("a[href], img, input, textarea, [contenteditable]")) return;
+    ev.preventDefault();
+  });
+
   if (!("IntersectionObserver" in window)) {
     $$(".reveal").forEach(function (el) {
       el.classList.add("is-in");
