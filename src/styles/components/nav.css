@@ -1,0 +1,218 @@
+/* Section navigation: the sidebar list with its trail, and the bar that
+   replaces it on smaller screens. */
+
+@layer components {
+  .nav {
+    margin-top: 64px;
+  }
+
+  .nav a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 40px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color var(--fast) var(--ease);
+    position: relative;
+  }
+
+  .nav a i {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    transition:
+      background var(--fast) var(--ease),
+      border-color var(--fast) var(--ease);
+  }
+
+  .nav a:hover {
+    color: var(--ink);
+  }
+
+  .nav a:hover i {
+    border-color: var(--ink);
+  }
+
+  .nav a[aria-current="true"] {
+    color: var(--ink);
+  }
+
+  .nav a[aria-current="true"] i {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .nav a i::before,
+  .nav a i::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .nav a i::before {
+    background: repeating-conic-gradient(
+      var(--accent) 0 10deg,
+      transparent 10deg 45deg
+    );
+    mask: radial-gradient(
+      circle,
+      transparent 5px,
+      #000 5.5px 7px,
+      transparent 7.5px
+    );
+  }
+
+  .nav a i::after {
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    background: radial-gradient(
+      circle at 50% 1px,
+      var(--accent) 1.4px,
+      transparent 1.9px
+    );
+  }
+
+  .nav a[aria-current="true"] i::before {
+    opacity: calc(0.8 * (1 - var(--night)));
+    animation: nav-rays 1400ms var(--ease) both;
+  }
+
+  .nav a[aria-current="true"] i::after {
+    opacity: var(--night);
+    animation: nav-orbit 1400ms var(--ease) both;
+  }
+
+  @keyframes nav-rays {
+    from {
+      opacity: 0;
+      transform: scale(0.4) rotate(-360deg);
+    }
+  }
+
+  @keyframes nav-orbit {
+    from {
+      opacity: 0;
+      transform: scale(0.4) rotate(-360deg);
+    }
+  }
+
+  .nav a:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: calc(50% + 7px);
+    width: 1px;
+    height: 26px;
+    background: var(--trail-v);
+    transform-origin: top;
+    /* Midnight stretches a fading tail; sunrise uncovers fixed dashes. */
+    transform: scaleY(calc(var(--night) * var(--p, 0) + 1 - var(--night)));
+    clip-path: inset(0 0 calc((1 - var(--night)) * (1 - var(--p, 0)) * 100%) 0);
+  }
+
+  .nav a:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 3.5px;
+    top: calc(50% + 7px + 26px * var(--p, 0));
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    background: var(--trail-head);
+    mask: var(--trail-mask) center / contain no-repeat;
+    transform: rotate(90deg);
+    opacity: calc(min(var(--p, 0) * 25, 1) * min((1 - var(--p, 0)) * 25, 1));
+    pointer-events: none;
+  }
+
+  .bar {
+    display: none;
+  }
+
+  @media (max-width: 1023px) {
+    .bar {
+      display: block;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      --page: 0;
+    }
+
+    .bar nav {
+      position: relative;
+      max-width: calc(720px + var(--pad) * 2);
+      margin: 0 auto;
+      padding-inline: var(--pad);
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .bar nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bar a {
+      flex: none;
+      display: flex;
+      align-items: center;
+      height: 52px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      border-bottom: 1px solid transparent;
+      margin-bottom: -1px;
+      transition: color var(--fast) var(--ease);
+    }
+
+    .bar a:hover {
+      color: var(--ink);
+    }
+
+    .bar a[aria-current="true"] {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+
+    .bar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1px;
+      background: var(--trail-h);
+      opacity: 0.9;
+      transform-origin: left;
+      transform: scaleX(calc(var(--night) * var(--page) + 1 - var(--night)));
+      clip-path: inset(
+        0 calc((1 - var(--night)) * (1 - var(--page)) * 100%) 0 0
+      );
+    }
+
+    .bar::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      bottom: -1px;
+      left: calc(var(--page) * 100%);
+      width: 10px;
+      height: 10px;
+      margin: 0 0 -4.5px -5px;
+      background: var(--trail-head);
+      mask: var(--trail-mask) center / contain no-repeat;
+      opacity: calc(min(var(--page) * 25, 1) * min((1 - var(--page)) * 25, 1));
+      pointer-events: none;
+    }
+  }
+}

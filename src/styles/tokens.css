@@ -1,0 +1,96 @@
+/* Design tokens: the font, colours (light and dark), interaction light,
+   motion and spacing. Themes switch through data-theme or the system. */
+
+@layer tokens {
+  @font-face {
+    font-family: "Instrument Serif";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../assets/fonts/InstrumentSerif-Regular.ttf") format("truetype");
+  }
+
+  :root {
+    color-scheme: light dark;
+
+    --bg: light-dark(#f7f7f4, #0f1314);
+    --surface: light-dark(#ffffff, #151a1b);
+    --ink: light-dark(#121718, #ece9e2);
+    --ink-2: light-dark(#3b4443, #b4bab7);
+    --muted: light-dark(#4f5957, #a0a9a6);
+    --accent: light-dark(#2b6a5b, #8ec3b5);
+    --line: light-dark(#e1e3de, #252c2d);
+    --line-strong: light-dark(#c9cdc7, #353d3e);
+    --accent-wash: light-dark(
+      rgba(43, 106, 91, 0.08),
+      rgba(142, 195, 181, 0.1)
+    );
+    --spot: light-dark(rgba(255, 178, 96, 0.17), rgba(176, 204, 255, 0.11));
+    /* Interaction light, per sky: sunrise warm, midnight cold. The focus
+       halo around the outline, and the glow a pressed button gives off. */
+    --halo: light-dark(rgba(255, 178, 96, 0.3), rgba(142, 195, 181, 0.3));
+    --press: light-dark(rgba(255, 210, 150, 0.6), rgba(220, 240, 255, 0.55));
+    --night: 0;
+    --trail-v: repeating-linear-gradient(
+      to bottom,
+      var(--accent) 0 3px,
+      transparent 3px 6px
+    );
+    --trail-h: repeating-linear-gradient(
+      to right,
+      var(--accent) 0 4px,
+      transparent 4px 8px
+    );
+    --trail-head: var(--accent);
+    --trail-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1.5 11 6 1 10.5 3.2 6z'/%3E%3C/svg%3E");
+
+    --atmos-grain: 0.03;
+
+    --serif: "Instrument Serif", "Iowan Old Style", "Times New Roman", serif;
+    --sans:
+      "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+      sans-serif;
+
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --fast: 160ms;
+    --base: 200ms;
+
+    --gutter: 32px;
+    --pad: clamp(20px, 5vw, 64px);
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --night: 1;
+    --trail-v: linear-gradient(to bottom, transparent, var(--accent));
+    --trail-h: linear-gradient(to right, transparent, var(--accent));
+    --trail-head: radial-gradient(
+      circle,
+      #fff 0 1px,
+      var(--accent) 1.6px,
+      color-mix(in srgb, var(--accent) 35%, transparent) 2.6px,
+      transparent 4.4px
+    );
+    --trail-mask: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --night: 1;
+      --trail-v: linear-gradient(to bottom, transparent, var(--accent));
+      --trail-h: linear-gradient(to right, transparent, var(--accent));
+      --trail-head: radial-gradient(
+        circle,
+        #fff 0 1px,
+        var(--accent) 1.6px,
+        color-mix(in srgb, var(--accent) 35%, transparent) 2.6px,
+        transparent 4.4px
+      );
+      --trail-mask: none;
+    }
+  }
+}

@@ -13,6 +13,7 @@ interface Props {
   tags?: string[];
   certificate?: string;
 }
+
 const {
   title,
   organization,
@@ -22,6 +23,7 @@ const {
   tags = [],
   certificate,
 } = Astro.props;
+
 const current = /present/i.test(period);
 const id = `entry-${slug(`${title} ${organization}`)}`;
 const VISIBLE = 4;

@@ -1,4 +1,3 @@
-
 export function inline(text: string): string {
   return text
     .replace(/&/g, "&amp;")

@@ -1,0 +1,144 @@
+/* Buttons and button-like controls: .btn, the email row with Copy, the
+   command palette opener and keycaps. */
+
+@layer components {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 28px;
+    margin-top: 32px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 24px;
+    border-radius: 8px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 15px;
+    font-weight: 500;
+    transition:
+      background var(--fast) var(--ease),
+      color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease);
+    position: relative;
+    isolation: isolate;
+  }
+
+  .btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Pressed: light gathers where the button was pressed (--px/--py from
+     main.js) and fades as it is released. Opacity only; behind the label. */
+  .btn::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1px;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at var(--px, 50%) var(--py, 50%),
+      var(--press),
+      transparent 70%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 380ms var(--ease);
+  }
+
+  .btn:is(:active, .is-pressed)::after {
+    opacity: 1;
+    transition-duration: 80ms;
+  }
+
+  .btn .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .mail {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+
+  .copy,
+  .palette-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font: 500 13px/1 var(--sans);
+    color: var(--ink);
+    transition: color var(--fast) var(--ease);
+  }
+
+  .copy:hover,
+  .palette-open:hover {
+    color: var(--accent);
+  }
+
+  /* After a copy, "Copy" gives way to "Copied ✓" for a moment. Both labels
+     sit in one grid cell, so the button keeps its width. */
+  .copy {
+    display: inline-grid;
+  }
+
+  .copy > span {
+    grid-area: 1 / 1;
+    transition:
+      opacity 160ms var(--ease),
+      transform 200ms var(--ease);
+  }
+
+  .copy-done {
+    opacity: 0;
+    transform: translateY(4px);
+    color: var(--accent);
+  }
+
+  .copy.is-copied .copy-label {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  .copy.is-copied .copy-done {
+    opacity: 1;
+    transform: none;
+  }
+
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    font: 500 12px/1 var(--sans);
+    color: var(--muted);
+  }
+
+  @media (max-width: 639px) {
+    .btn {
+      width: 100%;
+    }
+  }
+}

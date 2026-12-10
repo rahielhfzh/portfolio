@@ -8,6 +8,7 @@ import { z } from "zod";
 
 const text = z.string().trim().min(1);
 const url = z.url("harus berupa URL lengkap, diawali https://");
+
 const list = <T extends z.ZodTypeAny>(item: T) =>
   z
     .array(item)
@@ -106,6 +107,7 @@ function load<T extends z.ZodTypeAny>(
 ): z.infer<T> {
   const result = schema.safeParse(raw);
   if (result.success) return result.data;
+
   const issues = result.error.issues
     .map((i) => `  - ${i.path.join(" → ") || "(root)"}: ${i.message}`)
     .join("\n");
@@ -113,22 +115,27 @@ function load<T extends z.ZodTypeAny>(
 }
 
 export const profile = load("profile.yaml", profileSchema, profileRaw);
+
 export const experience = load(
   "experience.yaml",
   experienceSchema,
   experienceRaw,
 );
+
 export const projects = z
   .array(z.unknown())
   .parse(projectsRaw)
   .map((p, i) => load(`projects.yaml (project ke-${i + 1})`, projectSchema, p));
+
 export const skills = load("skills.yaml", skillsSchema, skillsRaw);
 export const education = load("education.yaml", educationSchema, educationRaw);
+
 export const certificates = load(
   "certificates.yaml",
   certificatesSchema,
   certificatesRaw,
 );
+
 export const currentJob = experience.find((job) => /present/i.test(job.period));
 
 export type Project = (typeof projects)[number];
@@ -138,6 +145,7 @@ export type EducationItem = z.infer<typeof educationItem>;
 export function storeLabel(href: string): string {
   if (href.includes("play.google.com")) return "Google Play";
   if (href.includes("apps.apple.com")) return "App Store";
+
   return "Store";
 }
 
@@ -148,5 +156,6 @@ export function primaryLink(
   if (p.links.store)
     return { href: p.links.store, label: storeLabel(p.links.store) };
   if (p.links.repo) return { href: p.links.repo, label: "Repository" };
+
   return undefined;
 }

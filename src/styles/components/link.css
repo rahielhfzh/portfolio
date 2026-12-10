@@ -1,0 +1,60 @@
+/* Inline links with an underline drawn in, and the small arrow icon. */
+
+@layer components {
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: color var(--fast) var(--ease);
+    position: relative;
+  }
+
+  .icon {
+    flex: none;
+  }
+
+  .link .icon,
+  .ttl .icon {
+    width: 14px;
+    height: 14px;
+    transition: transform var(--fast) var(--ease);
+  }
+
+  .link:hover {
+    color: var(--accent);
+  }
+
+  /* An underline drawn in from the left on hover or keyboard focus. */
+  .link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 11px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms var(--ease);
+    pointer-events: none;
+  }
+
+  .link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  @media (hover: hover) {
+    .link:hover::after {
+      transform: scaleX(1);
+    }
+  }
+
+  .link:hover .icon,
+  .ttl a:hover .icon {
+    transform: translate(2px, -2px);
+  }
+}

@@ -19,8 +19,10 @@ const PAGE =
   "a, button, input, select, textarea, summary, label, dialog, [role], [tabindex], [contenteditable], " +
   ".tag, .entry, .skill, .palette, p, h1, h2, h3, h4, h5, h6, li, dt, dd, figure, img, picture, svg, " +
   "kbd, code, pre, blockquote, table";
+
 const TAP_MOVE = 10;
 const TAP_MS = 350;
+
 // Touches this close to the side edges are left to back/forward swipes.
 const EDGE = 24;
 const QUEUE = 4;
@@ -34,9 +36,11 @@ export function createInput(wake) {
   let lastX = 0;
   let lastY = 0;
   let moved = false;
+
   // Taps waiting for the next frame: {type: "tap", x, y, touch}.
   const events = [];
-  for (let i = 0; i < QUEUE; i++) events.push({ type: "tap", x: 0, y: 0, touch: false });
+  for (let i = 0; i < QUEUE; i++)
+    events.push({ type: "tap", x: 0, y: 0, touch: false });
   let count = 0;
 
   // The left press being watched.
@@ -55,6 +59,7 @@ export function createInput(wake) {
       events[QUEUE - 1] = first;
       count--;
     }
+
     const e = events[count++];
     e.x = x;
     e.y = y;
@@ -77,16 +82,25 @@ export function createInput(wake) {
       drop();
       return;
     }
+
     if (onPage(ev) || document.querySelector("dialog[open]")) return;
+
     const isTouch = ev.pointerType === "touch";
+
     // Right click (or Ctrl+click on a Mac): the same answer as a left click,
     // and the browser's menu still opens.
-    if (!isTouch && (ev.button === 2 || (MAC && ev.button === 0 && ev.ctrlKey))) {
+    if (
+      !isTouch &&
+      (ev.button === 2 || (MAC && ev.button === 0 && ev.ctrlKey))
+    ) {
       push(ev.clientX, ev.clientY, false);
       return;
     }
+
     if (ev.button !== 0) return;
-    if (isTouch && (ev.clientX < EDGE || ev.clientX > window.innerWidth - EDGE)) return;
+    if (isTouch && (ev.clientX < EDGE || ev.clientX > window.innerWidth - EDGE))
+      return;
+
     touch = isTouch;
     id = ev.pointerId;
     sx = ev.clientX;
@@ -97,14 +111,17 @@ export function createInput(wake) {
 
   function move(ev) {
     if (ev.pointerId !== id) return;
+
     const dx = ev.clientX - sx;
     const dy = ev.clientY - sy;
+
     // Moving away from the press makes it a scroll, a drag or a selection.
     if (dx * dx + dy * dy > TAP_MOVE * TAP_MOVE) drop();
   }
 
   function up(ev) {
     if (ev.pointerId !== id) return;
+
     id = -1;
     const dx = ev.clientX - sx;
     const dy = ev.clientY - sy;
@@ -123,29 +140,36 @@ export function createInput(wake) {
   // Hover, only where there is one.
   function hover(ev) {
     if (ev.pointerType === "touch" || !ev.isPrimary) return;
+
     state.mouse = true;
     state.mx = ev.clientX;
     state.my = ev.clientY;
     moved = true;
     wake();
   }
+
   function away(ev) {
     if (ev.pointerType !== "touch") state.mouse = false;
   }
+
   const hoverMQ = window.matchMedia("(hover: hover)");
   let hovering = false;
+
   function setHover() {
     const on = hoverMQ.matches && !document.hidden;
     if (on === hovering) return;
+
     hovering = on;
     const op = on ? "addEventListener" : "removeEventListener";
     document[op]("pointermove", hover, { passive: true });
     document.documentElement[op]("pointerleave", away);
+
     if (!on) {
       state.mouse = false;
       state.vx = state.vy = state.speed = 0;
     }
   }
+
   const hidden = () => {
     drop();
     setHover();
@@ -165,33 +189,41 @@ export function createInput(wake) {
   return {
     state,
     events,
+
     // How many taps are queued; the loop reads them, then calls clear().
     get count() {
       return count;
     },
+
     clear() {
       count = 0;
     },
+
     // Once a frame: the hovering mouse's speed.
     step(dt) {
       if (dt > 0) {
         const k = 1 - Math.exp(-dt * 12);
         const ix = moved ? (state.mx - lastX) / dt : 0;
         const iy = moved ? (state.my - lastY) / dt : 0;
+
         state.vx += (ix - state.vx) * k;
         state.vy += (iy - state.vy) * k;
-        if (Math.abs(state.vx) + Math.abs(state.vy) < 1) state.vx = state.vy = 0;
+        if (Math.abs(state.vx) + Math.abs(state.vy) < 1)
+          state.vx = state.vy = 0;
         state.speed = Math.sqrt(state.vx * state.vx + state.vy * state.vy);
       }
+
       lastX = state.mx;
       lastY = state.my;
       moved = false;
     },
+
     // Whether the loop must keep running for the mouse alone (it is still
     // slowing down).
     busy() {
       return state.speed > 0;
     },
+
     destroy() {
       document.removeEventListener("pointerdown", down, opts);
       document.removeEventListener("pointermove", move, opts);
@@ -200,11 +232,14 @@ export function createInput(wake) {
       window.removeEventListener("blur", drop);
       window.removeEventListener("scroll", scrolled, opts);
       document.removeEventListener("visibilitychange", hidden);
-      if (hoverMQ.removeEventListener) hoverMQ.removeEventListener("change", setHover);
+      if (hoverMQ.removeEventListener)
+        hoverMQ.removeEventListener("change", setHover);
+
       if (hovering) {
         document.removeEventListener("pointermove", hover, { passive: true });
         document.documentElement.removeEventListener("pointerleave", away);
       }
+
       hovering = false;
       state.mouse = false;
       count = 0;

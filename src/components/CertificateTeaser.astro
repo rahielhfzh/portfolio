@@ -1,8 +1,8 @@
 ---
-import { Image } from "astro:assets";
 import { certificateItems } from "../lib/certificates";
 import { withBase } from "../lib/format";
 import Icon from "./Icon.astro";
+import { Image } from "astro:assets";
 
 const preview = certificateItems.slice(0, 3);
 const issuers = [...new Set(certificateItems.map((c) => c.issuer))];

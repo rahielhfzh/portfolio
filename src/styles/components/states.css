@@ -1,0 +1,18 @@
+/* Shared pressed states. .is-pressed comes from touch (main.js), :active
+   from a mouse. Loaded after every component so it wins on equal terms. */
+
+@layer components {
+  :is(.link, .copy, .more-toggle, .palette-open, .ttl a):is(
+    .is-pressed,
+    :active
+  ) {
+    color: var(--accent);
+  }
+
+  :is(.btn, .tech-bar-clear):is(.is-pressed, :active) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    transform: translateY(1px);
+  }
+}

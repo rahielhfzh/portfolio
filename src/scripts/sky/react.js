@@ -5,22 +5,27 @@
 //
 // Reduced motion (f.calm): responses keep their light (a glow, a brighter
 // star) and drop their motion (no bursts, rings, pushes or speed-ups).
-import { clamp, smooth } from "./math.js";
 import { decay } from "./kit.js";
+import { clamp, smooth } from "./math.js";
 
 // ---- Drift: a small displacement any sky object can carry ({ox, oy, ovx,
 // ovy}), pushed by taps, breath and the hovering mouse, pulled home by a critically
 // damped spring (no overshoot), and capped so nothing is thrown off course.
 export function drift(o, dt, w, lim) {
   if (o.ox === 0 && o.oy === 0 && o.ovx === 0 && o.ovy === 0) return false;
+
   o.ovx += (-w * w * o.ox - 2 * w * o.ovx) * dt;
   o.ovy += (-w * w * o.oy - 2 * w * o.ovy) * dt;
   o.ox = clamp(o.ox + o.ovx * dt, -lim, lim);
   o.oy = clamp(o.oy + o.ovy * dt, -lim, lim);
-  if (Math.abs(o.ox) + Math.abs(o.oy) < 0.05 && Math.abs(o.ovx) + Math.abs(o.ovy) < 0.5) {
+  if (
+    Math.abs(o.ox) + Math.abs(o.oy) < 0.05 &&
+    Math.abs(o.ovx) + Math.abs(o.ovy) < 0.5
+  ) {
     o.ox = o.oy = o.ovx = o.ovy = 0;
     return false;
   }
+
   return true;
 }
 
@@ -32,6 +37,7 @@ export function push(o, px, py, x, y, dx, dy, radius, kick) {
   const ry = py - y;
   const d = Math.sqrt(rx * rx + ry * ry);
   if (d >= radius) return;
+
   const k = (1 - d / radius) * (1 - d / radius) * kick;
   if (dx === 0 && dy === 0) {
     const n = d || 1;
@@ -47,10 +53,12 @@ export function push(o, px, py, x, y, dx, dy, radius, kick) {
 // with it, for as long as the cursor keeps moving.
 export function carry(o, px, py, inp, radius, dt) {
   if (!inp.mouse || inp.speed < 160) return;
+
   const rx = px - inp.mx;
   const ry = py - inp.my;
   const d2 = rx * rx + ry * ry;
   if (d2 >= radius * radius) return;
+
   const k = 1 - Math.sqrt(d2) / radius;
   o.ovx += inp.vx * 0.9 * k * k * dt * 6;
   o.ovy += inp.vy * 0.9 * k * k * dt * 6;
@@ -101,15 +109,18 @@ export function dragonMind() {
 export function dragonTap(m, real, calm) {
   m.flash = 1;
   if (calm) return;
+
   m.taps[m.tapN] = real;
   m.tapN = (m.tapN + 1) % 3;
   let recent = 0;
   for (let i = 0; i < 3; i++) if (real - m.taps[i] < TAP_SPAN) recent++;
+
   if (recent === 3 && real - m.sprintAt > SPRINT + SPRINT_GAP) {
     m.sprint = 0;
     m.sprintAt = real;
     m.taps.fill(-99);
   }
+
   if (real - m.breathAt >= BREATH_GAP) breathe(m, real, 1, BREATH);
 }
 
@@ -130,14 +141,18 @@ export function dragonStep(m, f) {
     m.lead += 1.2 * Math.sin(Math.PI * Math.min(1, m.sprint / SPRINT)) * dt;
     if (m.sprint >= SPRINT) m.sprint = -1;
   }
+
   m.breath = Math.max(0, m.breath - dt);
   m.flash = decay(m.flash, dt, 0.18);
+
   // Off screen, the head is not drawn: its gaze relaxes on its own.
   if (!m.looked) {
     m.gaze = decay(m.gaze, dt, 0.12);
     m.near = decay(m.near, dt, 0.12);
   }
+
   m.looked = false;
+
   return m.sprint >= 0 || m.breath > 0 || m.flash > 0 || m.gaze !== 0;
 }
 
@@ -159,6 +174,7 @@ export function dragonGaze(m, f, hx, hy, ang, reach) {
       target = clamp(a, -0.26, 0.26) * near;
     }
   }
+
   const k = 1 - Math.exp(-f.dt * 6);
   m.looked = true;
   m.gaze += (target - m.gaze) * k;
@@ -171,9 +187,11 @@ export function dragonGaze(m, f, hx, hy, ang, reach) {
 // body (samples every other spine point).
 export function onDragon(m, spine, x, y, R) {
   if (!m.seen) return false;
+
   let dx = x - m.hx;
   let dy = y - m.hy;
   if (dx * dx + dy * dy < R * R * 6) return true;
+
   for (let i = 0; i < spine.length; i += 2) {
     const p = spine[i];
     const r = (p.r || R) * 1.5;
@@ -181,6 +199,7 @@ export function onDragon(m, spine, x, y, R) {
     dy = y - p.y;
     if (dx * dx + dy * dy < r * r) return true;
   }
+
   return false;
 }
 
@@ -191,7 +210,8 @@ export function onDragon(m, spine, x, y, R) {
 // formation.
 export function flockMind(n) {
   const birds = [];
-  for (let i = 0; i < n; i++) birds.push({ ox: 0, oy: 0, ovx: 0, ovy: 0, sx: -999, sy: -999 });
+  for (let i = 0; i < n; i++)
+    birds.push({ ox: 0, oy: 0, ovx: 0, ovy: 0, sx: -999, sy: -999 });
   return { birds, lead: 0, goal: 0, seen: false, cx: 0, cy: 0, r: 0 };
 }
 
@@ -206,7 +226,9 @@ export function flockStep(m, f) {
   m.lead += (m.goal - m.lead) * k;
   if (Math.abs(m.goal - m.lead) < 0.0005) m.lead = m.goal;
   let moving = m.lead !== m.goal;
-  for (let i = 0; i < m.birds.length; i++) if (drift(m.birds[i], f.dt, 3, 60)) moving = true;
+  for (let i = 0; i < m.birds.length; i++)
+    if (drift(m.birds[i], f.dt, 3, 60)) moving = true;
+
   return moving;
 }
 
@@ -214,10 +236,12 @@ export function flockStep(m, f) {
 export function flockShy(o, x, y, f, radius) {
   const p = f.inp;
   if (!p || !p.mouse || f.calm) return;
+
   const rx = x - p.mx;
   const ry = y - p.my;
   const d2 = rx * rx + ry * ry;
   if (d2 >= radius * radius || d2 < 0.01) return;
+
   const d = Math.sqrt(d2);
   const k = (1 - d / radius) * (1 - d / radius) * 1400 * f.dt;
   o.ovx += (rx / d) * k;
@@ -226,6 +250,7 @@ export function flockShy(o, x, y, f, radius) {
 
 export function onFlock(m, x, y) {
   if (!m.seen) return false;
+
   const dx = x - m.cx;
   const dy = y - m.cy;
   return dx * dx + dy * dy < m.r * m.r;

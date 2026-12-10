@@ -1,0 +1,74 @@
+/* The two bars fixed at the bottom: the active technology filter and the
+   toast. */
+
+@layer components {
+  .tech-bar,
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 20;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: calc(100vw - 32px);
+    padding: 10px 12px 10px 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .tech-bar[hidden] {
+    display: none;
+  }
+
+  .tech-bar-text b {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .tech-bar-clear {
+    min-height: 28px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: none;
+    cursor: pointer;
+    font: 500 13px/1 var(--sans);
+    color: var(--ink);
+    transition:
+      color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease);
+  }
+
+  .tech-bar-clear:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .toast {
+    padding: 10px 18px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease);
+  }
+
+  .toast.is-on {
+    opacity: 1;
+  }
+
+  .toast:empty {
+    display: none;
+  }
+
+  @media (max-width: 1023px) {
+    .tech-bar,
+    .toast {
+      bottom: 16px;
+    }
+  }
+}

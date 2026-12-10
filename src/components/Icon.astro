@@ -1,14 +1,8 @@
 ---
 interface Props {
-  name:
-    | "arrow"
-    | "plus"
-    | "mail"
-    | "right"
-    | "left"
-    | "close"
-    | "expand";
+  name: "arrow" | "plus" | "mail" | "right" | "left" | "close" | "expand";
 }
+
 const { name } = Astro.props;
 ---
 
@@ -25,7 +19,9 @@ const { name } = Astro.props;
   {name === "right" && <path d="M3 8h10M9 4l4 4-4 4" />}
   {name === "left" && <path d="M13 8H3M7 4 3 8l4 4" />}
   {name === "close" && <path d="m4 4 8 8M12 4l-8 8" />}
-  {name === "expand" && <path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" />}
+  {name === "expand" && (
+    <path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" />
+  )}
   {name === "mail" && (
     <>
       <rect x="2" y="3.5" width="12" height="9" rx="1.5" />

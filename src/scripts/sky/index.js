@@ -5,30 +5,36 @@
 // moves only after something happens (page load, scroll, theme change,
 // pointer), its clock slows to a halt within five seconds, and then the loop
 // stops entirely until the next interaction (WCAG 2.2.2).
-import { clamp, easeOut, makeCanvas, smooth } from "./kit.js";
 import { createInput } from "./input.js";
+import { clamp, easeOut, makeCanvas, smooth } from "./kit.js";
 
 const LOAD = {
   midnight: () => import("./midnight.js"),
   sunrise: () => import("./sunrise.js"),
 };
+
 // How much of each sky object is dissolved. The veil is even across the whole
 // width, so the gap between the two text columns is no brighter than the
 // columns themselves. Layers as wide as the screen are not veiled; they are
 // painted dim enough for text instead.
 const VEIL = { midnight: 0.84, sunrise: 0.76 };
+
 // The whale's own layer is dissolved less, so it still reads behind text.
 const SOFT_VEIL = { midnight: 0.5, sunrise: 0.45 };
+
 // How far the camera travels over a whole page, in viewport heights.
 export const TRAVEL = 5;
 const FADE = 1.3;
+
 // The scene clock runs at full speed for RUN ms after a wake, then eases to a
 // stop by STOP ms.
 const RUN = 3000;
 const STOP = 4800;
+
 // The outgoing scene sets (sun sinks, stars dim) before a theme reveal.
 const LEAVE = 0.32;
 const LEAVE_TO = 0.45;
+
 // Hovering or focusing the theme toggle lets the scene start to set, a hint
 // of what the button does: its fade eases to PREVIEW in PREVIEW_S seconds.
 const PREVIEW = 0.6;
@@ -52,6 +58,7 @@ export function initSky(el, isDark) {
       t: 0,
     };
   });
+
   const all = Object.values(layers);
   if (!all.length || !all[0].ctx) return;
 
@@ -70,6 +77,7 @@ export function initSky(el, isDark) {
   let returning = false;
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
   const input = createInput(() => wake(false));
+
   // Whether the "Send an email" button is on screen, eased, and where it is,
   // shared by the closing scene at the foot of the page.
   // Its box is measured with the layout (load, resize, body resize), never
@@ -78,14 +86,21 @@ export function initSky(el, isDark) {
   let live = 0;
   let btn = null;
   let btnBox = null;
+
   function measureButton() {
     const el = document.querySelector(".btn--send");
     const b = el && el.getBoundingClientRect();
     btnBox =
       b && b.width > 0
-        ? { left: b.left, width: b.width, top: b.top + window.scrollY, bottom: b.bottom + window.scrollY }
+        ? {
+            left: b.left,
+            width: b.width,
+            top: b.top + window.scrollY,
+            bottom: b.bottom + window.scrollY,
+          }
         : null;
   }
+
   function readButton(dt) {
     const y = window.scrollY;
     const on = !!(btnBox && btnBox.bottom - y > 0 && btnBox.top - y < view.H);
@@ -97,15 +112,18 @@ export function initSky(el, isDark) {
   function measure() {
     const W = el.clientWidth;
     const H = el.clientHeight;
+
     const box = (sel) => {
       const n = document.querySelector(sel);
       return n && n.getBoundingClientRect();
     };
+
     const aside = box(".aside");
     const main = box(".main");
     const full = box(".certs") || box(".notfound");
     const desk = desktop.matches;
     const split = desk && aside && main;
+
     const columns = split
       ? [
           [aside.left, aside.right],
@@ -124,6 +142,7 @@ export function initSky(el, isDark) {
       left: columns[0][0],
       dpr: Math.min(window.devicePixelRatio || 1, 1.5),
     };
+
     // Objects, stars and the whale: dimmed evenly everywhere.
     view.veil = makeVeil({ W, columns: [[-Infinity, Infinity]] });
     readScroll();
@@ -148,9 +167,12 @@ export function initSky(el, isDark) {
           Math.min(clamp((x - l) / soft + 1), clamp((r - x) / soft + 1)),
         );
       });
+
       img.data[i * 4 + 3] = 255 * a * a * (3 - 2 * a);
     }
+
     g.putImageData(img, 0, 0);
+
     return c;
   }
 
@@ -161,6 +183,7 @@ export function initSky(el, isDark) {
       l.canvas.width = w;
       l.canvas.height = h;
     }
+
     if (!l.layer || l.layer.width !== w || l.layer.height !== h) {
       l.layer = makeCanvas(w, h);
       l.softBox = null;
@@ -169,6 +192,7 @@ export function initSky(el, isDark) {
       l.layer.getContext("2d").clearRect(0, 0, w, h);
       l.softBox = null;
     }
+
     l.scene.resize(view);
   }
 
@@ -189,14 +213,26 @@ export function initSky(el, isDark) {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
     ctx.clearRect(0, 0, W, H);
+
     // One frame record per layer, refilled each frame (no garbage).
     const f =
       l.f ||
       (l.f = {
-        t: 0, real: 0, dt: 0, s: 0, cam: 0, px: 0, py: 0, enter: 0, live: 0, btn: null,
-        inp: input.state, calm: false,
+        t: 0,
+        real: 0,
+        dt: 0,
+        s: 0,
+        cam: 0,
+        px: 0,
+        py: 0,
+        enter: 0,
+        live: 0,
+        btn: null,
+        inp: input.state,
+        calm: false,
       });
     f.t = l.t;
+
     // Real seconds, for fades that must finish even after the clock stops.
     f.real = real;
     f.dt = dt;
@@ -207,14 +243,17 @@ export function initSky(el, isDark) {
     f.enter = easeOut(l.enter);
     f.live = live;
     f.btn = btn;
+
     // Input: the mouse (hover) and reduced motion (respond in light, not in
     // motion).
     f.calm = calm.matches;
+
     // Taps since the last frame go to the scene on screen, before
     // it draws, so it can answer in this very frame.
     if (l === active && l.scene.input) {
       for (let i = 0; i < input.count; i++) l.scene.input(input.events[i], f);
     }
+
     // The objects that roam the sky are dissolved evenly across the screen.
     l.scene.objects(ctx, f);
     ctx.globalCompositeOperation = "destination-out";
@@ -237,6 +276,7 @@ export function initSky(el, isDark) {
         const y0 = Math.max(0, Math.floor(box[1]));
         const x1 = Math.min(W, Math.ceil(box[2]));
         const y1 = Math.min(H, Math.ceil(box[3]));
+
         // Cleared next frame even when off screen: it may have painted.
         const sb = l.softKeep || (l.softKeep = [0, 0, 0, 0]);
         sb[0] = Math.floor(box[0]);
@@ -248,16 +288,41 @@ export function initSky(el, isDark) {
           const w = x1 - x0;
           const h = y1 - y0;
           const vw = view.veil.width;
+
           lg.globalCompositeOperation = "destination-out";
           lg.globalAlpha = SOFT_VEIL[l.name];
-          lg.drawImage(view.veil, (x0 / W) * vw, 0, (w / W) * vw, 1, x0, y0, w, h);
+          lg.drawImage(
+            view.veil,
+            (x0 / W) * vw,
+            0,
+            (w / W) * vw,
+            1,
+            x0,
+            y0,
+            w,
+            h,
+          );
+
           lg.globalAlpha = 1;
           lg.globalCompositeOperation = "source-over";
-          ctx.drawImage(l.layer, x0 * dpr, y0 * dpr, w * dpr, h * dpr, x0, y0, w, h);
+
+          ctx.drawImage(
+            l.layer,
+            x0 * dpr,
+            y0 * dpr,
+            w * dpr,
+            h * dpr,
+            x0,
+            y0,
+            w,
+            h,
+          );
         }
       }
     }
+
     l.scene.front(ctx, f);
+
     // The backdrop slides in underneath, so it is painted nearest layer first.
     ctx.globalCompositeOperation = "destination-over";
     l.scene.back(ctx, f);
@@ -265,11 +330,13 @@ export function initSky(el, isDark) {
 
   function frame(now) {
     raf = 0;
+
     // Phones draw at most ~30 fps, so scrolling keeps its frame budget.
     if (!view.desk && now - lastDraw < 29) {
       raf = requestAnimationFrame(frame);
       return;
     }
+
     // The camera follows real time, so it never trails behind on slow
     // devices; the scene clock is capped to avoid jumps.
     const span = Math.min((now - lastDraw) / 1000, 0.25);
@@ -281,12 +348,14 @@ export function initSky(el, isDark) {
     cam += (target - cam) * (1 - Math.exp(-span * 7));
     const scrolling = Math.abs(target - cam) > 0.0004;
     if (!scrolling) cam = target;
+
     // R1: the sky's own time of day follows the reader down the page.
     const late = Math.round(smooth(0.08, 0.92, cam) * 400) / 400;
     if (late !== lastLate) {
       el.style.setProperty("--sky-late", late);
       lastLate = late;
     }
+
     ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 2.5));
     ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 2.5));
     const pointing =
@@ -295,6 +364,7 @@ export function initSky(el, isDark) {
       ptr.x = ptr.tx;
       ptr.y = ptr.ty;
     }
+
     const speed = calm.matches ? 1 - smooth(RUN, STOP, now - awakeAt) : 1;
     readButton(dt);
     input.step(dt);
@@ -303,8 +373,10 @@ export function initSky(el, isDark) {
     for (let i = 0; i < all.length; i++) {
       const l = all[i];
       if (!l.scene) continue;
+
       const was = l.enter;
-      const goal = l !== active ? 0 : leaving ? LEAVE_TO : previewing ? PREVIEW : 1;
+      const goal =
+        l !== active ? 0 : leaving ? LEAVE_TO : previewing ? PREVIEW : 1;
       if (returning && l === active && l.enter >= 1) returning = false;
       const rate =
         leaving && l === active
@@ -321,17 +393,13 @@ export function initSky(el, isDark) {
       if (l === active || l.enter > 0) draw(l, dt, scrolling);
       else if (was > 0) release(l);
     }
-    input.clear();
-    const busy = input.busy() || !!(active && active.scene && active.scene.busy && active.scene.busy());
 
-    if (
-      scrolling ||
-      pointing ||
-      fading ||
-      busy ||
-      speed > 0 ||
-      now < fadeUntil
-    )
+    input.clear();
+    const busy =
+      input.busy() ||
+      !!(active && active.scene && active.scene.busy && active.scene.busy());
+
+    if (scrolling || pointing || fading || busy || speed > 0 || now < fadeUntil)
       raf = requestAnimationFrame(frame);
   }
 
@@ -339,6 +407,7 @@ export function initSky(el, isDark) {
   function wake(ambient) {
     if (ambient) awakeAt = performance.now();
     if (raf || document.hidden || !view) return;
+
     lastDraw = performance.now() - 17;
     raf = requestAnimationFrame(frame);
   }
@@ -354,6 +423,7 @@ export function initSky(el, isDark) {
 
   function load(l) {
     if (l.scene) return Promise.resolve(l);
+
     if (!l.loading)
       l.loading = LOAD[l.name]().then(
         (m) => {
@@ -370,11 +440,13 @@ export function initSky(el, isDark) {
           throw err;
         },
       );
+
     return l.loading;
   }
 
   function show(l) {
     if (l !== active) return;
+
     fit(l);
     l.wrap.classList.add("is-ready");
     wake(true);
@@ -385,6 +457,7 @@ export function initSky(el, isDark) {
   function activate(dark, instant) {
     active = layers[dark ? "midnight" : "sunrise"];
     leaving = false;
+
     if (instant)
       all.forEach((l) => {
         if (l !== active && l.enter > 0) {
@@ -392,6 +465,7 @@ export function initSky(el, isDark) {
           release(l);
         }
       });
+
     if (cam === null) cam = progress();
     const l = active;
     if (l.scene) show(l);
@@ -405,42 +479,52 @@ export function initSky(el, isDark) {
     previewing = returning = false;
     activate(ev.detail.dark, ev.detail.instant);
   });
+
   document.addEventListener("themepreview", (ev) => {
     const on = !!ev.detail.on && !calm.matches;
     if (on === previewing) return;
+
     previewing = on;
     returning = !on;
     wake(false);
   });
+
   document.addEventListener("themeleave", () => {
     previewing = returning = false;
     if (!active || !active.scene) return;
+
     leaving = true;
     wake(false);
   });
+
   document.addEventListener("themepreload", (ev) => {
     load(layers[ev.detail.dark ? "midnight" : "sunrise"]).catch(() => {});
   });
+
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
       wake(false);
       return;
     }
+
     cancelAnimationFrame(raf);
     raf = 0;
   });
+
   // Leaving the page (navigation, back/forward cache) stops the loop; a page
   // restored from that cache picks up where it was.
   window.addEventListener("pagehide", () => {
     cancelAnimationFrame(raf);
     raf = 0;
   });
+
   window.addEventListener("pageshow", (ev) => {
     if (ev.persisted) {
       measure();
       wake(false);
     }
   });
+
   calm.addEventListener?.("change", () => wake(true));
 
   window.addEventListener("scroll", () => wake(true), { passive: true });
@@ -453,6 +537,7 @@ export function initSky(el, isDark) {
       wake(false);
     }, 150);
   });
+
   if ("ResizeObserver" in window)
     new ResizeObserver(() => {
       readScroll();

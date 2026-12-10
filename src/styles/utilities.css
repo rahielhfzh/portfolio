@@ -1,0 +1,41 @@
+/* Overrides that win over everything: print, a hidden tab, and reduced
+   motion. */
+
+@layer utilities {
+  @media print {
+    .reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+
+    .atmos {
+      display: none !important;
+    }
+  }
+
+  html.is-hidden .status i::after {
+    animation-play-state: paused;
+  }
+
+  /* Reduced motion: nothing glides, slides or loops. Transitions and
+     animations still run (1 ms), so anything waiting for them to end still
+     hears it; states simply arrive at once. The sky slows itself to a halt
+     (sky/index.js) and main.js skips the flights, count-ups and the circular
+     theme reveal. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      transition-delay: 0ms !important;
+    }
+  }
+}

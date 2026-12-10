@@ -1,0 +1,72 @@
+/* The paper plane and the shooting star a copy or a send sets off. */
+
+@layer components {
+  .plane-fly {
+    position: fixed;
+    z-index: 60;
+    width: 22px;
+    height: 22px;
+    color: var(--accent);
+    pointer-events: none;
+  }
+
+  .star-fly,
+  .star-spark {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  /* A bright head with a tail trailing back along the flight. */
+  .star-fly {
+    width: 34px;
+    height: 4px;
+    margin: -2px 0 0 -31px;
+    transform-origin: 31px 2px;
+    border-radius: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--accent) 70%, #fff)
+    );
+  }
+
+  .star-fly::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: -3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 60%, #fff);
+  }
+
+  .star-spark {
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 6px 2px color-mix(in srgb, var(--accent) 60%, #fff);
+  }
+
+  /* A small petal the paper plane unravels into. */
+  .plane-petal {
+    position: fixed;
+    z-index: 60;
+    width: 7px;
+    height: 5px;
+    margin: -2.5px 0 0 -3.5px;
+    border-radius: 70% 0 70% 0;
+    background: color-mix(in srgb, var(--accent) 55%, #f2a7b8);
+    pointer-events: none;
+  }
+
+  .plane-fly svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}

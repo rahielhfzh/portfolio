@@ -63,11 +63,18 @@ const INK = "#4a5f62";
 const GOLD = "#e9b45a";
 const PINK = "#f2a7b8";
 const TEAL = "#2b6a5b";
+
 // Ridge trees' crowns (offset, radius in tree heights, colour), the dawn
 // shaft layers' periods, and the two cirrus layers (height, scale, alpha,
 // speed).
-const TREE_CROWN = [[0, -0.78, 0.36, "#8cc470"], [-0.22, -0.6, 0.27, "#7fb36a"], [0.24, -0.62, 0.26, "#9ccf7f"]];
+const TREE_CROWN = [
+  [0, -0.78, 0.36, "#8cc470"],
+  [-0.22, -0.6, 0.27, "#7fb36a"],
+  [0.24, -0.62, 0.26, "#9ccf7f"],
+];
+
 const RAY_PERIOD = [6, 4, 3];
+
 const CIRRUS = [
   [0.06, 1, 0.55, 3],
   [0.42, 0.7, 0.35, 1.8],
@@ -90,8 +97,10 @@ function tri(g, color, x0, y0, x1, y1, x2, y2) {
 // Where a path helper (dragonAt, planeAt, ...) puts its point: a typed pair,
 // so asking for a point allocates nothing.
 const AT = new Float64Array(2);
+
 // How much of the sun's core (halos, rings, disc) is dissolved, evenly.
 const CORE_VEIL = 0.25;
+
 // Neck mane and tail tuft colours, alternating.
 const HAIR = [GOLD, PINK];
 const CORAL = "#e58f6a";
@@ -101,18 +110,56 @@ const frac = (x) => x - Math.floor(x);
 const wrap = (a, n) => ((a % n) + n) % n;
 
 export function createScene(view, onAsset) {
-  const haloWarm = glow("255,206,150", [[0, 0.95], [0.2, 0.6], [0.5, 0.2], [1, 0]]);
-  const haloSoft = glow("255,247,228", [[0, 1], [0.3, 0.65], [1, 0]]);
-  const mote = glow("255,222,160", [[0, 1], [0.25, 0.55], [1, 0]]);
-  const spark = glow("255,255,250", [[0, 1], [0.15, 0.8], [0.4, 0.2], [1, 0]]);
-  const pinkGlow = glow("246,186,196", [[0, 0.9], [0.4, 0.35], [1, 0]]);
-  const goldGlow = glow("255,214,130", [[0, 1], [0.3, 0.5], [1, 0]]);
-  const redLight = glow("236,104,96", [[0, 1], [0.25, 0.5], [1, 0]]);
+  const haloWarm = glow("255,206,150", [
+    [0, 0.95],
+    [0.2, 0.6],
+    [0.5, 0.2],
+    [1, 0],
+  ]);
+
+  const haloSoft = glow("255,247,228", [
+    [0, 1],
+    [0.3, 0.65],
+    [1, 0],
+  ]);
+
+  const mote = glow("255,222,160", [
+    [0, 1],
+    [0.25, 0.55],
+    [1, 0],
+  ]);
+
+  const spark = glow("255,255,250", [
+    [0, 1],
+    [0.15, 0.8],
+    [0.4, 0.2],
+    [1, 0],
+  ]);
+
+  const pinkGlow = glow("246,186,196", [
+    [0, 0.9],
+    [0.4, 0.35],
+    [1, 0],
+  ]);
+
+  const goldGlow = glow("255,214,130", [
+    [0, 1],
+    [0.3, 0.5],
+    [1, 0],
+  ]);
+
+  const redLight = glow("236,104,96", [
+    [0, 1],
+    [0.25, 0.5],
+    [1, 0],
+  ]);
+
   // Responses to taps, holds and the mouse (input.js): a fixed pool drawn
   // in the front pass with sprites from this list (by index), never brighter
   // than half, so a response never covers the text.
   const FX = [spark, mote, goldGlow, pinkGlow, haloSoft];
   const fx = createFx(view.desk ? 48 : 24, FX, 0.5);
+
   const disc = sprite(120, 120, (g) => {
     const grad = g.createLinearGradient(0, 4, 0, 116);
     grad.addColorStop(0, "#fff3d6");
@@ -122,6 +169,7 @@ export function createScene(view, onAsset) {
     g.arc(60, 60, 56, 0, TAU);
     g.fill();
   });
+
   const rays = paintRays();
   const seedArt = paintSeed();
   const veilArt = paintVeil();
@@ -134,7 +182,10 @@ export function createScene(view, onAsset) {
         // R5: a warm rim for each side, chosen by where the sun is.
         clouds[i] = {
           img,
-          rim: [paintRim(img, "255,214,170", 1), paintRim(img, "255,214,170", -1)],
+          rim: [
+            paintRim(img, "255,214,170", 1),
+            paintRim(img, "255,214,170", -1),
+          ],
           born: null,
         };
         onAsset();
@@ -175,15 +226,29 @@ export function createScene(view, onAsset) {
 
   function resize(next) {
     v = next;
+
     // Tablets sit between phones and desktops.
     u = v.desk ? 1 : v.W >= 640 ? 0.82 : 0.64;
     const r = rng(77);
     const area = v.W * v.H;
     dust = [
       { n: area / 9000, size: [0.5, 1], a: [0.25, 0.45], depth: 0.1, sway: 3 },
-      { n: area / 22000, size: [0.8, 1.4], a: [0.3, 0.55], depth: 0.2, sway: 7 },
-      { n: area / 70000, size: [1.2, 2], a: [0.45, 0.7], depth: 0.34, sway: 12 },
+      {
+        n: area / 22000,
+        size: [0.8, 1.4],
+        a: [0.3, 0.55],
+        depth: 0.2,
+        sway: 7,
+      },
+      {
+        n: area / 70000,
+        size: [1.2, 2],
+        a: [0.45, 0.7],
+        depth: 0.34,
+        sway: 12,
+      },
     ].map((spec) => ({ ...spec, img: paintDust(r, spec) }));
+
     twinkles = Array.from({ length: v.desk ? 26 : 12 }, () => ({
       x: r(),
       y: r(),
@@ -193,6 +258,7 @@ export function createScene(view, onAsset) {
       rise: 4 + r() * 6,
       depth: 0.2 + r() * 0.5,
     }));
+
     const count = v.desk ? 22 : 15;
     field = Array.from({ length: count }, (_, i) => {
       const depth = 0.35 + (i / count) * 0.75;
@@ -214,6 +280,7 @@ export function createScene(view, onAsset) {
         sy: -999,
       };
     });
+
     seeds = Array.from({ length: v.desk ? 9 : 5 }, (_, i) => ({
       x: (i + r() * 0.6) / (v.desk ? 9 : 5),
       y: 0.35 + r() * 0.5,
@@ -227,6 +294,7 @@ export function createScene(view, onAsset) {
       sx: -999,
       sy: -999,
     }));
+
     flowers = Array.from({ length: v.desk ? 70 : 36 }, () => ({
       x: r(),
       d: 4 + r() * 26,
@@ -234,6 +302,7 @@ export function createScene(view, onAsset) {
       r: 2 + r() * 1.4,
       c: [PINK, GOLD, "#ffffff", CORAL, "#b9a3e3"][(r() * 5) | 0],
     }));
+
     const nTrees = v.desk ? 9 : 5;
     trees = Array.from({ length: nTrees }, (_, i) => ({
       x: (i + 0.2 + r() * 0.6) / nTrees,
@@ -246,15 +315,22 @@ export function createScene(view, onAsset) {
     const c = makeCanvas(v.W * v.dpr, v.H * v.dpr);
     const g = c.getContext("2d");
     g.scale(v.dpr, v.dpr);
+
     for (let i = 0; i < n; i++) {
       const tone = r();
       g.fillStyle =
-        tone < 0.6 ? "rgb(255,255,255)" : tone < 0.9 ? "rgb(232,186,112)" : "rgb(236,156,136)";
+        tone < 0.6
+          ? "rgb(255,255,255)"
+          : tone < 0.9
+            ? "rgb(232,186,112)"
+            : "rgb(236,156,136)";
+
       g.globalAlpha = mix(a[0], a[1], r());
       g.beginPath();
       g.arc(r() * v.W, r() * v.H, mix(size[0], size[1], r()), 0, TAU);
       g.fill();
     }
+
     return c;
   }
 
@@ -275,12 +351,14 @@ export function createScene(view, onAsset) {
     g.fillRect(0, 0, v.W, h);
     g.beginPath();
     g.arc(cx, cy, R, 0, TAU);
+
     const land = g.createLinearGradient(0, h * 0.5, 0, h);
     land.addColorStop(0, "#c9dfbd");
     land.addColorStop(0.35, "#dae9cd");
     land.addColorStop(1, "#f6ead8");
     g.fillStyle = land;
     g.fill();
+
     g.save();
     g.clip();
     g.strokeStyle = "rgba(255,255,255,0.65)";
@@ -289,6 +367,7 @@ export function createScene(view, onAsset) {
     g.arc(cx, cy, R - 2, 0, TAU);
     g.stroke();
     g.restore();
+
     // A low fence along the crest.
     const crest = (x) => cy - Math.sqrt(Math.max(0, R * R - (x - cx) ** 2));
     g.strokeStyle = "rgba(154,115,80,0.5)";
@@ -299,12 +378,14 @@ export function createScene(view, onAsset) {
       g.lineTo(x, crest(x) - 9);
       g.stroke();
     }
+
     g.lineWidth = 1.2;
     [-2, -6].forEach((o) => {
       g.beginPath();
       for (let x = 0; x <= v.W; x += 10) g.lineTo(x, crest(x) + o);
       g.stroke();
     });
+
     return c;
   }
 
@@ -317,10 +398,12 @@ export function createScene(view, onAsset) {
     const cw = Math.ceil(w * d);
     const ch = Math.ceil(h * d);
     if (cw < 1 || ch < 1) return;
+
     if (c.width < cw || c.height < ch) {
       c.width = Math.max(c.width, cw);
       c.height = Math.max(c.height, ch);
     }
+
     const s = c.getContext("2d");
     s.setTransform(1, 0, 0, 1, 0, 0);
     s.globalAlpha = 1;
@@ -331,18 +414,19 @@ export function createScene(view, onAsset) {
     g.drawImage(c, 0, 0, cw, ch, x0, y0, w, h);
   }
 
-
   // ---- 1 Light dust, three layers.
   function drawDust(g, f) {
     g.globalAlpha = f.enter;
     for (let n = 0; n < dust.length; n++) {
       const l = dust[n];
-      const y = -(((f.cam * l.depth * v.H + f.t * l.depth * 1.5) % v.H) + v.H) % v.H;
+      const y =
+        -(((f.cam * l.depth * v.H + f.t * l.depth * 1.5) % v.H) + v.H) % v.H;
       const x = -f.px * l.sway;
       const oy = -f.py * l.sway;
       g.drawImage(l.img, x, y + oy, v.W, v.H);
       g.drawImage(l.img, x, y + oy + v.H, v.W, v.H);
     }
+
     g.globalAlpha = 1;
   }
 
@@ -351,8 +435,15 @@ export function createScene(view, onAsset) {
   function drawTwinkles(g, f) {
     for (let n = 0; n < twinkles.length; n++) {
       const m = twinkles[n];
-      const y = wrap(m.y * v.H - f.t * m.rise - f.cam * v.H * 0.3 * m.depth, v.H + 40) - 20;
-      const x = m.x * v.W + Math.sin((f.t / 6) * TAU + m.phase) * 10 - f.px * 10 * m.depth;
+      const y =
+        wrap(m.y * v.H - f.t * m.rise - f.cam * v.H * 0.3 * m.depth, v.H + 40) -
+        20;
+
+      const x =
+        m.x * v.W +
+        Math.sin((f.t / 6) * TAU + m.phase) * 10 -
+        f.px * 10 * m.depth;
+
       const tw = Math.pow(breathe(f.t, m.period, m.phase), 2);
       g.globalAlpha = f.enter * (0.12 + 0.78 * tw);
       drawAt(g, mote, x, y - f.py * 10 * m.depth, m.size * (1.2 + 1.2 * tw));
@@ -365,8 +456,16 @@ export function createScene(view, onAsset) {
     const w = Math.max(v.W * 1.25, v.H * 1.5);
     const h = v.H * 1.9;
     const drift = Math.sin((f.t / 10) * TAU) * v.W * 0.03;
+
     g.globalAlpha = 0.6 * f.enter;
-    g.drawImage(veilArt, (v.W - w) / 2 + drift - f.px * 5, -v.H * 0.1 - f.s * v.H * 0.75 - f.py * 5, w, h);
+    g.drawImage(
+      veilArt,
+      (v.W - w) / 2 + drift - f.px * 5,
+      -v.H * 0.1 - f.s * v.H * 0.75 - f.py * 5,
+      w,
+      h,
+    );
+
     g.globalAlpha = 1;
   }
 
@@ -377,39 +476,68 @@ export function createScene(view, onAsset) {
     for (let n = 0; n < field.length; n++) {
       const c = field[n];
       if (c.depth < from || c.depth >= to) continue;
+
       const it = clouds[c.kind];
       if (!it) continue;
+
       if (it.born === null) it.born = f.real;
       const breath = 1 + 0.03 * Math.sin((f.t / 8) * TAU + c.phase);
       const h = c.w * 0.46 * breath;
       const y = (c.y - f.cam * c.depth) * v.H - f.py * 14 * c.depth;
       if (!seen(y, h)) continue;
+
       const span = v.W + c.w * 2;
+
       // R3: the gust reaches each cloud when the travelling front gets there.
       const x0 = wrap(c.x * span + base * c.speed, span) - c.w;
       const tl = gustLag(f.t, x0, v.W);
-      const x = wrap(c.x * span + (f.t + gustTravel(tl) * 1.2) * c.speed, span) - c.w - f.px * 14 * c.depth;
-      const a = f.enter * (0.55 + 0.4 * c.depth) * clamp((f.real - it.born) / 1.2);
+
+      const x =
+        wrap(c.x * span + (f.t + gustTravel(tl) * 1.2) * c.speed, span) -
+        c.w -
+        f.px * 14 * c.depth;
+
+      const a =
+        f.enter * (0.55 + 0.4 * c.depth) * clamp((f.real - it.born) / 1.2);
       g.globalAlpha = a;
+
       g.save();
       g.translate(x + c.ox, y + c.oy);
       c.sx = x + c.ox;
       c.sy = y + c.oy;
       g.scale(c.flip * breath * (1 + 0.04 * gust(tl)), 1);
       g.drawImage(it.img, -c.w / 2, -h / 2, c.w, h);
+
       // R5: the side facing the sun is lit, more strongly near it.
       if (lit > 0) {
-        const near = 1 - smooth(0, Math.max(v.W, v.H) * 0.75, norm(x - sunNow.x, y - sunNow.y));
+        const near =
+          1 -
+          smooth(
+            0,
+            Math.max(v.W, v.H) * 0.75,
+            norm(x - sunNow.x, y - sunNow.y),
+          );
+
         // A tap on the sun sends a wave of light out across the rims.
         const wave = star.ring >= 0 ? sunWave(x, y) : 0;
         if (near > 0.02 || wave > 0.02) {
           const right = sunNow.x > x;
-          g.globalAlpha = wave > 0 ? a * Math.min(1, lit * (0.35 + 0.65 * near) + 0.7 * wave) : a * lit * (0.35 + 0.65 * near);
-          g.drawImage(it.rim[right === c.flip > 0 ? 0 : 1], -c.w / 2, -h / 2, c.w, h);
+          g.globalAlpha =
+            wave > 0
+              ? a * Math.min(1, lit * (0.35 + 0.65 * near) + 0.7 * wave)
+              : a * lit * (0.35 + 0.65 * near);
+          g.drawImage(
+            it.rim[right === c.flip > 0 ? 0 : 1],
+            -c.w / 2,
+            -h / 2,
+            c.w,
+            h,
+          );
         }
       }
       g.restore();
     }
+
     g.globalAlpha = 1;
   }
 
@@ -417,10 +545,12 @@ export function createScene(view, onAsset) {
   function sunPos(f) {
     const R = v.desk ? clamp(v.H * 0.09, 58, 92) : clamp(v.W * 0.13, 44, 76);
     const x = v.gapX - f.px * 6;
+
     const y =
       mix(v.H * (v.desk ? 0.72 : 0.78), v.H * 0.2, smooth(0, 1, f.s)) +
       (1 - f.enter) * v.H * 0.12 -
       f.py * 6;
+
     sunNow.x = x;
     sunNow.y = y;
     sunNow.R = R;
@@ -430,6 +560,7 @@ export function createScene(view, onAsset) {
     const { x, y, R } = sunNow;
     const warm = 1 - smooth(0, 0.8, f.s);
     const big = Math.max(v.W, v.H);
+
     // The core (the 7R and 3.6R halos, the three rings and the disc) is painted
     // apart and dissolved evenly by CORE_VEIL, so text over it stays readable
     // and the glow has no edge at the text columns; it still sits in
@@ -439,18 +570,21 @@ export function createScene(view, onAsset) {
     const y0 = Math.max(0, Math.floor(y - reach));
     const x1 = Math.min(v.W, Math.ceil(x + reach));
     const y1 = Math.min(v.H, Math.ceil(y + reach));
+
     g.globalAlpha = 1;
     offscreen(g, 0, x0, y0, x1 - x0, y1 - y0, (s) => {
       s.globalAlpha = f.enter * 0.8;
       drawAt(s, haloSoft, x, y, R * 7);
       s.globalAlpha = f.enter * 0.7;
       drawAt(s, haloWarm, x, y, R * 3.6);
+
       for (let i = 0; i < 3; i++) {
         const k = RING_K[i];
         const rr = R * k * (1 + Math.sin((f.t / 9) * TAU - i * 0.9) * 0.02);
         const dir = i === 1 ? -1 : 1;
         const a = (dir * TAU * f.t) / RING_P[i] + i * 2.2;
         const col = i === 1 ? "rgb(43,106,91)" : "rgb(224,142,94)";
+
         s.lineWidth = 1;
         s.globalAlpha = f.enter * (0.75 - i * 0.2);
         s.strokeStyle = "#e9ab7c";
@@ -467,14 +601,17 @@ export function createScene(view, onAsset) {
           s.arc(x, y, rr, Math.min(a0, a1), Math.max(a0, a1));
           s.stroke();
         }
+
         s.globalAlpha = f.enter * (0.9 - i * 0.15);
         s.fillStyle = col;
         s.beginPath();
         s.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 2.6, 0, TAU);
         s.fill();
       }
+
       s.globalAlpha = f.enter;
       drawAt(s, disc, x, y, R * 2.14);
+
       // Dimmed evenly, so the glow fades out round instead of being cut
       // off in straight lines at the edges of the text columns.
       s.globalCompositeOperation = "destination-out";
@@ -482,12 +619,26 @@ export function createScene(view, onAsset) {
       s.fillStyle = "#000";
       s.fillRect(0, 0, v.W, v.H);
     });
+
     // A tap sweeps the rays round and brightens them.
     const glare = star.kick;
-    g.globalAlpha = glare ? Math.min(1, f.enter * 0.5 * (1 + 0.5 * glare)) : f.enter * 0.5;
+    g.globalAlpha = glare
+      ? Math.min(1, f.enter * 0.5 * (1 + 0.5 * glare))
+      : f.enter * 0.5;
     drawAt(g, rays, x, y, big * 0.95, big * 0.95, f.t * 0.06 + star.lead);
-    g.globalAlpha = glare ? Math.min(1, f.enter * 0.35 * (1 + 0.5 * glare)) : f.enter * 0.35;
-    drawAt(g, rays, x, y, big * 0.75, big * 0.75, -f.t * 0.08 + 1 - star.lead * 0.6);
+    g.globalAlpha = glare
+      ? Math.min(1, f.enter * 0.35 * (1 + 0.5 * glare))
+      : f.enter * 0.35;
+    drawAt(
+      g,
+      rays,
+      x,
+      y,
+      big * 0.75,
+      big * 0.75,
+      -f.t * 0.08 + 1 - star.lead * 0.6,
+    );
+
     g.globalAlpha = f.enter * (0.35 + 0.45 * warm);
     drawAt(g, haloWarm, x, y, big * 1.25, big * 0.8);
     g.globalAlpha = 1;
@@ -504,6 +655,7 @@ export function createScene(view, onAsset) {
     AT[0] = cx + Ax * Math.sin(th);
     AT[1] = cy + Ay * Math.sin(2 * th);
   }
+
   // The spine's samples, reused every frame.
   const spine = [];
 
@@ -514,12 +666,15 @@ export function createScene(view, onAsset) {
     const y = sy(0.95, f);
     const Ay = v.H * 0.12;
     if (!seen(y, Ay + 160 * zk)) return;
+
     const cx = v.W * 0.5 - f.px * 4;
     const cy = y - f.py * 4;
     const Ax = v.W * 0.38;
+
     // 40 spine samples trail the head by 1.95 s along its path, with a
     // serpentine wave travelling down the body.
     const N = 36;
+
     // Its path runs on its own clock, sped ahead by a sprint (react.js).
     const T = f.t + dm.lead;
     for (let i = 0; i < N; i++) {
@@ -530,12 +685,31 @@ export function createScene(view, onAsset) {
       dragonAt(tt - 0.02, cx, cy, Ax, Ay);
       const ang = Math.atan2(py - AT[1], px - AT[0]);
       const s = i / (N - 1);
-      const wave = Math.sin(TAU * (f.t / 3.2) - s * 11) * 15 * zk * (0.25 + 0.75 * Math.sin(Math.PI * Math.min(1, s * 1.4)));
-      const p = spine[i] || (spine[i] = { x: 0, y: 0, ang: 0, r: 0, side: 0, nx: 0, ny: 0, tx: 0, ty: 0 });
+
+      const wave =
+        Math.sin(TAU * (f.t / 3.2) - s * 11) *
+        15 *
+        zk *
+        (0.25 + 0.75 * Math.sin(Math.PI * Math.min(1, s * 1.4)));
+
+      const p =
+        spine[i] ||
+        (spine[i] = {
+          x: 0,
+          y: 0,
+          ang: 0,
+          r: 0,
+          side: 0,
+          nx: 0,
+          ny: 0,
+          tx: 0,
+          ty: 0,
+        });
       p.x = px - Math.sin(ang) * wave;
       p.y = py + Math.cos(ang) * wave;
       p.ang = ang;
     }
+
     spine.length = N;
     const R = 20 * zk;
     spine.t = f.t;
@@ -544,11 +718,13 @@ export function createScene(view, onAsset) {
     const h = spine[0];
     const hs = h.side >= 0 ? Math.max(0.3, h.side) : Math.min(-0.3, h.side);
     const jaw = 0.06 + 0.06 * breathe(f.t, 3);
+
     // The head turns a little toward a cursor that comes near.
     const hx = h.x + h.tx * R * 0.25;
     const hy = h.y + h.ty * R * 0.25;
     dragonGaze(dm, f, hx, hy, h.ang, 220 * u);
     const hang = h.ang + dm.gaze;
+
     // Head frame: x along the heading, y rolled with the body.
     const inHead = () => {
       g.save();
@@ -556,6 +732,7 @@ export function createScene(view, onAsset) {
       g.rotate(hang);
       g.scale(zk * 1.95, zk * 1.95 * hs);
     };
+
     const leg0 = dragonLeg(d.legs[0], R * 1.45, f.t);
     const leg1 = dragonLeg(d.legs[1], R * 1.45, f.t);
     dragonAt(T + 0.35, cx, cy, Ax, Ay);
@@ -563,30 +740,48 @@ export function createScene(view, onAsset) {
     const ey = AT[1];
     const pulse = breathe(f.t, 2);
     const a = 0.62 * f.enter;
+
     g.lineCap = "round";
     g.lineJoin = "round";
+
     // The pearl it chases.
     // The pearl brightens for a near cursor (hover) or a tap.
     const glowUp = 0.3 * dm.near + 0.6 * dm.flash;
-    g.globalAlpha = glowUp ? Math.min(1, a * (0.6 + 0.4 * pulse) * (1 + glowUp)) : a * (0.6 + 0.4 * pulse);
+    g.globalAlpha = glowUp
+      ? Math.min(1, a * (0.6 + 0.4 * pulse) * (1 + glowUp))
+      : a * (0.6 + 0.4 * pulse);
     drawAt(g, goldGlow, ex, ey, (40 + 16 * pulse) * zk * (1 + 0.2 * dm.near));
     g.globalAlpha = a;
     drawAt(g, spark, ex, ey, 16 * zk);
+
     // Cloud wisps shed from the tail.
     for (let i = 0; i < 4; i++) {
       const p = spine[N - 1 - i * 4];
       g.globalAlpha = a * 0.5 * (1 - i * 0.2);
-      drawAt(g, puff, p.x, p.y, R * (2.2 - i * 0.3), R * (1.6 - i * 0.2), p.ang);
+      drawAt(
+        g,
+        puff,
+        p.x,
+        p.y,
+        R * (2.2 - i * 0.3),
+        R * (1.6 - i * 0.2),
+        p.ang,
+      );
     }
+
     // Mane behind the head.
     inHead();
     for (let k = 0; k < hp.maneRoots.length; k++) {
       g.strokeStyle = k % 2 ? PINK : GOLD;
       g.lineWidth = 2.6 - k * 0.3;
       g.globalAlpha = a * 0.85;
-      strokeStrand(g, strand(hp.maneRoots[k], 34 + k * 5, 8, f.t, k * 0.7, 0.12 * (k - 1.5)));
+      strokeStrand(
+        g,
+        strand(hp.maneRoots[k], 34 + k * 5, 8, f.t, k * 0.7, 0.12 * (k - 1.5)),
+      );
     }
     g.restore();
+
     // Neck mane and tail tuft, behind the body.
     for (let i = 0; i < d.mane.length + d.tailFan.length; i++) {
       const tail = i >= d.mane.length;
@@ -595,6 +790,7 @@ export function createScene(view, onAsset) {
       g.globalAlpha = a * 0.85;
       strokeStrand(g, tail ? d.tailFan[i - d.mane.length] : d.mane[i]);
     }
+
     // Body with a warm halo, crest, belly band and scales, a sheen.
     g.save();
     g.globalAlpha = a;
@@ -603,6 +799,7 @@ export function createScene(view, onAsset) {
     g.fillStyle = "#fbf7f1";
     g.fill(d.body);
     g.restore();
+
     g.globalAlpha = a * 0.9;
     g.fillStyle = GOLD;
     g.fill(d.crest);
@@ -615,19 +812,45 @@ export function createScene(view, onAsset) {
       const p = sc[0];
       const q = sc[1];
       const c = sc[2];
+
       g.beginPath();
       g.moveTo(p[0], p[1]);
-      g.quadraticCurveTo(c.x - c.tx * c.r * 0.5, c.y - c.ty * c.r * 0.5, q[0], q[1]);
+      g.quadraticCurveTo(
+        c.x - c.tx * c.r * 0.5,
+        c.y - c.ty * c.r * 0.5,
+        q[0],
+        q[1],
+      );
       g.stroke();
     }
+
     g.globalAlpha = a * 0.45;
     g.strokeStyle = "rgba(74,95,98,0.6)";
     g.lineWidth = 0.9;
     g.stroke(d.body);
+
     // Legs over the body edge.
     g.globalAlpha = a;
-    paintLeg(g, leg0, "#fbf7f1", "rgba(74,95,98,0.4)", "rgba(240,190,150,0.8)", GOLD, zk);
-    paintLeg(g, leg1, "#fbf7f1", "rgba(74,95,98,0.4)", "rgba(240,190,150,0.8)", GOLD, zk);
+    paintLeg(
+      g,
+      leg0,
+      "#fbf7f1",
+      "rgba(74,95,98,0.4)",
+      "rgba(240,190,150,0.8)",
+      GOLD,
+      zk,
+    );
+
+    paintLeg(
+      g,
+      leg1,
+      "#fbf7f1",
+      "rgba(74,95,98,0.4)",
+      "rgba(240,190,150,0.8)",
+      GOLD,
+      zk,
+    );
+
     // Head: antlers, skull, jaw, brow, eye, fangs, whiskers.
     inHead();
     {
@@ -635,12 +858,14 @@ export function createScene(view, onAsset) {
       g.strokeStyle = GOLD;
       g.lineWidth = 3;
       g.stroke(hp.antler);
+
       g.save();
       g.translate(5, 1.5);
       g.lineWidth = 1.8;
       g.globalAlpha = a * 0.7;
       g.stroke(hp.antler);
       g.restore();
+
       g.save();
       g.translate(1, 3);
       g.rotate(jaw);
@@ -650,6 +875,7 @@ export function createScene(view, onAsset) {
       g.fillStyle = "#fff";
       g.fill(hp.fangs);
       g.restore();
+
       g.fillStyle = "#fbf7f1";
       g.fill(hp.head);
       g.strokeStyle = "rgba(74,95,98,0.55)";
@@ -673,13 +899,25 @@ export function createScene(view, onAsset) {
       g.globalAlpha = a * 0.9;
       for (let k = 0; k < hp.whiskerRoots.length; k++) {
         g.lineWidth = 1.4 - k * 0.3;
-        strokeStrand(g, strand(hp.whiskerRoots[k], 46 - k * 8, 10, f.t, k * 1.1, 0.18 + k * 0.1));
+        strokeStrand(
+          g,
+          strand(
+            hp.whiskerRoots[k],
+            46 - k * 8,
+            10,
+            f.t,
+            k * 1.1,
+            0.18 + k * 0.1,
+          ),
+        );
       }
+
       g.strokeStyle = GOLD;
       g.lineWidth = 1.3;
       g.stroke(hp.beard);
     }
     g.restore();
+
     // Where it is now, for taps and its breath.
     dm.seen = true;
     dm.hx = hx;
@@ -702,12 +940,14 @@ export function createScene(view, onAsset) {
       AT[1] = (i % 2 ? 1 : -1) * row * 9;
       return;
     }
+
     if (n === 1) {
       const a = (i / 24) * TAU + t * 0.5;
       AT[0] = Math.cos(a) * 90;
       AT[1] = Math.sin(a) * 40;
       return;
     }
+
     if (n === 2) {
       const a = i * 0.55 + t * 0.4;
       const r = 8 + i * 4;
@@ -715,13 +955,15 @@ export function createScene(view, onAsset) {
       AT[1] = Math.sin(a) * r * 0.6;
       return;
     }
+
     AT[0] = (i - 11.5) * 14;
-      AT[1] = Math.sin(i * 0.6 + (TAU * t) / 2.5) * 14;
+    AT[1] = Math.sin(i * 0.6 + (TAU * t) / 2.5) * 14;
   };
 
   function drawFlock(g, f) {
     const y = sy(0.45, f);
     if (!seen(y, 160 * u)) return;
+
     const cx = v.W * 0.5 + Math.sin((f.t / 10) * TAU) * v.W * 0.22 - f.px * 6;
     const cy = y + Math.sin((f.t / 5) * TAU) * 12 - f.py * 6;
     const dir = clamp(Math.cos((f.t / 10) * TAU) * 4, -1, 1);
@@ -729,6 +971,7 @@ export function createScene(view, onAsset) {
     const from = Math.floor(k);
     const m = smooth(0.48, 1, k - from);
     const to = (from + 1) % 4;
+
     g.strokeStyle = INK;
     g.lineCap = "round";
     g.lineJoin = "round";
@@ -743,16 +986,19 @@ export function createScene(view, onAsset) {
       const by = AT[1];
       const x = cx + mix(ax, bx, m) * u * dir + Math.sin(f.t * 0.7 + i) * 3;
       const by2 = cy + mix(ay, by, m) * u + Math.sin(f.t * 0.9 + i * 2) * 3;
+
       // Hover: shy of a cursor that comes near; a tap scatters them
       // (react.js).
       const b = fm.birds[i];
       flockShy(b, x + b.ox, by2 + b.oy, f, 110 * u);
       b.sx = x + b.ox;
       b.sy = by2 + b.oy;
+
       const rest = smooth(0.2, 0.8, Math.sin(f.t * 0.6 + i * 0.8) * 0.5 + 0.5);
       const flap = mix(Math.sin(f.t * 7.5 + i * 1.3), 0.35, rest * 0.8);
       gull(g, b.sx, b.sy, 7 * u, flap);
     }
+
     fm.seen = true;
     fm.cx = cx;
     fm.cy = cy;
@@ -764,7 +1010,12 @@ export function createScene(view, onAsset) {
     g.beginPath();
     g.moveTo(x - w, y - flap * w * 0.55);
     g.quadraticCurveTo(x - w * 0.45, y - w * 0.38 - flap * w * 0.33, x, y);
-    g.quadraticCurveTo(x + w * 0.45, y - w * 0.38 - flap * w * 0.33, x + w, y - flap * w * 0.55);
+    g.quadraticCurveTo(
+      x + w * 0.45,
+      y - w * 0.38 - flap * w * 0.33,
+      x + w,
+      y - flap * w * 0.55,
+    );
     g.stroke();
   }
 
@@ -781,9 +1032,11 @@ export function createScene(view, onAsset) {
   function drawPaperPlane(g, f) {
     const cy = sy(2.0, f) - f.py * 10;
     if (!seen(cy, 140 * u)) return;
+
     const cx = v.W * (v.desk ? 0.56 : 0.5) - f.px * 10;
     const Ax = v.W * 0.3;
     const Ay = 50 * u;
+
     g.fillStyle = TEAL;
     for (let i = 2; i < 30; i++) {
       planeAt(f.t - i * 0.03, cx, cy, Ax, Ay);
@@ -792,6 +1045,7 @@ export function createScene(view, onAsset) {
       g.globalAlpha = f.enter * 0.5 * (1 - i / 30);
       g.fillRect(tx - 1, ty - 1, 2, 2);
     }
+
     planeAt(f.t, cx, cy, Ax, Ay);
     const x = AT[0];
     const y = AT[1];
@@ -799,6 +1053,7 @@ export function createScene(view, onAsset) {
     const bx = AT[0];
     const by = AT[1];
     g.globalAlpha = f.enter;
+
     g.save();
     g.translate(x, y);
     g.rotate(Math.atan2(y - by, x - bx));
@@ -816,6 +1071,7 @@ export function createScene(view, onAsset) {
     g.closePath();
     g.stroke();
     g.restore();
+
     g.globalAlpha = 1;
   }
 
@@ -829,12 +1085,28 @@ export function createScene(view, onAsset) {
       const tl = gustLag(f.t, q0 - 40, v.W);
       const q = wrap(d.x * span + (f.t + gustTravel(tl) * 0.9) * d.speed, span);
       const x = q - 40 - f.px * 16;
-      const y = v.H * d.y - (q / span) * v.H * 0.18 + Math.sin((f.t / 7) * TAU + d.phase) * 10 - f.py * 16;
-      g.globalAlpha = f.enter * 0.85 * smooth(0, 60, q) * (1 - smooth(span - 60, span, q));
+
+      const y =
+        v.H * d.y -
+        (q / span) * v.H * 0.18 +
+        Math.sin((f.t / 7) * TAU + d.phase) * 10 -
+        f.py * 16;
+
+      g.globalAlpha =
+        f.enter * 0.85 * smooth(0, 60, q) * (1 - smooth(span - 60, span, q));
       d.sx = x + d.ox;
       d.sy = y + d.oy;
-      drawAt(g, seedArt, d.sx, d.sy, d.size, d.size, Math.sin((f.t / 9) * TAU + d.phase) * 0.5);
+      drawAt(
+        g,
+        seedArt,
+        d.sx,
+        d.sy,
+        d.size,
+        d.size,
+        Math.sin((f.t / 9) * TAU + d.phase) * 0.5,
+      );
     }
+
     g.globalAlpha = 1;
   }
 
@@ -857,6 +1129,7 @@ export function createScene(view, onAsset) {
   // is made once per size instead of for every shaft on every frame.
   const rayGrads = [null, null, null];
   const rayLens = [0, 0, 0];
+
   function rayGrad(s, L, len) {
     if (rayLens[L] !== len || !rayGrads[L]) {
       const rg = s.createLinearGradient(0, 0, 0, -len);
@@ -872,20 +1145,25 @@ export function createScene(view, onAsset) {
     const h = v.H * 0.62;
     const y = sy(5.45, f);
     if (y + h * 0.52 - 60 * u > v.H) return;
+
     const y0 = Math.max(0, Math.floor(y));
     const R = Math.max(v.W * 1.05, 900);
     const cx = v.W * 0.5;
     const cyc = y + h * 0.52 + R;
     const crest = (x) => cyc - Math.sqrt(Math.max(0, R * R - (x - cx) ** 2));
-    const slope = (x) => Math.atan((x - cx) / Math.sqrt(Math.max(1, R * R - (x - cx) ** 2)));
+    const slope = (x) =>
+      Math.atan((x - cx) / Math.sqrt(Math.max(1, R * R - (x - cx) ** 2)));
+
     g.globalAlpha = f.enter;
     offscreen(g, 1, 0, y0, v.W, v.H - y0, (s) => {
       s.drawImage(ridge, 0, y, v.W, h);
+
       for (let i = 0; i < 2; i++) {
         const mx = wrap(i * v.W * 0.6 + f.t * (6 + i * 3), v.W + 400) - 200;
         s.globalAlpha = 0.3 + 0.3 * breathe(f.t, 8, i * 3);
         drawAt(s, haloSoft, mx, crest(mx) - 4 + i * 12, v.W * 0.45, 30);
       }
+
       // Dawn rays: three layers of light shafts over the crest fanning on
       // 6, 4 and 3 s, widening in each gust.
       for (let L = 0; L < 3; L++) {
@@ -894,8 +1172,10 @@ export function createScene(view, onAsset) {
           const rx = ((i + 0.5 + L * 0.31) / 5) * v.W;
           const base = crest(rx);
           const len = h * (0.5 - L * 0.1);
-          const wid = (26 + L * 12) * u * (1 + 0.6 * gust(gustLag(f.t, rx, v.W)));
+          const wid =
+            (26 + L * 12) * u * (1 + 0.6 * gust(gustLag(f.t, rx, v.W)));
           const lean = Math.sin((f.t / period) * TAU + i * 1.7) * 0.12;
+
           s.save();
           s.translate(rx, base);
           s.rotate(lean);
@@ -910,6 +1190,7 @@ export function createScene(view, onAsset) {
           s.restore();
         }
       }
+
       s.globalAlpha = 1;
       for (let n = 0; n < trees.length; n++) {
         const tr = trees[n];
@@ -917,6 +1198,7 @@ export function createScene(view, onAsset) {
         const t = tr.size * u;
         const kick = gustKick(gustLag(f.t, gx, v.W));
         const sw = Math.sin((f.t / 3.4) * TAU + tr.x * 7) * 0.04 + kick * 0.08;
+
         s.save();
         s.translate(gx, crest(gx) + 2);
         s.transform(1, 0, sw, 1, 0, 0);
@@ -935,15 +1217,22 @@ export function createScene(view, onAsset) {
         }
         s.restore();
       }
+
       s.lineCap = "round";
       for (let n = 0; n < flowers.length; n++) {
         const fl = flowers[n];
         const gx = fl.x * v.W;
         const gy = crest(gx) + fl.d * u;
-        const sway = Math.sin((f.t / 3) * TAU - gx * 0.012) * 0.16 * (1 + 1.5 * gust(gustLag(f.t, gx, v.W)));
+
+        const sway =
+          Math.sin((f.t / 3) * TAU - gx * 0.012) *
+          0.16 *
+          (1 + 1.5 * gust(gustLag(f.t, gx, v.W)));
+
         const hh = fl.h * u;
         const tx = gx + Math.sin(sway) * hh;
         const ty = gy - Math.cos(sway) * hh;
+
         s.strokeStyle = "#7fb36a";
         s.lineWidth = 1;
         s.beginPath();
@@ -955,9 +1244,11 @@ export function createScene(view, onAsset) {
         s.arc(tx, ty, fl.r * u, 0, TAU);
         s.fill();
       }
+
       drawMailbox(s, f, crest);
       drawFox(s, f, crest, slope);
     });
+
     g.globalAlpha = 1;
   }
 
@@ -982,6 +1273,7 @@ export function createScene(view, onAsset) {
     s.moveTo(-6, -39);
     s.lineTo(4, -39);
     s.stroke();
+
     // Idle lamp on the roof, breathing every 1.6 s until the flag goes up.
     const idle = (1 - f.live) * (0.35 + 0.55 * breathe(f.t, 1.6));
     s.globalAlpha = idle;
@@ -991,6 +1283,7 @@ export function createScene(view, onAsset) {
     s.beginPath();
     s.arc(0, -47, 1.8, 0, TAU);
     s.fill();
+
     s.save();
     s.translate(12, -40);
     s.rotate(mix(0.25, -1.45, f.live));
@@ -1002,6 +1295,7 @@ export function createScene(view, onAsset) {
     s.stroke();
     s.fillStyle = "#e0644f";
     s.fillRect(0, -14, 8, 6);
+
     if (f.live > 0.02) {
       const pulse = breathe(f.t, 1.6);
       s.globalAlpha = f.live * pulse;
@@ -1021,19 +1315,30 @@ export function createScene(view, onAsset) {
     const run = Math.abs(Math.sin(ph)) * (1 - f.live);
     let face = clamp(Math.sin(ph) * 5, -1, 1);
     const ground = (px) => crest(px) + 16 * u;
+
     if (f.btn && f.live > 0.01) {
       const toward = Math.sign(f.btn.left + f.btn.width / 2 - x) || 1;
       face = mix(face, toward, f.live);
     }
+
     s.fillStyle = "rgb(120,90,60)";
     for (let j = 1; j <= 14; j++) {
       const q = ph - ((j * 0.35) / 9) * TAU;
       const tx = at(q);
       s.globalAlpha = 0.3 * (1 - j / 15) ** 2 * Math.abs(Math.sin(q));
       s.beginPath();
-      s.ellipse(tx + (j % 2 ? 2 : -2) * u, ground(tx) + 1, 1.6 * u, 0.8 * u, 0, 0, TAU);
+      s.ellipse(
+        tx + (j % 2 ? 2 : -2) * u,
+        ground(tx) + 1,
+        1.6 * u,
+        0.8 * u,
+        0,
+        0,
+        TAU,
+      );
       s.fill();
     }
+
     s.globalAlpha = 1;
     const fx = Math.abs(face) < 0.15 ? 0.15 * Math.sign(face || 1) : face;
     s.save();
@@ -1048,9 +1353,17 @@ export function createScene(view, onAsset) {
     const p = (TAU * foxT) / 0.5;
     const bob = -Math.abs(Math.sin(p)) * 2 * run;
     s.lineCap = "round";
+
     s.save();
     s.translate(-16, -16 + bob + sit * 6);
-    s.rotate(-0.5 + Math.sin(p - 1.2) * 0.25 * run + Math.sin((f.t / 2) * TAU) * 0.1 - sit * 0.5);
+
+    s.rotate(
+      -0.5 +
+        Math.sin(p - 1.2) * 0.25 * run +
+        Math.sin((f.t / 2) * TAU) * 0.1 -
+        sit * 0.5,
+    );
+
     s.fillStyle = "#e5874a";
     s.beginPath();
     s.moveTo(0, 0);
@@ -1062,6 +1375,7 @@ export function createScene(view, onAsset) {
     s.ellipse(-28, -3, 6, 4, 0.2, 0, TAU);
     s.fill();
     s.restore();
+
     const leg = (hx, ph, col, back) => {
       const fold = back ? sit : sit * 0.2;
       s.save();
@@ -1079,8 +1393,10 @@ export function createScene(view, onAsset) {
       s.fill();
       s.restore();
     };
+
     leg(10, p + 0.5, "#c86f38", false);
     leg(-10, p + Math.PI + 0.5, "#c86f38", true);
+
     s.save();
     s.translate(0, -16 + bob + sit * 4);
     s.rotate(-sit * 0.35);
@@ -1105,8 +1421,10 @@ export function createScene(view, onAsset) {
     s.lineTo(12, -7);
     s.stroke();
     s.restore();
+
     leg(12, p, "#e5874a", false);
     leg(-8, p + Math.PI, "#e5874a", true);
+
     const sniff = bell(wrap(f.t, 8) / 0.9) * (1 - sit);
     s.save();
     s.translate(18, -24 + bob);
@@ -1180,6 +1498,7 @@ export function createScene(view, onAsset) {
       s.restore();
     }
     s.restore();
+
     // Sniffing kicks up a small dust puff at the nose.
     if (sniff > 0.05) {
       s.fillStyle = "rgb(190,150,110)";
@@ -1187,9 +1506,16 @@ export function createScene(view, onAsset) {
         const q = wrap(f.t / 0.5 + j / 4, 1);
         s.globalAlpha = sniff * (1 - q) * 0.45;
         s.beginPath();
-        s.arc(30 + q * 10 * (j % 2 ? 1 : -0.4), -2 - q * 10, (1.6 + q * 3.4), 0, TAU);
+        s.arc(
+          30 + q * 10 * (j % 2 ? 1 : -0.4),
+          -2 - q * 10,
+          1.6 + q * 3.4,
+          0,
+          TAU,
+        );
         s.fill();
       }
+
       s.globalAlpha = 1;
     }
   }
@@ -1198,6 +1524,7 @@ export function createScene(view, onAsset) {
   // nudged by each gust, rising slowly as the page scrolls.
   function drawCirrus(g, f) {
     if (!cirrus) return;
+
     if (cirrus.born === null) cirrus.born = f.real;
     const k = clamp((f.real - cirrus.born) / 1.2) * f.enter;
     for (let i = 0; i < CIRRUS.length; i++) {
@@ -1208,27 +1535,51 @@ export function createScene(view, onAsset) {
       const speed = ci[3];
       const h = v.H * 0.34 * scale;
       const w = h * (512 / 160) * 1.6;
-      const y = wrap(y0 * v.H - f.cam * v.H * (0.1 + i * 0.05), v.H * 1.4) - v.H * 0.2 - f.py * 4;
-      const x = -wrap((f.t + gustTravel(f.t) * 0.6) * speed * u + i * w * 0.37, w) - f.px * 4;
+
+      const y =
+        wrap(y0 * v.H - f.cam * v.H * (0.1 + i * 0.05), v.H * 1.4) -
+        v.H * 0.2 -
+        f.py * 4;
+
+      const x =
+        -wrap((f.t + gustTravel(f.t) * 0.6) * speed * u + i * w * 0.37, w) -
+        f.px * 4;
+
       g.globalAlpha = k * alpha * (0.75 + 0.25 * breathe(f.t, 10, i * 0.5));
       for (let xx = x; xx < v.W; xx += w) g.drawImage(cirrus.img, xx, y, w, h);
     }
+
     g.globalAlpha = 1;
   }
 
   // ---- R4 Rainbow: a faint arc across the whole sky once the sun is high,
   // blooming and fading over 10 s.
-  const BANDS = ["255,120,120", "255,176,96", "255,222,110", "130,206,150", "110,166,230", "168,136,220"];
-  const BAND_STOPS = BANDS.map((rgb) => [`rgba(${rgb},1)`, `rgba(${rgb},0.6)`, `rgba(${rgb},0)`]);
+  const BANDS = [
+    "255,120,120",
+    "255,176,96",
+    "255,222,110",
+    "130,206,150",
+    "110,166,230",
+    "168,136,220",
+  ];
+
+  const BAND_STOPS = BANDS.map((rgb) => [
+    `rgba(${rgb},1)`,
+    `rgba(${rgb},0.6)`,
+    `rgba(${rgb},0)`,
+  ]);
+
   function drawRainbow(g, f) {
     const y = sy(3.2, f);
     const high = smooth(0.4, 0.6, f.s);
     if (high <= 0 || !seen(y, v.H)) return;
+
     const R = Math.max(v.W * 0.46, v.H * 0.62);
     const cx = v.W * 0.5 - f.px * 3;
     const cy = y + R * 0.92 - f.py * 3;
     const lw = Math.max(6, R * 0.018);
     const bloom = 0.55 + 0.45 * Math.sin((f.t / 10) * TAU);
+
     g.lineCap = "butt";
     for (let i = 0; i < BANDS.length; i++) {
       const stops = BAND_STOPS[i];
@@ -1244,6 +1595,7 @@ export function createScene(view, onAsset) {
       g.arc(cx, cy, r, Math.PI, TAU);
       g.stroke();
     }
+
     g.globalAlpha = 1;
   }
 
@@ -1263,6 +1615,7 @@ export function createScene(view, onAsset) {
     const y = sy(2.7, f);
     const Ay = v.H * 0.09;
     if (!seen(y, Ay + 120 * u)) return;
+
     const cx = v.W * 0.5 - f.px * 6;
     const cy = y - f.py * 6;
     const Ax = v.W * 0.36;
@@ -1293,6 +1646,7 @@ export function createScene(view, onAsset) {
       r.by = my - ny * w * twist;
       r.tw = twist;
     }
+
     g.globalAlpha = f.enter * 0.85;
     for (let i = 0; i < N - 1; i++) {
       const p = pts[i];
@@ -1306,6 +1660,7 @@ export function createScene(view, onAsset) {
       g.closePath();
       g.fill();
     }
+
     // A thin gold hem along one edge.
     g.strokeStyle = "rgba(233,180,90,0.8)";
     g.lineWidth = 1;
@@ -1319,18 +1674,29 @@ export function createScene(view, onAsset) {
   // ---- P2 Cloud orca: swims across the whole sky (one crossing in about
   // half a minute, like the clouds), its body rolling in a 4 s wave; it
   // blows a cloud spout every 8 s.
-  const sheen = glow("255,255,255", [[0, 0.9], [0.45, 0.35], [1, 0]]);
-  const shade = glow("40,52,64", [[0, 0.8], [0.5, 0.3], [1, 0]]);
+  const sheen = glow("255,255,255", [
+    [0, 0.9],
+    [0.45, 0.35],
+    [1, 0],
+  ]);
+
+  const shade = glow("40,52,64", [
+    [0, 0.8],
+    [0.5, 0.3],
+    [1, 0],
+  ]);
 
   // The rectangle the whale painted in: its outline plus room for the halo,
   // glows and the spout above the blowhole.
   const box = [0, 0, 0, 0];
+
   const grow = (p) => {
     if (p[0] < box[0]) box[0] = p[0];
     if (p[0] > box[2]) box[2] = p[0];
     if (p[1] < box[1]) box[1] = p[1];
     if (p[1] > box[3]) box[3] = p[1];
   };
+
   function whaleBox(w, len) {
     box[0] = box[1] = Infinity;
     box[2] = box[3] = -Infinity;
@@ -1339,35 +1705,49 @@ export function createScene(view, onAsset) {
     grow(w.pecTip);
     grow(w.flukeTips[0]);
     grow(w.flukeTips[1]);
+
     const pad = 0.12 * len + 30 * u;
     box[0] = Math.min(box[0] - pad, w.blow[0] - 90 * u);
     box[1] = Math.min(box[1] - pad, w.blow[1] - 150 * u);
     box[2] = Math.max(box[2] + pad, w.blow[0] + 90 * u);
     box[3] = box[3] + pad;
+
     return box;
   }
-
 
   function drawWhale(g, f) {
     // The largest wanderer: an apex predator, unhurried and heavy.
     const len = 470 * u;
     const y0 = sy(3.6, f) + Math.sin((f.t / 10) * TAU) * 10 * u - f.py * 8;
     if (!seen(y0, 0.4 * len)) return false;
+
     const span = v.W + len * 2.2;
-    const hx = wrap(f.t * (v.W / 36) + span * 0.35, span) - len * 0.6 - f.px * 8;
+    const hx =
+      wrap(f.t * (v.W / 36) + span * 0.35, span) - len * 0.6 - f.px * 8;
     if (hx < -40 * u || hx - len * 1.1 > v.W + 40 * u) return false;
+
     const w = orcaShape(hx, y0, len, f.t);
     const a = f.enter;
+
     // Dusk-blue orca: countershaded body with a cream halo, a sheen along
     // the back, shade under the chest, cream markings and a misty saddle.
     for (let i = 0; i < w.belly.length; i += 3) {
       g.globalAlpha = a * 0.18;
-      drawAt(g, pinkGlow, w.belly[i][0], w.belly[i][1] + 0.03 * len, 0.16 * len, 0.06 * len);
+      drawAt(
+        g,
+        pinkGlow,
+        w.belly[i][0],
+        w.belly[i][1] + 0.03 * len,
+        0.16 * len,
+        0.06 * len,
+      );
     }
+
     const grad = g.createLinearGradient(0, y0 - 0.13 * len, 0, y0 + 0.13 * len);
     grad.addColorStop(0, "#4a5e70");
     grad.addColorStop(0.55, "#64798c");
     grad.addColorStop(1, "#7d91a4");
+
     g.save();
     g.globalAlpha = a * 0.82;
     g.shadowColor = "rgba(255,244,230,0.9)";
@@ -1375,15 +1755,60 @@ export function createScene(view, onAsset) {
     g.fillStyle = grad;
     g.fill(w.body);
     g.restore();
+
     const b1 = w.back[0];
     const b2 = w.back[1];
-    clipGlow(g, w.body, sheen, b2[0], b2[1], 0.42 * len, 0.06 * len, w.saddle.rot, a * 0.22);
-    clipGlow(g, w.body, sheen, b1[0], b1[1], 0.18 * len, 0.04 * len, w.saddle.rot, a * 0.18);
-    clipGlow(g, w.body, shade, w.belly[9][0], w.belly[9][1], 0.3 * len, 0.08 * len, w.saddle.rot, a * 0.25);
+    clipGlow(
+      g,
+      w.body,
+      sheen,
+      b2[0],
+      b2[1],
+      0.42 * len,
+      0.06 * len,
+      w.saddle.rot,
+      a * 0.22,
+    );
+
+    clipGlow(
+      g,
+      w.body,
+      sheen,
+      b1[0],
+      b1[1],
+      0.18 * len,
+      0.04 * len,
+      w.saddle.rot,
+      a * 0.18,
+    );
+
+    clipGlow(
+      g,
+      w.body,
+      shade,
+      w.belly[9][0],
+      w.belly[9][1],
+      0.3 * len,
+      0.08 * len,
+      w.saddle.rot,
+      a * 0.25,
+    );
+
     g.globalAlpha = a * 0.94;
     g.fillStyle = "#fbf6ee";
     g.fill(w.white);
-    clipGlow(g, w.body, sheen, w.saddle.at[0], w.saddle.at[1], w.saddle.w, w.saddle.h, w.saddle.rot, a * 0.55);
+    clipGlow(
+      g,
+      w.body,
+      sheen,
+      w.saddle.at[0],
+      w.saddle.at[1],
+      w.saddle.w,
+      w.saddle.h,
+      w.saddle.rot,
+      a * 0.55,
+    );
+
     g.globalAlpha = a * 0.45;
     g.strokeStyle = "#2f3a40";
     g.lineWidth = 1 * u;
@@ -1393,6 +1818,7 @@ export function createScene(view, onAsset) {
     g.beginPath();
     g.arc(w.eye[0], w.eye[1], 2.4 * u, 0, TAU);
     g.fill();
+
     // The spout: five puffs rise and open out, every 8 s.
     const k = wrap(f.t, 8);
     if (k < 2.2) {
@@ -1402,10 +1828,19 @@ export function createScene(view, onAsset) {
       for (let j = 0; j < 5; j++) {
         const s = (j - 2) / 2;
         g.globalAlpha = a * bell(q) * 0.9;
-        drawAt(g, puff, bx + s * 40 * u * easeOut(q), by - (14 + 90 * easeOut(q)) * u + Math.abs(s) * 20 * u * q, (20 + 16 * q) * u, (17 + 12 * q) * u);
+        drawAt(
+          g,
+          puff,
+          bx + s * 40 * u * easeOut(q),
+          by - (14 + 90 * easeOut(q)) * u + Math.abs(s) * 20 * u * q,
+          (20 + 16 * q) * u,
+          (17 + 12 * q) * u,
+        );
       }
     }
+
     g.globalAlpha = 1;
+
     return whaleBox(w, len);
   }
 
@@ -1415,25 +1850,37 @@ export function createScene(view, onAsset) {
   function drawCranes(g, f) {
     const y0 = sy(4.5, f) + Math.sin((f.t / 10) * TAU) * 10 * u - f.py * 8;
     if (!seen(y0, 140 * u)) return;
+
     const n = 6;
     const span = v.W + 720 * u;
-    const lx = v.W + 220 * u - wrap(f.t * (v.W / 22) + span * 0.6, span) - f.px * 8;
+    const lx =
+      v.W + 220 * u - wrap(f.t * (v.W / 22) + span * 0.6, span) - f.px * 8;
     const lap = Math.floor(f.t / 10);
     const e = smooth(0.7, 1, frac(f.t / 10));
+
     g.lineCap = "round";
     g.lineJoin = "round";
     for (let b = 0; b < n; b++) {
-      const ka = ((b - lap) % n + n) % n;
-      const kb = ((b - lap - 1) % n + n) % n;
+      const ka = (((b - lap) % n) + n) % n;
+      const kb = (((b - lap - 1) % n) + n) % n;
       const ax = Math.ceil(ka / 2) * 62 * u;
       const ay = (ka % 2 ? 1 : -1) * Math.ceil(ka / 2) * 28 * u;
       const bx = Math.ceil(kb / 2) * 62 * u;
       const by = (kb % 2 ? 1 : -1) * Math.ceil(kb / 2) * 28 * u;
       const x = lx + mix(ax, bx, e);
       const y = y0 + mix(ay, by, e) + Math.sin(f.t * 0.8 + b) * 3 * u;
+
       g.globalAlpha = f.enter * 0.9;
-      drawCrane(g, x, y, 1.35 * u, TAU * (f.t / 1.8) - b * 0.55, 1 - Math.abs(ay) / (300 * u));
+      drawCrane(
+        g,
+        x,
+        y,
+        1.35 * u,
+        TAU * (f.t / 1.8) - b * 0.55,
+        1 - Math.abs(ay) / (300 * u),
+      );
     }
+
     g.globalAlpha = 1;
   }
 
@@ -1451,6 +1898,7 @@ export function createScene(view, onAsset) {
     const L = 46;
     const wrist = L * 0.42;
     const bob = 1.6 * Math.sin(ph);
+
     crane.e = e;
     crane.e2 = e2;
     crane.fold = fold;
@@ -1458,12 +1906,15 @@ export function createScene(view, onAsset) {
     crane.wrist = wrist;
     crane.bob = bob;
     crane.L = L;
+
     g.save();
     g.translate(x, y);
     g.scale(k, k);
     g.globalAlpha *= depth;
+
     // Far wing behind the body, a shade darker; its underside shows when up.
     craneWing(g, -1, "#e3ddd2");
+
     // Legs trailing behind, feet together.
     g.strokeStyle = "#4b4c4a";
     g.lineWidth = 1.1;
@@ -1474,6 +1925,7 @@ export function createScene(view, onAsset) {
     g.moveTo(12, 3.4 + bob);
     g.lineTo(36, 4.6 + bob);
     g.stroke();
+
     // Body, black tertials draping the tail, neck, head, bill.
     const { body, neck, tertials, bill } = cranePaths();
     g.save();
@@ -1507,6 +1959,7 @@ export function createScene(view, onAsset) {
     g.fillStyle = "#8f8f62";
     g.fill(bill);
     g.restore();
+
     // Near wing in front.
     craneWing(g, 1, "#fdfbf7");
     g.restore();
@@ -1519,6 +1972,7 @@ export function createScene(view, onAsset) {
   const fm = flockMind(24);
   let stir = false;
   let breathAcc = 0;
+
   // Breath sprites (indices into FX) and the dragon's body radius.
   const BREATH_FX = [1, 2, 4];
   const BODY = 30;
@@ -1539,11 +1993,13 @@ export function createScene(view, onAsset) {
       if (inp) carry(c, c.sx, c.sy, inp, 220 * u, f.dt);
       if (drift(c, f.dt, 2.2, 90 * u)) busy = true;
     }
+
     for (let n = 0; n < seeds.length; n++) {
       const d = seeds[n];
       if (inp) carry(d, d.sx, d.sy, inp, 180 * u, f.dt);
       if (drift(d, f.dt, 2.6, 60 * u)) busy = true;
     }
+
     return busy;
   }
 
@@ -1554,6 +2010,7 @@ export function createScene(view, onAsset) {
       const c = field[n];
       push(c, c.sx, c.sy, x, y, dx, dy, radius, kick);
     }
+
     for (let n = 0; n < seeds.length; n++) {
       const d = seeds[n];
       push(d, d.sx, d.sy, x, y, dx, dy, radius * 0.8, kick * 1.3);
@@ -1566,8 +2023,16 @@ export function createScene(view, onAsset) {
     if (dm.burst) {
       dm.burst = false;
       const r = 300 * u * dm.power;
-      gustAt(dm.mx + dm.dx * r * 0.5, dm.my + dm.dy * r * 0.5, dm.dx, dm.dy, r, 200 * u * dm.power);
+      gustAt(
+        dm.mx + dm.dx * r * 0.5,
+        dm.my + dm.dy * r * 0.5,
+        dm.dx,
+        dm.dy,
+        r,
+        200 * u * dm.power,
+      );
     }
+
     breathAcc += f.dt * 40 * dm.power;
     while (breathAcc >= 1) {
       breathAcc -= 1;
@@ -1577,7 +2042,19 @@ export function createScene(view, onAsset) {
       const dx = dm.dx * cs - dm.dy * sn;
       const dy = dm.dx * sn + dm.dy * cs;
       const sp = (160 + 120 * Math.random()) * u * (0.8 + 0.3 * dm.power);
-      fx.spawn(BREATH_FX[(Math.random() * 3) | 0], dm.mx, dm.my, dx * sp, dy * sp, 0.7 + 0.4 * Math.random(), (8 + 10 * Math.random()) * zk, 0.95, 1.8, -14, 1.2);
+      fx.spawn(
+        BREATH_FX[(Math.random() * 3) | 0],
+        dm.mx,
+        dm.my,
+        dx * sp,
+        dy * sp,
+        0.7 + 0.4 * Math.random(),
+        (8 + 10 * Math.random()) * zk,
+        0.95,
+        1.8,
+        -14,
+        1.2,
+      );
     }
   }
 
@@ -1585,7 +2062,9 @@ export function createScene(view, onAsset) {
   // to its next figure.
   function scatter(ev, f) {
     if (f.calm) return;
+
     flockNext(fm, f.t);
+
     for (let i = 0; i < fm.birds.length; i++) {
       const b = fm.birds[i];
       push(b, b.sx, b.sy, ev.x, ev.y, 0, 0, 160 * u, 420 * u);
@@ -1608,10 +2087,12 @@ export function createScene(view, onAsset) {
   function starStep(f) {
     star.kick = decay(star.kick, f.dt, 0.35);
     if (!f.calm) star.lead += 1.2 * star.kick * f.dt;
+
     if (star.ring >= 0) {
       star.ring += f.dt;
       if (star.ring > WAVE_LIFE) star.ring = -1;
     }
+
     return star.kick > 0 || star.ring >= 0;
   }
 
@@ -1625,11 +2106,23 @@ export function createScene(view, onAsset) {
   // At most every 0.8 s; reduced motion keeps the light, not the wave.
   function sunTap(f) {
     if (f.real - star.at < 0.8) return;
+
     star.at = f.real;
     star.kick = 1;
     if (f.calm) return;
+
     const R = sunNow.R;
-    fx.ring(sunNow.x, sunNow.y, R, R * 9, WAVE_LIFE, 2.4, 0.8, "rgb(255,206,150)");
+    fx.ring(
+      sunNow.x,
+      sunNow.y,
+      R,
+      R * 9,
+      WAVE_LIFE,
+      2.4,
+      0.8,
+      "rgb(255,206,150)",
+    );
+
     star.ring = 0;
     star.rx = sunNow.x;
     star.ry = sunNow.y;
@@ -1639,24 +2132,42 @@ export function createScene(view, onAsset) {
   // Open sky: a breath of breeze that blows the clouds and seeds aside and
   // sends a few motes of light spinning out. At most every 0.35 s.
   let skyAt = -99;
+
   function skyTap(ev, f) {
     if (f.real - skyAt < 0.35) return;
+
     skyAt = f.real;
+
     if (f.calm) {
       fx.spawn(4, ev.x, ev.y, 0, 0, 0.45, 70 * u, 0.5);
       return;
     }
+
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * TAU + Math.random() * 0.4;
       const sp = (90 + 60 * Math.random()) * u;
-      fx.spawn(1, ev.x, ev.y, Math.cos(a) * sp, Math.sin(a) * sp, 0.9 + 0.3 * Math.random(), (10 + 8 * Math.random()) * u, 0.9, 1.6, -12, 0.4);
+      fx.spawn(
+        1,
+        ev.x,
+        ev.y,
+        Math.cos(a) * sp,
+        Math.sin(a) * sp,
+        0.9 + 0.3 * Math.random(),
+        (10 + 8 * Math.random()) * u,
+        0.9,
+        1.6,
+        -12,
+        0.4,
+      );
     }
+
     gustAt(ev.x, ev.y, 0, 0, 320 * u, 260 * u);
   }
 
   // The dragon first (it flies in front), then the flock, the sun, then open sky.
   function input(ev, f) {
-    if (onDragon(dm, spine, ev.x, ev.y, BODY * u)) dragonTap(dm, f.real, f.calm);
+    if (onDragon(dm, spine, ev.x, ev.y, BODY * u))
+      dragonTap(dm, f.real, f.calm);
     else if (onFlock(fm, ev.x, ev.y)) scatter(ev, f);
     else if (onStar(ev.x, ev.y)) sunTap(f);
     else skyTap(ev, f);
@@ -1692,6 +2203,7 @@ export function createScene(view, onAsset) {
   }
 
   resize(view);
+
   // The whale swims on its own layer with a lighter veil (index.js), so
   // the largest wanderer still reads behind the text columns.
   const soft = (g, f) => drawWhale(g, f);
@@ -1700,10 +2212,12 @@ export function createScene(view, onAsset) {
   // resize() repaints them identically (seeded) when this scene returns.
   function sleep() {
     fx.clear();
+
     for (let n = 0; n < dust.length; n++) {
       const l = dust[n];
       l.img.width = l.img.height = 1;
     }
+
     dust = [];
     ridge = null;
   }
@@ -1717,16 +2231,46 @@ export function createScene(view, onAsset) {
 // One crane wing. The pose (elevation, hand fold, bob, size) is set by
 // drawCrane in `crane`; outline points are reused between wings.
 const CRANE_PLAN = [
-  [-3, 0], [-6, 0.2], [-7.5, 0.42], [-4, 0.64], [0, 0.84], [3.5, 1.0],
-  [6, 1.0], [7, 0.91], [9, 0.965], [10.2, 0.87], [12, 0.92], [13, 0.83],
-  [14.8, 0.87], [15.4, 0.78], [17, 0.8], [17.4, 0.7], [18.4, 0.55], [18.4, 0.35],
-  [17, 0.16], [12, 0.02],
+  [-3, 0],
+  [-6, 0.2],
+  [-7.5, 0.42],
+  [-4, 0.64],
+  [0, 0.84],
+  [3.5, 1.0],
+  [6, 1.0],
+  [7, 0.91],
+  [9, 0.965],
+  [10.2, 0.87],
+  [12, 0.92],
+  [13, 0.83],
+  [14.8, 0.87],
+  [15.4, 0.78],
+  [17, 0.8],
+  [17.4, 0.7],
+  [18.4, 0.55],
+  [18.4, 0.35],
+  [17, 0.16],
+  [12, 0.02],
 ];
+
 // Planform: wrist forward, five fingered primaries, broad secondaries; the
 // black secondaries as their own patch.
-const CRANE_SECOND = [[18.4, 0.55], [18.4, 0.35], [17, 0.16], [12, 0.02], [7, 0.05], [9, 0.22], [10, 0.4], [10.8, 0.56], [12.6, 0.68], [17.4, 0.7]];
+const CRANE_SECOND = [
+  [18.4, 0.55],
+  [18.4, 0.35],
+  [17, 0.16],
+  [12, 0.02],
+  [7, 0.05],
+  [9, 0.22],
+  [10, 0.4],
+  [10.8, 0.56],
+  [12.6, 0.68],
+  [17.4, 0.7],
+];
+
 const crane = { e: 0, e2: 0, fold: 0, tilt: 0, wrist: 0, bob: 0, L: 0 };
 const wingPts = Array.from({ length: CRANE_PLAN.length }, () => [0, 0]);
+
 // Wing point (x along the body, s along the span) projected to screen.
 function craneWingPts(sd, list) {
   const { e, e2, fold, tilt, wrist, bob, L } = crane;
@@ -1737,16 +2281,20 @@ function craneWingPts(sd, list) {
     const arm = Math.min(s, wrist);
     const yy = arm * Math.sin(e) + hand * Math.sin(e + e2);
     const zz = arm * Math.cos(e) + hand * Math.cos(e + e2);
+
     wingPts[i][0] = -3 + wx + hand * 0.4 * fold;
     wingPts[i][1] = -2 + bob - yy * Math.cos(tilt) + sd * zz * Math.sin(tilt);
   }
+
   return wingPts;
 }
+
 function craneWing(g, sd, light) {
   const path = new Path2D();
   smoothClosed(path, craneWingPts(sd, CRANE_PLAN), CRANE_PLAN.length);
   g.fillStyle = light;
   g.fill(path);
+
   const sec = new Path2D();
   smoothClosed(sec, craneWingPts(sd, CRANE_SECOND), CRANE_SECOND.length);
   g.fillStyle = "#3d4648";
@@ -1758,12 +2306,19 @@ function craneWing(g, sd, light) {
 
 // The crane's rigid parts, parsed once on first use.
 let craneCache = null;
+
 function cranePaths() {
   if (!craneCache)
     craneCache = {
-      body: new Path2D("M-12 0 C-10 -4.6 2 -5.6 12 -3.6 C17 -2.6 21 -1.2 24 0 C20 2.2 12 4.2 2 4.2 C-6 4.2 -12 3 -12 0 Z"),
-      neck: new Path2D("M-10 -2.6 C-20 -3.4 -30 -4.6 -37 -5 L-37.6 -1.6 C-30 -1.1 -20 0 -10 2.4 Z"),
-      tertials: new Path2D("M12 -3.2 C18 -3.4 24 -1.6 30 0.6 C24 1.8 18 1.6 12 1.2 Z"),
+      body: new Path2D(
+        "M-12 0 C-10 -4.6 2 -5.6 12 -3.6 C17 -2.6 21 -1.2 24 0 C20 2.2 12 4.2 2 4.2 C-6 4.2 -12 3 -12 0 Z",
+      ),
+      neck: new Path2D(
+        "M-10 -2.6 C-20 -3.4 -30 -4.6 -37 -5 L-37.6 -1.6 C-30 -1.1 -20 0 -10 2.4 Z",
+      ),
+      tertials: new Path2D(
+        "M12 -3.2 C18 -3.4 24 -1.6 30 0.6 C24 1.8 18 1.6 12 1.2 Z",
+      ),
       bill: new Path2D("M-42 -4.2 L-51 -2.8 L-42 -2.2 Z"),
     };
   return craneCache;
@@ -1810,7 +2365,12 @@ function paintVeil() {
 
 function paintPuff() {
   return sprite(64, 56, (g) => {
-    [[22, 30, 17], [38, 24, 19], [48, 34, 14], [30, 40, 13]].forEach(([x, y, r]) => {
+    [
+      [22, 30, 17],
+      [38, 24, 19],
+      [48, 34, 14],
+      [30, 40, 13],
+    ].forEach(([x, y, r]) => {
       const grad = g.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r);
       grad.addColorStop(0, "rgba(255,255,255,0.98)");
       grad.addColorStop(0.7, "rgba(255,250,246,0.85)");
@@ -1820,6 +2380,7 @@ function paintPuff() {
       g.arc(x, y, r, 0, TAU);
       g.fill();
     });
+
     const shade = g.createLinearGradient(0, 30, 0, 56);
     shade.addColorStop(0, "rgba(240,196,190,0)");
     shade.addColorStop(1, "rgba(240,196,190,0.3)");
@@ -1828,7 +2389,6 @@ function paintPuff() {
     g.fillRect(0, 0, 64, 56);
   });
 }
-
 
 // A dandelion seed: a short stalk under a clock of fine filaments.
 function paintSeed() {
@@ -1847,6 +2407,7 @@ function paintSeed() {
       const a = Math.PI + (i / 10) * Math.PI;
       const x = 12 + Math.cos(a) * 8;
       const y = 11 + Math.sin(a) * 7;
+
       g.strokeStyle = "rgba(140,128,116,0.5)";
       g.lineWidth = 0.5;
       g.beginPath();
@@ -1860,4 +2421,3 @@ function paintSeed() {
     }
   });
 }
-

@@ -1,0 +1,137 @@
+/* Entrance motion: the staggered rise, the scroll reveal and their
+   keyframes. */
+
+@layer components {
+  .rise {
+    animation: rise 700ms var(--ease) both;
+  }
+
+  .rise:nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .rise:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .rise:nth-child(4) {
+    animation-delay: 180ms;
+  }
+
+  .rise:nth-child(5) {
+    animation-delay: 240ms;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .name.rise {
+    animation-name: unveil;
+  }
+
+  @keyframes unveil {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(8px);
+    }
+
+    to {
+      clip-path: inset(-20% -5% -20% -5%);
+      transform: none;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes node-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  html.js .reveal:not(.is-in) {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  html.js:not(.reveal-ready) .reveal:not(.is-in) {
+    animation: reveal-failsafe 0s 3s forwards;
+  }
+
+  html.js .reveal.is-in {
+    animation: reveal 600ms var(--ease) var(--d, 0ms) backwards;
+  }
+
+  html.js .entry.reveal:not(:first-child) {
+    border-top-color: transparent;
+  }
+
+  html.js .entry.reveal:not(:first-child)::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--line);
+    transform-origin: left;
+  }
+
+  html.js .entry.reveal:not(.is-in):not(:first-child)::after {
+    transform: scaleX(0);
+  }
+
+  html.js .entry.reveal.is-in:not(:first-child)::after {
+    animation: line-draw 600ms var(--ease) var(--d, 0ms) backwards;
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes line-draw {
+    from {
+      transform: scaleX(0);
+    }
+
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes reveal-failsafe {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

@@ -1,0 +1,53 @@
+/* Sunrise (`.is-day`): warm light instead of cold, wings instead of
+   engines. */
+
+.critter--glorp.is-day .c-trail {
+  background: linear-gradient(
+    90deg,
+    rgba(246, 196, 83, 0.15),
+    rgba(240, 138, 60, 0.85)
+  );
+  box-shadow: 0 0 6px rgba(246, 196, 83, 0.7);
+}
+
+/* Buzz bobs and buzzes rather than squishing. */
+.critter--glorp.is-day.is-on .c-jelly {
+  animation: c-bob 0.3s ease-in-out infinite alternate;
+}
+
+.critter.is-day.is-on .c-wing,
+.critter--wisp.is-day.is-on .c-prop {
+  animation: c-buzz 0.06s linear infinite alternate;
+}
+
+.critter--zib.is-day .c-card {
+  border-color: rgba(184, 95, 31, 0.35);
+  background: rgba(255, 250, 240, 0.96);
+  color: #5c3a24;
+  box-shadow: 0 2px 8px -4px rgba(92, 58, 36, 0.4);
+}
+
+.critter--wisp.is-day .c-beam {
+  background: linear-gradient(to left, rgba(246, 196, 83, 0.55), transparent);
+}
+
+.critter--ufo.is-day .c-ray {
+  opacity: 0.7;
+}
+
+.critter--archivist.is-day .c-mark {
+  border-color: #d9822b;
+  background: rgba(255, 248, 235, 0.88);
+  color: #b85f1f;
+}
+
+.critter--bloop .c-notes {
+  opacity: 0;
+}
+
+.critter-mote.is-day {
+  background: #fff3c4;
+  box-shadow:
+    0 0 6px 2px rgba(246, 196, 83, 0.9),
+    0 0 14px 4px rgba(240, 138, 60, 0.35);
+}

@@ -1,0 +1,73 @@
+/* Element defaults: box model, page, text and focus. */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 24px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink-2);
+    font: 400 16px/1.65 var(--sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  em {
+    font-style: normal;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  p {
+    margin: 0 0 16px;
+    max-width: 38rem;
+  }
+
+  ul,
+  ol,
+  dl {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+    /* A soft halo in the sky's light beyond the outline (paint only, no
+       layout). */
+    box-shadow: 0 0 0 6px var(--halo);
+  }
+}

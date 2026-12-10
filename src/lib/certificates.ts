@@ -1,5 +1,5 @@
-import type { ImageMetadata } from "astro";
 import { certificates } from "./content";
+import type { ImageMetadata } from "astro";
 
 const files = import.meta.glob<{ default: ImageMetadata }>(
   "../assets/img/certificate/*.{png,jpg,jpeg,webp}",
@@ -20,6 +20,7 @@ export const certificateItems = certificates.map((c, i) => {
       `Isian tidak valid di content/certificates.yaml (sertifikat ke-${i + 1}):\n` +
         `  - image: file "${c.image}" tidak ada di src/assets/img/certificate/`,
     );
+
   return { ...c, src: image };
 });
 

@@ -1,0 +1,107 @@
+/* The page frame: skip link, the two columns (sidebar and main), the
+   social row and the footer, and how they stack on smaller screens. */
+
+@layer components {
+  .skip {
+    position: absolute;
+    left: 16px;
+    top: -64px;
+    z-index: 20;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .skip:focus {
+    top: 16px;
+  }
+
+  .wrap {
+    max-width: calc(1200px + var(--pad) * 2);
+    margin: 0 auto;
+    padding-inline: var(--pad);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+
+  .aside {
+    grid-column: 1 / span 5;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    padding-block: 96px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main {
+    grid-column: 7 / span 6;
+    padding-block: 96px 64px;
+  }
+
+  .social {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding-top: 32px;
+  }
+
+  .foot {
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .foot p {
+    margin: 0 0 4px;
+  }
+
+  @media (max-width: 1023px) {
+    html {
+      scroll-padding-top: 76px;
+    }
+
+    .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .aside,
+    .main {
+      grid-column: 1;
+    }
+
+    .aside {
+      position: static;
+      height: auto;
+      padding-block: 72px 40px;
+    }
+
+    .aside .nav {
+      display: none;
+    }
+
+    .social {
+      margin-top: 24px;
+      padding-top: 0;
+    }
+
+    .main {
+      padding-top: 48px;
+      max-width: 720px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .aside {
+      padding-block: 56px 32px;
+    }
+  }
+}

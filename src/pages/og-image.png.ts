@@ -14,6 +14,7 @@ const font = (weight: 400 | 500) => ({
     path.join(process.cwd(), "src/assets/fonts", `Inter-${weight}.ttf`),
   ),
 });
+
 const serif = {
   name: "Instrument Serif",
   weight: 400 as const,

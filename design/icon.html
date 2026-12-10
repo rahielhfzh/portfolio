@@ -13,6 +13,7 @@
         overflow: hidden;
         background: #0f172a;
       }
+
       svg {
         display: block;
         width: 180px;
@@ -50,6 +51,7 @@
     <script>
       var size = new URLSearchParams(location.search).get("size") || "180";
       var svg = document.querySelector("svg");
+
       svg.style.width = svg.style.height = size + "px";
     </script>
   </body>

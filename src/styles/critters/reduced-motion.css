@@ -1,0 +1,9 @@
+/* Reduced motion: they appear and fade where they are; nothing loops. */
+
+@media (prefers-reduced-motion: reduce) {
+  .critter .c-art,
+  .critter.is-on .c-art,
+  .critter.is-on * {
+    animation: none !important;
+  }
+}

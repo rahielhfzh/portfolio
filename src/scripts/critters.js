@@ -16,7 +16,7 @@
 // - main.js starts them for the theme on show; a change of theme stops
 //   them (every listener and every monster removed) and starts the other
 //   cast.
-import "../styles/critters.css";
+import "../styles/critters/index.css";
 
 // ---- Colours: Midnight's own (violet, teal, ice) and ink for the eyes.
 const V = "#a79be6";
@@ -56,6 +56,7 @@ function fuzz(cx, cy, r, n) {
       d += `Q${qx} ${qy} ${x} ${y}`;
     }
   }
+
   return d + "Z";
 }
 
@@ -517,9 +518,42 @@ const RACCOON = svg(
 );
 
 // Who lives where, by theme.
-const NIGHT = { pip: PIP, pipmini: PIP, glorp: GLORP, closet: CLOSET, zib: ZIB, tinker: TINKER, bloop: BLOOP, wisp: WISP, ufo: UFO, stalk: STALK, archivist: ARCHIVIST, guide: GUIDE, incubator: INCUBATOR, lost: LOST };
-const DAY = { pip: CHIP, pipmini: CHIP, glorp: BUZZ, closet: DIGGER, zib: ZOOM, tinker: CHOMP, bloop: SUNNY, wisp: ZIP, ufo: GLIDE, stalk: LADYBIRD, archivist: BADGER, guide: MEERKAT, incubator: NEST, lost: RACCOON };
+const NIGHT = {
+  pip: PIP,
+  pipmini: PIP,
+  glorp: GLORP,
+  closet: CLOSET,
+  zib: ZIB,
+  tinker: TINKER,
+  bloop: BLOOP,
+  wisp: WISP,
+  ufo: UFO,
+  stalk: STALK,
+  archivist: ARCHIVIST,
+  guide: GUIDE,
+  incubator: INCUBATOR,
+  lost: LOST,
+};
+
+const DAY = {
+  pip: CHIP,
+  pipmini: CHIP,
+  glorp: BUZZ,
+  closet: DIGGER,
+  zib: ZOOM,
+  tinker: CHOMP,
+  bloop: SUNNY,
+  wisp: ZIP,
+  ufo: GLIDE,
+  stalk: LADYBIRD,
+  archivist: BADGER,
+  guide: MEERKAT,
+  incubator: NEST,
+  lost: RACCOON,
+};
+
 let day = false;
+
 function art(name, host) {
   const a = (day ? DAY : NIGHT)[name];
   return typeof a === "function" ? a(host) : a;
@@ -533,14 +567,15 @@ function cardText(host) {
   } catch (e) {
     to = "";
   }
+
   return to + (host.target === "_blank" ? " · new tab" : "");
 }
 
-// ---- Helpers.
 let calm = () => false;
 
 function play(rec, el, frames, opts) {
   if (!el || !el.animate) return Promise.resolve();
+
   const a = el.animate(frames, opts);
   rec.anims.push(a);
   return a.finished.catch(() => {});
@@ -555,8 +590,12 @@ function textEnd(el, to) {
   const rects = r.getClientRects();
   const b = to.getBoundingClientRect();
   let best = null;
-  for (let i = 0; i < rects.length; i++) if (rects[i].width > 0 && (!best || rects[i].right > best.right)) best = rects[i];
+  for (let i = 0; i < rects.length; i++)
+    if (rects[i].width > 0 && (!best || rects[i].right > best.right))
+      best = rects[i];
+
   if (!best) best = el.getBoundingClientRect();
+
   return { x: best.right - b.left, y: best.top - b.top + best.height / 2 };
 }
 
@@ -569,11 +608,18 @@ const KINDS = [
     hover: "a.btn--send",
     html: (host) => art("pip", host),
     flies: true,
+
     act(rec) {
       rec.el.classList.add("is-flying");
       const art = rec.art;
       const s = rec.el.querySelector(".c-saucer");
-      play(rec, s, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1 }], { duration: 700, fill: "forwards" });
+      play(
+        rec,
+        s,
+        [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1 }],
+        { duration: 700, fill: "forwards" },
+      );
+
       // Sunrise: Chip crouches and dashes off along the button, dust behind.
       if (day) {
         return play(
@@ -582,22 +628,42 @@ const KINDS = [
           [
             { transform: `translateY(${rec.on ? 16 : 44}px)`, opacity: 1 },
             { transform: "translateY(0)", opacity: 1, offset: 0.25 },
-            { transform: "translateY(2px) scale(1.06, 0.9)", opacity: 1, offset: 0.4 },
+            {
+              transform: "translateY(2px) scale(1.06, 0.9)",
+              opacity: 1,
+              offset: 0.4,
+            },
             { transform: "translate(180px, -2px) skewX(-14deg)", opacity: 0 },
           ],
-          { duration: 680, easing: "cubic-bezier(0.6, 0, 0.8, 0.4)", fill: "forwards" },
+          {
+            duration: 680,
+            easing: "cubic-bezier(0.6, 0, 0.8, 0.4)",
+            fill: "forwards",
+          },
         );
       }
+
       return play(
         rec,
         art,
         [
           { transform: `translateY(${rec.on ? 16 : 44}px)`, opacity: 1 },
           { transform: "translateY(0)", opacity: 1, offset: 0.25 },
-          { transform: "translate(4px, -6px) rotate(-6deg)", opacity: 1, offset: 0.4 },
-          { transform: "translate(120px, -90px) rotate(-16deg) scale(0.55)", opacity: 0 },
+          {
+            transform: "translate(4px, -6px) rotate(-6deg)",
+            opacity: 1,
+            offset: 0.4,
+          },
+          {
+            transform: "translate(120px, -90px) rotate(-16deg) scale(0.55)",
+            opacity: 0,
+          },
         ],
-        { duration: 760, easing: "cubic-bezier(0.5, 0, 0.6, 1)", fill: "forwards" },
+        {
+          duration: 760,
+          easing: "cubic-bezier(0.5, 0, 0.6, 1)",
+          fill: "forwards",
+        },
       );
     },
   },
@@ -606,6 +672,7 @@ const KINDS = [
     hover: '.social a[href^="mailto:"]',
     html: (host) => art("pipmini", host),
     flies: true,
+
     act(rec) {
       return play(
         rec,
@@ -615,19 +682,26 @@ const KINDS = [
           { transform: "translateY(48%)", opacity: 1, offset: 0.3 },
           { transform: "translateY(100%)", opacity: 1 },
         ],
-        { duration: 300, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" },
+        {
+          duration: 300,
+          easing: "cubic-bezier(0.5, 0, 0.75, 0)",
+          fill: "forwards",
+        },
       );
     },
   },
   {
     name: "glorp",
     hover: ".copy[data-copy]",
-    anchor: (host) => host.parentElement.querySelector(":scope > span") || host.parentElement,
+    anchor: (host) =>
+      host.parentElement.querySelector(":scope > span") || host.parentElement,
     html: (host) => art("glorp", host),
     flies: true,
+
     place(rec) {
       rec.el.style.setProperty("--w", rec.el.parentElement.offsetWidth + "px");
     },
+
     act(rec) {
       // The copy button sends a shooting star off (main.js); Glorp hops
       // after it and is gone.
@@ -642,12 +716,27 @@ const KINDS = [
         rec.art,
         [
           { transform: `translate(${x0}px, 0)`, opacity: 1 },
-          { transform: `translate(${(x0 + x1) / 2}px, -16px)`, opacity: 1, offset: 0.2 },
+          {
+            transform: `translate(${(x0 + x1) / 2}px, -16px)`,
+            opacity: 1,
+            offset: 0.2,
+          },
           { transform: `translate(${x1}px, 0)`, opacity: 1, offset: 0.4 },
-          { transform: `translate(${x1 + 30}px, -28px)`, opacity: 1, offset: 0.6 },
-          { transform: `translate(${x1 + 140}px, -130px) scale(0.6)`, opacity: 0 },
+          {
+            transform: `translate(${x1 + 30}px, -28px)`,
+            opacity: 1,
+            offset: 0.6,
+          },
+          {
+            transform: `translate(${x1 + 140}px, -130px) scale(0.6)`,
+            opacity: 0,
+          },
         ],
-        { duration: 1300, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" },
+        {
+          duration: 1300,
+          easing: "cubic-bezier(0.4, 0, 0.6, 1)",
+          fill: "forwards",
+        },
       );
     },
   },
@@ -655,15 +744,20 @@ const KINDS = [
     name: "closet",
     hover: ".more-toggle",
     html: (host) => art("closet", host),
+
     act(rec) {
       const open = rec.host.getAttribute("aria-expanded") === "true";
       const fur = rec.el.querySelector(".c-fur");
       const peek = rec.el.querySelector(".c-peek");
       const slit = rec.el.querySelector(".c-slit");
+
       rec.el.classList.add("is-on");
+
       if (open) {
         // It climbs out and pushes the new points out one by one.
-        const list = document.getElementById(rec.host.getAttribute("aria-controls"));
+        const list = document.getElementById(
+          rec.host.getAttribute("aria-controls"),
+        );
         if (list) {
           const items = list.children;
           for (let i = 0; i < items.length && i < 12; i++) {
@@ -674,28 +768,74 @@ const KINDS = [
                 { opacity: 0, transform: "translateY(8px)" },
                 { opacity: 1, transform: "none" },
               ],
-              { duration: 300, delay: 160 + i * 60, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "backwards" },
+              {
+                duration: 300,
+                delay: 160 + i * 60,
+                easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+                fill: "backwards",
+              },
             );
           }
         }
-        play(rec, peek, [{ opacity: 1 }, { opacity: 0, offset: 0.2 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }], { duration: 1100 });
-        play(rec, slit, [{ transform: "scale(1)" }, { transform: "scale(1.3, 1.25)", offset: 0.2 }, { transform: "scale(1.3, 1.25)", offset: 0.8 }, { transform: "scale(1)" }], { duration: 1100 });
+
+        play(
+          rec,
+          peek,
+          [
+            { opacity: 1 },
+            { opacity: 0, offset: 0.2 },
+            { opacity: 0, offset: 0.8 },
+            { opacity: 1 },
+          ],
+          { duration: 1100 },
+        );
+
+        play(
+          rec,
+          slit,
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.3, 1.25)", offset: 0.2 },
+            { transform: "scale(1.3, 1.25)", offset: 0.8 },
+            { transform: "scale(1)" },
+          ],
+          { duration: 1100 },
+        );
+
         return play(
           rec,
           fur,
           [
             { transform: "translateY(10px)", opacity: 0 },
             { transform: "translateY(-3px)", opacity: 1, offset: 0.25 },
-            { transform: "translateY(-1px) rotate(-6deg)", opacity: 1, offset: 0.45 },
-            { transform: "translateY(-1px) rotate(6deg)", opacity: 1, offset: 0.65 },
+            {
+              transform: "translateY(-1px) rotate(-6deg)",
+              opacity: 1,
+              offset: 0.45,
+            },
+            {
+              transform: "translateY(-1px) rotate(6deg)",
+              opacity: 1,
+              offset: 0.65,
+            },
             { transform: "translateY(10px)", opacity: 0 },
           ],
           { duration: 1100, easing: "ease-in-out" },
         );
       }
+
       // Closed: it pulls everything back in and the slit closes behind it,
       // leaving its eyes blinking a moment.
-      play(rec, fur, [{ transform: "translateY(-2px)", opacity: 1 }, { transform: "translateY(10px)", opacity: 0 }], { duration: 260, easing: "cubic-bezier(0.5, 0, 0.75, 0)" });
+      play(
+        rec,
+        fur,
+        [
+          { transform: "translateY(-2px)", opacity: 1 },
+          { transform: "translateY(10px)", opacity: 0 },
+        ],
+        { duration: 260, easing: "cubic-bezier(0.5, 0, 0.75, 0)" },
+      );
+
       return play(
         rec,
         slit,
@@ -714,33 +854,70 @@ const KINDS = [
     hover: 'a.link[href*="linkedin.com"]',
     html: (host) => art("zib", host),
     flies: true,
+
     act(rec) {
       rec.el.classList.add("is-on");
-      play(rec, rec.el.querySelector(".c-bubble"), [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "scale(1)", offset: 0.35 }, { opacity: 1, transform: "scale(1)" }], { duration: 800, fill: "forwards" });
-      play(rec, rec.el.querySelector(".c-card"), [{ opacity: rec.on ? 1 : 0 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
+
+      play(
+        rec,
+        rec.el.querySelector(".c-bubble"),
+        [
+          { opacity: 0, transform: "scale(0.6)" },
+          { opacity: 1, transform: "scale(1)", offset: 0.35 },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        { duration: 800, fill: "forwards" },
+      );
+
+      play(
+        rec,
+        rec.el.querySelector(".c-card"),
+        [{ opacity: rec.on ? 1 : 0 }, { opacity: 0 }],
+        { duration: 200, fill: "forwards" },
+      );
+
       // Sunrise: Zoom crouches and sprints off to the new tab.
       if (day) {
         return play(
           rec,
           rec.art,
           [
-            { transform: rec.on ? "none" : "translateY(8px) scale(0.5)", opacity: 1 },
-            { transform: "translateY(1px) scale(1.06, 0.9)", opacity: 1, offset: 0.3 },
+            {
+              transform: rec.on ? "none" : "translateY(8px) scale(0.5)",
+              opacity: 1,
+            },
+            {
+              transform: "translateY(1px) scale(1.06, 0.9)",
+              opacity: 1,
+              offset: 0.3,
+            },
             { transform: "translate(90px, -8px) skewX(-14deg)", opacity: 0 },
           ],
-          { duration: 640, easing: "cubic-bezier(0.6, 0, 0.8, 0.4)", fill: "forwards" },
+          {
+            duration: 640,
+            easing: "cubic-bezier(0.6, 0, 0.8, 0.4)",
+            fill: "forwards",
+          },
         );
       }
+
       return play(
         rec,
         rec.art,
         [
-          { transform: rec.on ? "none" : "translateY(8px) scale(0.5)", opacity: 1 },
+          {
+            transform: rec.on ? "none" : "translateY(8px) scale(0.5)",
+            opacity: 1,
+          },
           { transform: "rotate(14deg)", opacity: 1, offset: 0.2 },
           { transform: "rotate(0deg)", opacity: 1, offset: 0.35 },
           { transform: "translate(46px, -56px) scale(0.7)", opacity: 0 },
         ],
-        { duration: 800, easing: "cubic-bezier(0.45, 0, 0.55, 1)", fill: "forwards" },
+        {
+          duration: 800,
+          easing: "cubic-bezier(0.45, 0, 0.55, 1)",
+          fill: "forwards",
+        },
       );
     },
   },
@@ -749,9 +926,21 @@ const KINDS = [
     hover: 'a.link[href*="github.com"]',
     html: (host) => art("tinker", host),
     flies: true,
+
     act(rec) {
       rec.el.classList.add("is-on");
-      play(rec, rec.el.querySelector(".c-code"), [{ opacity: 1, transform: "scale(1)" }, { opacity: 1, transform: "scale(1.3)", offset: 0.3 }, { opacity: 0, transform: "scale(1.1)" }], { duration: 560, fill: "forwards" });
+
+      play(
+        rec,
+        rec.el.querySelector(".c-code"),
+        [
+          { opacity: 1, transform: "scale(1)" },
+          { opacity: 1, transform: "scale(1.3)", offset: 0.3 },
+          { opacity: 0, transform: "scale(1.1)" },
+        ],
+        { duration: 560, fill: "forwards" },
+      );
+
       return play(
         rec,
         rec.art,
@@ -760,7 +949,11 @@ const KINDS = [
           { transform: "translateY(-6px)", opacity: 1, offset: 0.35 },
           { transform: "translateY(20px)", opacity: 0 },
         ],
-        { duration: 620, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" },
+        {
+          duration: 620,
+          easing: "cubic-bezier(0.4, 0, 0.6, 1)",
+          fill: "forwards",
+        },
       );
     },
   },
@@ -769,13 +962,24 @@ const KINDS = [
     hover: "[data-theme-toggle]",
     html: (host) => art("bloop", host),
     flies: true,
+
     // Its theme is ending: a yawn, the blanket (or leaf) up, before the sky
     // turns (main.js waits 320 ms before the theme's transition).
     act(rec) {
       rec.el.classList.add("is-on");
       const yawn = rec.el.querySelector(".c-yawn");
       const blanket = rec.el.querySelector(".c-blanket");
-      play(rec, yawn, [{ transform: "scale(0)" }, { transform: "scale(1)", offset: 0.5 }, { transform: "scale(0.2)" }], { duration: 260, fill: "forwards" });
+      play(
+        rec,
+        yawn,
+        [
+          { transform: "scale(0)" },
+          { transform: "scale(1)", offset: 0.5 },
+          { transform: "scale(0.2)" },
+        ],
+        { duration: 260, fill: "forwards" },
+      );
+
       return play(
         rec,
         blanket,
@@ -783,7 +987,12 @@ const KINDS = [
           { transform: "translateY(12px)", opacity: 0 },
           { transform: "translateY(0)", opacity: 1 },
         ],
-        { duration: 220, delay: 120, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "forwards" },
+        {
+          duration: 220,
+          delay: 120,
+          easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+          fill: "forwards",
+        },
       ).then(() => wait(250));
     },
   },
@@ -794,6 +1003,7 @@ const KINDS = [
     key: (host) => host.closest(".nav"),
     html: (host) => art("wisp", host),
     flies: true,
+
     place(rec) {
       const nav = rec.el.parentElement;
       const p = textEnd(rec.host, nav);
@@ -810,24 +1020,34 @@ const KINDS = [
           rec.el.classList.remove("c-snap");
         }
       }
+
       rec.x = x;
       rec.y = y;
       rec.el.style.transform = `translate(${x}px, ${y}px)`;
     },
+
     act(rec) {
       rec.el.classList.add("is-on");
       const id = (rec.host.getAttribute("href") || "").slice(1);
       const section = id && document.getElementById(id);
       const h2 = section && section.querySelector(".h2");
       if (h2) arrive(h2);
+
       return play(
         rec,
         rec.el,
         [
           { transform: `translate(${rec.x}px, ${rec.y}px)`, opacity: 1 },
-          { transform: `translate(${rec.x + 160}px, ${rec.y - 10}px)`, opacity: 0 },
+          {
+            transform: `translate(${rec.x + 160}px, ${rec.y - 10}px)`,
+            opacity: 0,
+          },
         ],
-        { duration: 420, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" },
+        {
+          duration: 420,
+          easing: "cubic-bezier(0.5, 0, 0.75, 0)",
+          fill: "forwards",
+        },
       );
     },
   },
@@ -837,28 +1057,54 @@ const KINDS = [
     press: ".entry--link .ttl a",
     html: (host) => art("ufo", host),
     flies: true,
+
     place(rec) {
       const when = rec.host.querySelector(".when");
       if (!when) return;
+
       const b = rec.host.getBoundingClientRect();
       const w = when.getBoundingClientRect();
       rec.el.style.left = Math.round(w.right - b.left + 10) + "px";
       rec.el.style.top = Math.round(w.top - b.top - 16) + "px";
     },
+
     act(rec) {
       rec.el.classList.add("is-on");
       const icon = rec.host.querySelector(".ttl .icon");
-      play(rec, rec.el.querySelector(".c-ray"), [{ opacity: 0.22 }, { opacity: 0.7, offset: 0.3 }, { opacity: 0 }], { duration: 700, fill: "forwards" });
-      play(rec, icon, [{ transform: "none" }, { transform: "translateY(-6px)", offset: 0.4 }, { transform: "none" }], { duration: 520, easing: "ease-in-out" });
+      play(
+        rec,
+        rec.el.querySelector(".c-ray"),
+        [{ opacity: 0.22 }, { opacity: 0.7, offset: 0.3 }, { opacity: 0 }],
+        { duration: 700, fill: "forwards" },
+      );
+
+      play(
+        rec,
+        icon,
+        [
+          { transform: "none" },
+          { transform: "translateY(-6px)", offset: 0.4 },
+          { transform: "none" },
+        ],
+        { duration: 520, easing: "ease-in-out" },
+      );
+
       return play(
         rec,
         rec.art,
         [
-          { transform: rec.on ? "none" : "translateX(-14px)", opacity: rec.on ? 1 : 0 },
+          {
+            transform: rec.on ? "none" : "translateX(-14px)",
+            opacity: rec.on ? 1 : 0,
+          },
           { transform: "none", opacity: 1, offset: 0.4 },
           { transform: "translate(220px, -30px) scale(0.7)", opacity: 0 },
         ],
-        { duration: 760, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" },
+        {
+          duration: 760,
+          easing: "cubic-bezier(0.5, 0, 0.75, 0)",
+          fill: "forwards",
+        },
       );
     },
   },
@@ -866,15 +1112,27 @@ const KINDS = [
     name: "stalk",
     hover: ".tag",
     html: (host) => art("stalk", host),
+
     act(rec) {
       rec.el.classList.add("is-on");
       const on = rec.host.getAttribute("aria-pressed") === "true";
       if (!on) {
-        return play(rec, rec.art, [{ transform: "translateY(35%)" }, { transform: "translateY(100%)" }], { duration: 300, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" }).then(() => {
+        return play(
+          rec,
+          rec.art,
+          [{ transform: "translateY(35%)" }, { transform: "translateY(100%)" }],
+          {
+            duration: 300,
+            easing: "cubic-bezier(0.5, 0, 0.75, 0)",
+            fill: "forwards",
+          },
+        ).then(() => {
           rec.gone = true;
         });
       }
+
       motes(rec);
+
       return play(
         rec,
         rec.art,
@@ -893,18 +1151,34 @@ const KINDS = [
     hover: ".cert-teaser",
     anchor: (host) => host.querySelector(".cert-stack") || host,
     html: (host) => art("archivist", host),
+
     act(rec) {
       const was = rec.on;
       rec.el.classList.add("is-on");
       if (!was) return wait(700);
+
       const mark = rec.el.querySelector(".c-mark");
-      play(rec, rec.el.querySelector(".c-stamp"), [{ transform: "none" }, { transform: "translateY(-6px) rotate(-12deg)", offset: 0.4 }, { transform: "translateY(2px)", offset: 0.7 }, { transform: "none" }], { duration: 460 });
+      play(
+        rec,
+        rec.el.querySelector(".c-stamp"),
+        [
+          { transform: "none" },
+          { transform: "translateY(-6px) rotate(-12deg)", offset: 0.4 },
+          { transform: "translateY(2px)", offset: 0.7 },
+          { transform: "none" },
+        ],
+        { duration: 460 },
+      );
+
       return play(
         rec,
         mark,
         [
           { transform: "translate(-50%, -50%) rotate(-12deg) scale(1)" },
-          { transform: "translate(-50%, -50%) rotate(-12deg) scale(1.35)", offset: 0.6 },
+          {
+            transform: "translate(-50%, -50%) rotate(-12deg) scale(1.35)",
+            offset: 0.6,
+          },
           { transform: "translate(-50%, -50%) rotate(-12deg) scale(1)" },
         ],
         { duration: 460, easing: "ease-out" },
@@ -915,15 +1189,33 @@ const KINDS = [
     name: "guide",
     hover: ".palette-open",
     html: (host) => art("guide", host),
+
     onShow(rec) {
       const kbd = rec.host.querySelector("kbd");
       if (kbd && !calm()) {
-        play(rec, kbd, [{ transform: "none" }, { transform: "translateY(-3px)", offset: 0.25 }, { transform: "none", offset: 0.5 }, { transform: "translateY(-2px)", offset: 0.75 }, { transform: "none" }], { duration: 600, delay: 320 });
+        play(
+          rec,
+          kbd,
+          [
+            { transform: "none" },
+            { transform: "translateY(-3px)", offset: 0.25 },
+            { transform: "none", offset: 0.5 },
+            { transform: "translateY(-2px)", offset: 0.75 },
+            { transform: "none" },
+          ],
+          { duration: 600, delay: 320 },
+        );
       }
     },
+
     act(rec) {
       rec.el.classList.add("is-on");
-      return play(rec, rec.el.querySelector(".c-arm"), [{ transform: "rotate(0deg)" }, { transform: "rotate(720deg)" }], { duration: 560, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+      return play(
+        rec,
+        rec.el.querySelector(".c-arm"),
+        [{ transform: "rotate(0deg)" }, { transform: "rotate(720deg)" }],
+        { duration: 560, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+      );
     },
   },
   {
@@ -931,6 +1223,7 @@ const KINDS = [
     hover: ".status",
     anchor: (host) => host.querySelector("i") || host,
     html: (host) => art("incubator", host),
+
     act(rec) {
       rec.el.classList.add("is-on");
       return wait(1500);
@@ -941,18 +1234,33 @@ const KINDS = [
     hover: "a.btn[href]:not(.btn--send)",
     html: (host) => art("lost", host),
     flies: true,
+
     act(rec) {
       rec.el.classList.add("is-on", "is-found");
-      play(rec, rec.el.querySelector(".c-map"), [{ transform: "rotate(180deg)" }, { transform: "rotate(360deg)" }], { duration: 260, fill: "forwards" });
+
+      play(
+        rec,
+        rec.el.querySelector(".c-map"),
+        [{ transform: "rotate(180deg)" }, { transform: "rotate(360deg)" }],
+        { duration: 260, fill: "forwards" },
+      );
+
       return play(
         rec,
         rec.art,
         [
-          { transform: rec.on ? "none" : "translateY(8px) scale(0.6)", opacity: 1 },
+          {
+            transform: rec.on ? "none" : "translateY(8px) scale(0.6)",
+            opacity: 1,
+          },
           { transform: "none", opacity: 1, offset: 0.4 },
           { transform: "translateX(-150px)", opacity: 0 },
         ],
-        { duration: 760, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" },
+        {
+          duration: 760,
+          easing: "cubic-bezier(0.5, 0, 0.75, 0)",
+          fill: "forwards",
+        },
       );
     },
   },
@@ -961,33 +1269,46 @@ const KINDS = [
 // Wisp at the heading it led to: it shines on it a moment, once the page has
 // scrolled there.
 let visit = null;
+
 function arrive(h2) {
   const go = () => {
     window.removeEventListener("scrollend", go);
     clearTimeout(t);
     if (!started) return;
+
     if (visit) visit.remove();
     const el = document.createElement("span");
-    el.className = "critter critter--wisp is-on is-visit" + (day ? " is-day" : "");
+    el.className =
+      "critter critter--wisp is-on is-visit" + (day ? " is-day" : "");
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = art("wisp");
+
     const p = textEnd(h2, h2);
     el.style.transform = `translate(${Math.round(p.x + 10)}px, ${Math.round(p.y - 13)}px)`;
     h2.appendChild(el);
     visit = el;
+
     const done = () => {
       el.remove();
       if (visit === el) visit = null;
     };
+
     if (calm()) {
       setTimeout(done, 1200);
       return;
     }
+
     el.animate(
-      [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }],
+      [
+        { opacity: 0 },
+        { opacity: 1, offset: 0.2 },
+        { opacity: 1, offset: 0.8 },
+        { opacity: 0 },
+      ],
       { duration: 1500, easing: "ease-in-out" },
     ).finished.then(done, done);
   };
+
   const t = setTimeout(go, "onscrollend" in window ? 1600 : 900);
   window.addEventListener("scrollend", go, { once: true });
 }
@@ -1001,7 +1322,13 @@ function motes(rec) {
   let n = 0;
   for (let i = 0; i < hits.length && n < 6; i++) {
     const b = hits[i].getBoundingClientRect();
-    if (b.bottom < 0 || b.top > window.innerHeight || hits[i].contains(rec.host)) continue;
+    if (
+      b.bottom < 0 ||
+      b.top > window.innerHeight ||
+      hits[i].contains(rec.host)
+    )
+      continue;
+
     const dx = b.left + 24 - x0;
     const dy = b.top + 18 - y0;
     const m = document.createElement("span");
@@ -1010,15 +1337,31 @@ function motes(rec) {
     m.style.left = x0 + "px";
     m.style.top = y0 + "px";
     document.body.appendChild(m);
+
     const a = m.animate(
       [
         { transform: "translate(-50%, -50%) scale(0.4)", opacity: 0 },
-        { transform: `translate(calc(${dx * 0.5}px - 50%), calc(${dy * 0.5 - 40}px - 50%)) scale(1)`, opacity: 1, offset: 0.5 },
-        { transform: `translate(calc(${dx}px - 50%), calc(${dy}px - 50%)) scale(0.6)`, opacity: 0 },
+        {
+          transform: `translate(calc(${dx * 0.5}px - 50%), calc(${dy * 0.5 - 40}px - 50%)) scale(1)`,
+          opacity: 1,
+          offset: 0.5,
+        },
+        {
+          transform: `translate(calc(${dx}px - 50%), calc(${dy}px - 50%)) scale(0.6)`,
+          opacity: 0,
+        },
       ],
-      { duration: 800, delay: 200 + n * 70, easing: "cubic-bezier(0.4, 0, 0.3, 1)", fill: "backwards" },
+      {
+        duration: 800,
+        delay: 200 + n * 70,
+        easing: "cubic-bezier(0.4, 0, 0.3, 1)",
+        fill: "backwards",
+      },
     );
-    a.finished.then(() => m.remove(), () => m.remove());
+    a.finished.then(
+      () => m.remove(),
+      () => m.remove(),
+    );
     n++;
   }
 }
@@ -1034,16 +1377,31 @@ function ensure(k, host) {
     rec.host = host;
     return rec;
   }
+
   const anchor = k.anchor ? k.anchor(host) : host;
   if (!anchor) return null;
+
   const el = document.createElement("span");
   el.className = "critter critter--" + k.name + (day ? " is-day" : "");
   el.setAttribute("aria-hidden", "true");
   el.innerHTML = k.html(host);
   anchor.appendChild(el);
-  rec = { k, host, el, art: el.querySelector(".c-art"), on: false, hovered: false, busy: false, anims: [], t: 0 };
+
+  rec = {
+    k,
+    host,
+    el,
+    art: el.querySelector(".c-art"),
+    on: false,
+    hovered: false,
+    busy: false,
+    anims: [],
+    t: 0,
+  };
+
   byKey.set(key, rec);
   recs.add(rec);
+
   return rec;
 }
 
@@ -1074,10 +1432,14 @@ function settle(rec) {
     rec.anims.length = 0;
     void rec.el.offsetWidth;
     rec.el.classList.remove("c-snap");
+
     // Still pointed at: it comes back after a moment.
-    if (rec.hovered) rec.t = setTimeout(() => rec.hovered && !rec.busy && show(rec), 650);
+    if (rec.hovered)
+      rec.t = setTimeout(() => rec.hovered && !rec.busy && show(rec), 650);
+
     return;
   }
+
   rec.anims.length = 0;
   if (!rec.hovered) hide(rec);
 }
@@ -1085,9 +1447,11 @@ function settle(rec) {
 function act(k, host) {
   const rec = ensure(k, host);
   if (!rec || rec.busy) return;
+
   rec.busy = true;
   clearTimeout(rec.t);
   if (k.place) k.place(rec);
+
   if (calm()) {
     // Reduced motion: the monster shows where it is, nothing travels.
     rec.el.classList.add("is-on");
@@ -1098,8 +1462,10 @@ function act(k, host) {
     }, 900);
     return;
   }
+
   const p = k.act(rec);
   rec.on = true;
+
   // Never stuck: a response is over in 2 s at most.
   Promise.race([p, wait(2000)]).then(() => settle(rec));
 }
@@ -1109,13 +1475,16 @@ const hoverMQ = window.matchMedia("(hover: hover)");
 
 function find(t, which) {
   if (!t || !t.closest) return null;
+
   for (const k of KINDS) {
     const sel = which === "act" && k.press ? k.press : k.hover;
     const el = t.closest(sel);
     if (!el) continue;
+
     const host = which === "act" && k.press ? el.closest(k.hover) : el;
     if (host) return { k, host, target: el };
   }
+
   return null;
 }
 
@@ -1126,10 +1495,13 @@ const onPress = (m) => m.target.tagName === "A" || m.k.name === "incubator";
 
 function over(ev) {
   if (ev.pointerType === "touch" || !hoverMQ.matches) return;
+
   const m = find(ev.target, "hover");
   if (!m || m.host.contains(ev.relatedTarget)) return;
+
   const rec = ensure(m.k, m.host);
   if (!rec) return;
+
   rec.hovered = true;
   if (!rec.busy) show(rec);
 }
@@ -1137,9 +1509,11 @@ function over(ev) {
 function out(ev) {
   const m = find(ev.target, "hover");
   if (!m || m.host.contains(ev.relatedTarget)) return;
+
   const key = m.k.key ? m.k.key(m.host) : m.host;
   const rec = byKey.get(key);
   if (!rec) return;
+
   rec.hovered = false;
   if (!rec.busy) hide(rec);
 }
@@ -1147,10 +1521,13 @@ function out(ev) {
 function focusIn(ev) {
   const t = ev.target;
   if (!t.matches || !t.matches(":focus-visible")) return;
+
   const m = find(t, "hover");
   if (!m) return;
+
   const rec = ensure(m.k, m.host);
   if (!rec) return;
+
   rec.hovered = true;
   if (!rec.busy) show(rec);
 }
@@ -1158,20 +1535,25 @@ function focusIn(ev) {
 function focusOut(ev) {
   const m = find(ev.target, "hover");
   if (!m) return;
+
   const key = m.k.key ? m.k.key(m.host) : m.host;
   const rec = byKey.get(key);
   if (!rec) return;
+
   rec.hovered = false;
   if (!rec.busy) hide(rec);
 }
 
 function down(ev) {
   if (!ev.isPrimary) return;
+
   const right = ev.button === 2 || (MAC && ev.button === 0 && ev.ctrlKey);
   if (ev.button !== 0 && !right) return;
   if (right && ev.pointerType === "touch") return;
+
   const m = find(ev.target, "act");
   if (!m) return;
+
   // A right click never clicks: it answers here, and its menu still opens.
   if (right || onPress(m)) act(m.k, m.host);
 }
@@ -1180,6 +1562,7 @@ function click(ev) {
   const m = find(ev.target, "act");
   if (!m) return;
   if (onPress(m) && ev.detail !== 0) return;
+
   act(m.k, m.host);
 }
 
@@ -1188,9 +1571,11 @@ let started = false;
 export function start(opts) {
   if (opts && opts.calm) calm = opts.calm;
   const want = !!(opts && opts.day);
+
   // The other cast is out: clear it before this one moves in.
   if (started && want !== day) stop();
   day = want;
+
   if (!started) {
     started = true;
     document.addEventListener("pointerover", over, { passive: true });
@@ -1200,6 +1585,7 @@ export function start(opts) {
     document.addEventListener("pointerdown", down, { passive: true });
     document.addEventListener("click", click);
   }
+
   if (opts && opts.wake) wake(opts.wake);
 }
 
@@ -1210,22 +1596,56 @@ function wake(toggle) {
   const k = KINDS.find((x) => x.name === "bloop");
   const rec = ensure(k, toggle);
   if (!rec || rec.busy) return;
+
   rec.busy = true;
   rec.el.classList.add("is-on", "is-awake");
   rec.on = true;
+
   const done = () => {
     rec.el.classList.remove("is-awake");
     rec.busy = false;
     if (!rec.hovered) hide(rec);
   };
+
   if (calm()) {
     setTimeout(done, 1200);
     return;
   }
-  play(rec, rec.el.querySelector(".c-blanket"), [{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(12px)", opacity: 0 }], { duration: 320, delay: 300, easing: "ease-in", fill: "backwards" });
-  play(rec, rec.art, [{ transform: "none" }, { transform: "scale(0.9, 1.18)", offset: 0.5 }, { transform: "none" }], { duration: 420, delay: 600, easing: "ease-in-out" });
+
+  play(
+    rec,
+    rec.el.querySelector(".c-blanket"),
+    [
+      { transform: "translateY(0)", opacity: 1 },
+      { transform: "translateY(12px)", opacity: 0 },
+    ],
+    { duration: 320, delay: 300, easing: "ease-in", fill: "backwards" },
+  );
+
+  play(
+    rec,
+    rec.art,
+    [
+      { transform: "none" },
+      { transform: "scale(0.9, 1.18)", offset: 0.5 },
+      { transform: "none" },
+    ],
+    { duration: 420, delay: 600, easing: "ease-in-out" },
+  );
+
   const notes = rec.el.querySelector(".c-notes");
-  if (notes) play(rec, notes, [{ opacity: 0, transform: "none" }, { opacity: 1, transform: "translateY(-4px)", offset: 0.3 }, { opacity: 0, transform: "translate(4px, -12px)" }], { duration: 900, delay: 650, easing: "ease-out", fill: "backwards" });
+  if (notes)
+    play(
+      rec,
+      notes,
+      [
+        { opacity: 0, transform: "none" },
+        { opacity: 1, transform: "translateY(-4px)", offset: 0.3 },
+        { opacity: 0, transform: "translate(4px, -12px)" },
+      ],
+      { duration: 900, delay: 650, easing: "ease-out", fill: "backwards" },
+    );
+
   wait(1800).then(() => {
     rec.anims.length = 0;
     done();
@@ -1234,6 +1654,7 @@ function wake(toggle) {
 
 export function stop() {
   if (!started) return;
+
   started = false;
   document.removeEventListener("pointerover", over, { passive: true });
   document.removeEventListener("pointerout", out, { passive: true });
@@ -1241,11 +1662,13 @@ export function stop() {
   document.removeEventListener("focusout", focusOut);
   document.removeEventListener("pointerdown", down, { passive: true });
   document.removeEventListener("click", click);
+
   for (const rec of recs) {
     clearTimeout(rec.t);
     for (const a of rec.anims) a.cancel();
     rec.el.remove();
   }
+
   recs.clear();
   byKey = new WeakMap();
   if (visit) visit.remove();

@@ -1,87 +1,5 @@
-/* The page's residents (scripts/critters.js): Midnight's monsters and, with
-   `.is-day`, Sunrise's animals. Every monster is absolutely placed inside its
-   control (no layout shift), ignores the pointer, and moves only with
-   transform and opacity. Hover states are CSS transitions on `.is-on`;
-   clicks are Web Animations in the script. */
-
-/* The controls they live on become their positioning box. */
-.mail > span,
-.more-toggle,
-.nav,
-.tag,
-.palette-open,
-.status i,
-.theme-toggle,
-.h2 {
-  position: relative;
-}
-
-.critter {
-  position: absolute;
-  z-index: 3;
-  display: block;
-  pointer-events: none;
-  user-select: none;
-}
-
-.critter .c-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition:
-    opacity 200ms var(--ease),
-    transform 380ms cubic-bezier(0.34, 1.45, 0.64, 1);
-}
-
-.critter.is-on .c-art {
-  opacity: 1;
-}
-
-.critter svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.critter svg g,
-.critter svg path,
-.critter svg ellipse,
-.critter svg circle {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-/* Put back without transitions after a click's flight (no flash). */
-.critter.c-snap,
-.critter.c-snap * {
-  transition: none !important;
-}
-
-/* Eyes blink now and then, each on its own beat, only while shown. */
-.critter.is-on .c-eye {
-  animation: c-blink 4.4s 1.2s infinite;
-}
-
-.critter.is-on .c-e2 {
-  animation-delay: 2.1s;
-}
-
-.critter.is-on .c-e3 {
-  animation-delay: 0.6s;
-}
-
-@keyframes c-blink {
-  0%,
-  93%,
-  100% {
-    transform: none;
-  }
-  96% {
-    transform: scaleY(0.1);
-  }
-}
+/* Midnight's monsters, one block per control. Sunrise's animals reuse the
+   same classes and placement (day.css only recolours). */
 
 /* ---- Pip, on "Send an email": peeks over the button's top edge. */
 .critter--pip {
@@ -106,19 +24,6 @@
 
 .critter--pip .c-saucer {
   opacity: 0;
-}
-
-.critter.is-on .c-glow {
-  animation: c-pulse 1.4s ease-in-out infinite alternate;
-}
-
-@keyframes c-pulse {
-  from {
-    opacity: 0.15;
-  }
-  to {
-    opacity: 0.7;
-  }
 }
 
 /* ---- Pip's antenna, over the sidebar's Email link. */
@@ -171,7 +76,11 @@
   top: 3px;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, rgba(142, 195, 181, 0.15), rgba(142, 195, 181, 0.9));
+  background: linear-gradient(
+    90deg,
+    rgba(142, 195, 181, 0.15),
+    rgba(142, 195, 181, 0.9)
+  );
   box-shadow: 0 0 6px rgba(142, 195, 181, 0.6);
   transform: scaleX(0);
   transform-origin: left;
@@ -184,16 +93,6 @@
 .critter--glorp.is-on .c-trail {
   transform: scaleX(1);
   opacity: 1;
-}
-
-.critter.is-on .c-jelly {
-  animation: c-squish 0.32s ease-in-out infinite alternate;
-}
-
-@keyframes c-squish {
-  to {
-    transform: scale(1.1, 0.88);
-  }
 }
 
 /* ---- The closet monster, beside "Show more". */
@@ -230,19 +129,6 @@
 
 .critter--closet.is-on .c-peek .c-pupil {
   animation: c-look 2.6s ease-in-out infinite;
-}
-
-@keyframes c-look {
-  0%,
-  100% {
-    transform: none;
-  }
-  30% {
-    transform: translateX(-1.2px);
-  }
-  65% {
-    transform: translateX(1.2px);
-  }
 }
 
 /* ---- Zib (LinkedIn) and the tinkerer (GitHub): above the link's arrow. */
@@ -335,15 +221,6 @@
   animation-delay: 0.12s;
 }
 
-@keyframes c-wiggle {
-  from {
-    transform: rotate(-8deg);
-  }
-  to {
-    transform: rotate(8deg);
-  }
-}
-
 /* ---- Bloop, on the theme toggle. */
 .critter--bloop {
   left: -8px;
@@ -429,24 +306,6 @@
   animation: c-spin 0.18s linear infinite alternate;
 }
 
-@keyframes c-bob {
-  from {
-    transform: translateY(-1.5px);
-  }
-  to {
-    transform: translateY(1.5px);
-  }
-}
-
-@keyframes c-spin {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(-1);
-  }
-}
-
 /* At the heading it led to. */
 .critter--wisp.is-visit {
   transition: none;
@@ -472,20 +331,6 @@
 
 .critter--ufo.is-on .c-ship {
   animation: c-bob 1.2s ease-in-out infinite alternate;
-}
-
-.critter.is-on .c-wave {
-  transform-origin: 0 100%;
-  animation: c-wave 0.4s ease-in-out infinite alternate;
-}
-
-@keyframes c-wave {
-  from {
-    transform: rotate(-25deg);
-  }
-  to {
-    transform: rotate(20deg);
-  }
 }
 
 /* ---- Eyes on stalks, over a tag's top edge. */
@@ -544,21 +389,6 @@
 
 .critter--archivist.is-on .c-stamp {
   animation: c-slam 520ms 120ms ease-in-out both;
-}
-
-@keyframes c-slam {
-  0% {
-    transform: none;
-  }
-  45% {
-    transform: translateY(-6px) rotate(-12deg);
-  }
-  70% {
-    transform: translateY(2px);
-  }
-  100% {
-    transform: none;
-  }
 }
 
 .critter--archivist .c-mark {
@@ -667,80 +497,4 @@
 
 .critter--lost.is-found .c-legs {
   animation: c-wiggle 0.12s linear infinite alternate;
-}
-
-@keyframes c-puzzle {
-  0%,
-  100% {
-    transform: rotate(180deg);
-  }
-  30% {
-    transform: rotate(165deg);
-  }
-  65% {
-    transform: rotate(196deg);
-  }
-}
-
-/* ---- Sunrise: warm light instead of cold, and wings instead of engines. */
-.critter--glorp.is-day .c-trail {
-  background: linear-gradient(90deg, rgba(246, 196, 83, 0.15), rgba(240, 138, 60, 0.85));
-  box-shadow: 0 0 6px rgba(246, 196, 83, 0.7);
-}
-
-/* Buzz bobs and buzzes rather than squishing. */
-.critter--glorp.is-day.is-on .c-jelly {
-  animation: c-bob 0.3s ease-in-out infinite alternate;
-}
-
-.critter.is-day.is-on .c-wing,
-.critter--wisp.is-day.is-on .c-prop {
-  animation: c-buzz 0.06s linear infinite alternate;
-}
-
-@keyframes c-buzz {
-  to {
-    transform: scaleY(0.35);
-  }
-}
-
-.critter--zib.is-day .c-card {
-  border-color: rgba(184, 95, 31, 0.35);
-  background: rgba(255, 250, 240, 0.96);
-  color: #5c3a24;
-  box-shadow: 0 2px 8px -4px rgba(92, 58, 36, 0.4);
-}
-
-.critter--wisp.is-day .c-beam {
-  background: linear-gradient(to left, rgba(246, 196, 83, 0.55), transparent);
-}
-
-.critter--ufo.is-day .c-ray {
-  opacity: 0.7;
-}
-
-.critter--archivist.is-day .c-mark {
-  border-color: #d9822b;
-  background: rgba(255, 248, 235, 0.88);
-  color: #b85f1f;
-}
-
-.critter--bloop .c-notes {
-  opacity: 0;
-}
-
-.critter-mote.is-day {
-  background: #fff3c4;
-  box-shadow:
-    0 0 6px 2px rgba(246, 196, 83, 0.9),
-    0 0 14px 4px rgba(240, 138, 60, 0.35);
-}
-
-/* Reduced motion: they appear and fade where they are; nothing loops. */
-@media (prefers-reduced-motion: reduce) {
-  .critter .c-art,
-  .critter.is-on .c-art,
-  .critter.is-on * {
-    animation: none !important;
-  }
 }

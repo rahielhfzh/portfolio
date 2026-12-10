@@ -24,7 +24,10 @@ const featured = projects.filter((p) => p.featured);
 
 const educationGroups = [
   { title: "Degree", items: education.degrees },
-  { title: "MSIB (Magang & Studi Independen Bersertifikat)", items: education.training },
+  {
+    title: "MSIB (Magang & Studi Independen Bersertifikat)",
+    items: education.training,
+  },
   { title: "Certifications", items: education.certifications },
   { title: "Leadership & Activities", items: education.leadership },
 ].filter((g) => g.items.length > 0);
@@ -165,7 +168,9 @@ const sections = [
           <span>{profile.email}</span>
           <button type="button" class="copy" data-copy={profile.email}>
             <span class="copy-label">Copy</span>
-            <span class="copy-done" aria-hidden="true">Copied ✓</span>
+            <span class="copy-done" aria-hidden="true">
+              Copied ✓
+            </span>
           </button>
         </p>
       </Section>

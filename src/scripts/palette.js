@@ -44,6 +44,7 @@ export function initPalette(palette, opts) {
 
   var open = function () {
     if (palette.open) return;
+
     opener = document.activeElement;
     input.value = "";
     filter();
@@ -96,6 +97,7 @@ export function initPalette(palette, opts) {
   });
 
   input.addEventListener("input", filter);
+
   input.addEventListener("keydown", function (ev) {
     if (ev.key === "ArrowDown") {
       ev.preventDefault();
