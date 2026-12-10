@@ -18,6 +18,14 @@
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Safari blocks typing in fields that inherit user-select: none. */
+  input {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   ::selection {
