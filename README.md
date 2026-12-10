@@ -43,6 +43,7 @@ Setiap file diawali komentar (baris berawalan `#`) yang menjelaskan semua field 
 | Kartu project dan tabel All Projects | `projects.yaml` | `featured: true` = kartu besar |
 | Tautan repository / demo / Play Store | `projects.yaml` | `links` → `repo`, `live`, `store` |
 | Skills | `skills.yaml` | `group`, `items` |
+| Skill pada Experience, Projects, Education | `experience.yaml`, `projects.yaml`, `education.yaml` | `tags`; namanya harus sama persis dengan `skills.yaml`, urutannya otomatis mengikuti `skills.yaml` |
 | Gelar | `education.yaml` | `degrees` |
 | MSIB dan program pelatihan | `education.yaml` | `training` |
 | **URL sertifikat** | `education.yaml` | `certificate` pada item yang bersangkutan |

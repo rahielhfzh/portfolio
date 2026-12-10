@@ -3,21 +3,54 @@
   madeAt: Benemica
   featured: true
   description: "This application enables employees to manage attendance, access payslips, and submit leave, overtime, or expense claims from their phone, with approvals routed to the right manager. I rebuilt it in Flutter for Android, iOS, and web, migrated from .NET MAUI, with facial-recognition attendance and Firebase push via AWS Lambda, S3, and DynamoDB."
-  tags: [Flutter, Dart, Cubit, Firebase, AWS Lambda, Amazon S3]
+  tags:
+    [
+      Dart,
+      Flutter,
+      Cubit,
+      Clean Architecture,
+      .NET MAUI,
+      Mobile App Development,
+      Amazon DynamoDB,
+      AWS Lambda,
+      Amazon S3,
+      Amazon Rekognition,
+      Firebase,
+      GitHub Actions,
+    ]
 
 - title: Resurvey ALDA
   year: 2026
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: "This application enables field resurvey agents to receive and act on visit assignments in real time, tracking new, in-progress, and completed tasks and uploading results directly from the field, supporting scalable visit management nationwide. I built it as a PHP web app and delivered it to mobile through a Flutter."
-  tags: [PHP, Flutter, Real-Time Assignment, Field Operations]
+  tags:
+    [
+      Dart,
+      PHP,
+      JavaScript,
+      Flutter,
+      Mobile App Development,
+      Web App Development,
+      SQL Server,
+    ]
 
 - title: Simulasi Angsuran Mobil Bekas
   year: 2026
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: "This application enables sales staff to generate a reliable used-car installment quote in seconds, verifying the chassis number through Rapindo before calculating loan, insurance, fiduciary, and other costs to one consistent standard. I built it as a PHP web app and delivered it to mobile through a Flutter."
-  tags: [PHP, JavaScript, Flutter, Rapindo Integration]
+  tags:
+    [
+      Dart,
+      PHP,
+      JavaScript,
+      Flutter,
+      Mobile App Development,
+      Web App Development,
+      SQL Server,
+      Financial Calculation Algorithms,
+    ]
   links:
     store: https://play.google.com/store/apps/details?id=id.co.suzukifinance.simulasi
 
@@ -26,28 +59,55 @@
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: "This system enables the Collections and Sales & Marketing divisions to receive installment, penalty, asset-recovery, PPD, and active-order reports automatically, without manual compilation. I built dynamic dashboards on each pipeline to give managers real-time oversight of their teams' performance across branches."
-  tags: [Outlook, Process Automation, Dashboards]
+  tags:
+    [
+      Python,
+      SQL Server,
+      Data Visualization,
+      Process Automation,
+      Microsoft Outlook,
+      Collection & Delinquency Management,
+      Sales & Marketing Digitalization,
+    ]
 
 - title: Automated WhatsApp Reporting
   year: 2025
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: "This system enables 1,300+ Collections field agents to receive geospatial task assignments and 200+ Sales & Marketing partners to receive dealer data automatically via WhatsApp, eliminating manual report compilation across both divisions. I built the automation pipelines powering both reporting channels."
-  tags: [WhatsApp, Process Automation, Geospatial Assignment]
+  tags:
+    [
+      Python,
+      SQL Server,
+      Process Automation,
+      WhatsApp,
+      Collection & Delinquency Management,
+      Sales & Marketing Digitalization,
+    ]
 
 - title: Mobile Collection Web Platform
   year: 2025
   madeAt: PT Suzuki Finance Indonesia
   featured: true
   description: "This platform enables collection administrators to monitor field activity nationwide through dynamic dashboards, while intelligent reassignment logic reallocates collection tasks automatically to optimize team workflows. I built the platform to strengthen operational oversight across every branch."
-  tags: [Web Platform, Dashboards, Reassignment Logic]
+  tags:
+    [
+      PHP,
+      JavaScript,
+      Web App Development,
+      SQL Server,
+      Data Visualization,
+      Process Automation,
+      Collection & Delinquency Management,
+    ]
 
 - title: MILOV
   year: 2024
   madeAt: PT Indonesia Satu Tujuh
   featured: true
   description: "This application enables millions of users to connect through video profiles, compatibility matching, and mutual-invite chat, built to reduce fake accounts and make first impressions genuine. I developed it with Clean Architecture and BLoC in Flutter, with real-time Firebase sync, input validation, and optimized runtime stability."
-  tags: [Flutter, BLoC, Clean Architecture, Firebase]
+  tags:
+    [Dart, Flutter, BLoC, Clean Architecture, Mobile App Development, Firebase]
   links:
     store: https://play.google.com/store/apps/details?id=com.aman.milov
 
@@ -56,7 +116,7 @@
   madeAt: PT Indonesia Satu Tujuh
   featured: true
   description: "This application enables users to display a chosen video on a friend's screen during incoming calls, alongside video alarms, personalized caller status, and a content marketplace for sharing videotones. I developed it with Dart Futures and Streams for adaptive behavior, and a REST layer on Dio with caching, retries, and fallback."
-  tags: [Flutter, Dart, Dio, REST API]
+  tags: [Dart, Flutter, Dio, Mobile App Development, REST API]
   links:
     store: https://play.google.com/store/apps/details?id=com.sbimv.mvicalls
 

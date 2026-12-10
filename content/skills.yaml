@@ -1,136 +1,96 @@
-- group: Business & Operations
-  items:
-    [
-      Asset Management Technologies,
-      Collection & Delinquency Management,
-      Computer Networking,
-      Finance Calculation Algorithms,
-      Financial IT Systems,
-      IT Infrastructure,
-      IT Operations,
-      Process Automation,
-      Sales & Marketing Digitalization,
-    ]
-
-- group: Cloud & DevOps
-  items:
-    [
-      Amazon Rekognition,
-      Amazon S3,
-      Amazon Web Services,
-      AWS Lambda,
-      CI/CD,
-      Cloud Applications,
-      Cloud Computing,
-      Cloud Functions,
-      Cloud Run,
-      Cloud SQL,
-      Cloud Storage,
-      DevOps,
-      Docker,
-      DynamoDB,
-      Git & GitHub,
-      GitHub Actions,
-      Google Cloud Platform,
-      Grafana,
-      Jenkins,
-      Kubernetes,
-      Prometheus,
-      Terraform,
-    ]
-
-- group: Data & Databases
-  items:
-    [
-      BigQuery,
-      Cloud Firestore,
-      Data Visualization,
-      Database Management System,
-      Firebase,
-      Microsoft Excel,
-      MySQL,
-      NoSQL,
-      Query Tuning,
-      SQL Server,
-      Stored Procedures,
-    ]
+- group: Programming Languages
+  items: [Dart, PHP, JavaScript, Python]
 
 - group: Mobile
   items:
     [
-      .NET MAUI,
-      BLoC,
-      Clean Architecture,
-      Cubit,
-      Dio,
       Flutter,
-      Mobile App Design,
+      BLoC,
+      Cubit,
+      Clean Architecture,
+      Dio,
+      .NET MAUI,
       Mobile App Development,
-      React Native,
-    ]
-
-- group: Other
-  items:
-    [
-      Artificial Intelligence,
-      Microsoft Office,
-      Project Management,
-      Software Development,
-    ]
-
-- group: Programming Languages
-  items:
-    [
-      C,
-      Dart,
-      Haskell,
-      Java,
-      JavaScript,
-      PHP,
-      Python,
-      Swift,
-      VB.NET,
-      Visual Basic,
     ]
 
 - group: Web & Backend
   items:
     [
-      Express.js,
-      Full-Stack Development,
-      JWT,
-      Microservices,
-      Node.js,
-      OAuth,
-      ReactJS,
-      REST APIs,
+      React,
       Redux,
-      Web Design,
-      Web Development,
+      Node.js,
+      Express.js,
+      REST API,
+      JWT,
+      OAuth,
+      Microservices,
+      Full-Stack Development,
+      Web App Development,
+    ]
+
+- group: Data & Databases
+  items:
+    [
+      SQL Server,
+      Cloud SQL,
+      Amazon DynamoDB,
+      BigQuery,
+      Stored Procedures,
+      Query Tuning,
+      Data Visualization,
+    ]
+
+- group: Cloud Platforms
+  items:
+    [
+      AWS,
+      AWS Lambda,
+      Amazon S3,
+      Amazon Rekognition,
+      Google Cloud,
+      Cloud Run,
+      Cloud Functions,
+      IAM,
+      Firebase,
+      Cloud Computing,
+    ]
+
+- group: DevOps
+  items:
+    [
+      Git,
+      GitHub,
+      CI/CD,
+      GitHub Actions,
+      Jenkins,
+      Cloud Build,
+      Docker,
+      Terraform,
+    ]
+
+- group: Automation & Productivity
+  items: [Process Automation, Microsoft Outlook, WhatsApp, Microsoft Excel]
+
+- group: Business & IT Operations
+  items:
+    [
+      Financial Calculation Algorithms,
+      Collection & Delinquency Management,
+      Sales & Marketing Digitalization,
+      Asset Management Technologies,
+      IT Operations,
+      IT Infrastructure,
+      Project Management,
     ]
 
 - group: Soft Skills
   style: muted
   items:
     [
-      Adaptability,
-      Analytical Thinking,
-      Attention to Detail,
-      Collaboration,
-      Cross-Functional Coordination,
-      Goal Orientation,
-      Logistics Management,
-      Negotiation,
-      Organizational Development,
-      Organizational Leadership,
       Problem Solving,
-      Public Speaking,
-      Relationship Management,
-      Stakeholder Management,
+      Analytical Thinking,
+      Cross-Functional Coordination,
       Strategic Planning,
-      Team Building,
-      Team Coordination,
+      Stakeholder Management,
       Team Management,
-      Team Organization,
-      Time Management,
     ]

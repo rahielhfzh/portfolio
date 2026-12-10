@@ -22,7 +22,15 @@
       rgba(43, 106, 91, 0.08),
       rgba(142, 195, 181, 0.1)
     );
-    --spot: light-dark(rgba(255, 178, 96, 0.17), rgba(176, 204, 255, 0.11));
+    --glass: light-dark(rgba(255, 251, 245, 0.25), rgba(18, 25, 33, 0.25));
+    --glass-line: light-dark(
+      rgba(255, 255, 255, 0.85),
+      rgba(190, 212, 240, 0.16)
+    );
+    --glass-shadow: light-dark(rgba(112, 72, 34, 0.28), rgba(0, 0, 0, 0.6));
+    --glass-blur: blur(28px) saturate(1.3);
+    --tag-line: light-dark(rgba(18, 23, 24, 0.3), rgba(214, 226, 240, 0.28));
+    --tag-fill: light-dark(rgba(255, 255, 255, 0.4), rgba(214, 226, 240, 0.05));
     --halo: light-dark(rgba(255, 178, 96, 0.3), rgba(142, 195, 181, 0.3));
     --press: light-dark(rgba(255, 210, 150, 0.6), rgba(220, 240, 255, 0.55));
     --night: 0;

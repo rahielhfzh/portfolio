@@ -237,45 +237,6 @@
   window.addEventListener("resize", remeasure);
   remeasure();
 
-  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    var frame = 0;
-    var last = null;
-
-    var spot = function (target, ev) {
-      var r = target.getBoundingClientRect();
-      target.style.setProperty("--mx", ev.clientX - r.left + "px");
-      target.style.setProperty("--my", ev.clientY - r.top + "px");
-    };
-
-    document.addEventListener(
-      "pointermove",
-      function (ev) {
-        var target =
-          ev.target.closest &&
-          ev.target.closest(".entry, .skill, .cert-teaser, .cert-frame");
-        if (!target) {
-          last = null;
-          return;
-        }
-
-        // Placed at once, so the light does not slide over from the last card.
-        if (target !== last) {
-          last = target;
-          spot(target, ev);
-          return;
-        }
-
-        if (frame) return;
-
-        frame = window.requestAnimationFrame(function () {
-          frame = 0;
-          spot(target, ev);
-        });
-      },
-      { passive: true },
-    );
-  }
-
   var techBar = document.querySelector(".tech-bar");
   var techText = techBar && techBar.querySelector(".tech-bar-text");
   var toast = document.querySelector(".toast");

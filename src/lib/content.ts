@@ -15,6 +15,19 @@ const list = <T extends z.ZodTypeAny>(item: T) =>
     .nullish()
     .transform((v) => v ?? []);
 
+const tags = list(text)
+  .superRefine((names, ctx) => {
+    names.forEach((name, i) => {
+      if (!skillNames.includes(name))
+        ctx.addIssue(`"${name}" tidak ada di content/skills.yaml`);
+      else if (names.indexOf(name) !== i)
+        ctx.addIssue(`"${name}" ditulis lebih dari sekali`);
+    });
+  })
+  .transform((names) =>
+    names.toSorted((a, b) => skillNames.indexOf(a) - skillNames.indexOf(b)),
+  );
+
 const profileSchema = z.strictObject({
   name: text,
   headline: text,
@@ -34,7 +47,7 @@ const experienceSchema = z.array(
     period: text,
     description: text.optional(),
     highlights: list(text),
-    tags: list(text),
+    tags,
   }),
 );
 
@@ -45,7 +58,7 @@ const projectSchema = z
     madeAt: text,
     featured: z.boolean().default(false),
     description: text.optional(),
-    tags: list(text),
+    tags,
     links: z
       .strictObject({
         live: url.optional(),
@@ -75,7 +88,7 @@ const educationItem = z.strictObject({
   description: text.optional(),
   certificate: url.optional(),
   highlights: list(text),
-  tags: list(text),
+  tags,
 });
 
 const educationSchema = z.strictObject({
@@ -114,6 +127,10 @@ function load<T extends z.ZodTypeAny>(
   throw new Error(`Isian tidak valid di content/${file}:\n${issues}`);
 }
 
+// Loaded before the entries: their tags are checked and sorted against it.
+export const skills = load("skills.yaml", skillsSchema, skillsRaw);
+const skillNames = skills.flatMap((g) => g.items);
+
 export const profile = load("profile.yaml", profileSchema, profileRaw);
 
 export const experience = load(
@@ -127,7 +144,6 @@ export const projects = z
   .parse(projectsRaw)
   .map((p, i) => load(`projects.yaml (project ke-${i + 1})`, projectSchema, p));
 
-export const skills = load("skills.yaml", skillsSchema, skillsRaw);
 export const education = load("education.yaml", educationSchema, educationRaw);
 
 export const certificates = load(

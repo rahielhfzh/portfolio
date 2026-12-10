@@ -57,7 +57,13 @@
     line-height: 24px;
   }
 
+  /* Clips the separator of the first skill on each row. */
   .skill dd {
+    --gap: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--gap);
+    overflow-x: clip;
     margin: 0;
     font-size: 15px;
     line-height: 24px;
@@ -68,9 +74,16 @@
     color: var(--muted);
   }
 
-  .skill dd span:not(:last-child)::after {
+  .skill dd span {
+    position: relative;
+  }
+
+  .skill dd span::before {
     content: "·";
-    margin-left: 0.5em;
+    position: absolute;
+    right: 100%;
+    width: var(--gap);
+    text-align: center;
     color: var(--muted);
   }
 

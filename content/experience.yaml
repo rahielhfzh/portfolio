@@ -10,7 +10,7 @@
     - >-
       Delivered MFA login, dashboard, encrypted payslips, leave, overtime, claims, out of office, shift schedules, and supervisor approvals.
     - >-
-      Built geolocated attendance with face registration, face recognition, and offline caching, backed by AWS S3, Rekognition, and DynamoDB.
+      Built geolocated attendance with face registration, face recognition, and offline caching, backed by Amazon S3, Rekognition, and DynamoDB.
     - >-
       Integrated Firebase Cloud Messaging with topic subscriptions, approval alerts sent via AWS Lambda, and a retry queue for pending pushes.
     - >-
@@ -19,14 +19,19 @@
       Set up SIT and production flavors, GitHub Actions CI, EN/ID localization generated from MAUI resources, and 140+ automated test files.
   tags:
     [
-      Flutter,
       Dart,
-      Clean Architecture,
+      Flutter,
       Cubit,
-      Firebase,
+      Clean Architecture,
+      .NET MAUI,
+      Mobile App Development,
+      Amazon DynamoDB,
       AWS Lambda,
       Amazon S3,
       Amazon Rekognition,
+      Firebase,
+      Git,
+      GitHub,
       GitHub Actions,
     ]
 
@@ -56,14 +61,16 @@
   tags:
     [
       PHP,
-      Flutter,
       JavaScript,
+      Python,
+      Flutter,
+      Mobile App Development,
+      Web App Development,
       SQL Server,
+      Stored Procedures,
+      Query Tuning,
+      Data Visualization,
       Process Automation,
-      Rapindo Integration,
-      Outlook,
-      WhatsApp,
-      Dashboards,
     ]
 
 - role: Mobile Developer
@@ -81,4 +88,14 @@
       Implemented real-time Firebase sync in *MILOV* with instant content updates, input validation, and bidirectional state management.
     - >-
       Optimized *MILOV* runtime stability with null safety, error-handling layers, structured logging, and analytics for faster issue resolution.
-  tags: [Flutter, Dart, BLoC, Clean Architecture, Dio, REST API, Firebase]
+  tags:
+    [
+      Dart,
+      Flutter,
+      BLoC,
+      Clean Architecture,
+      Dio,
+      Mobile App Development,
+      REST API,
+      Firebase,
+    ]

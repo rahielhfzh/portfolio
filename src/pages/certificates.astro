@@ -255,27 +255,6 @@ const startsRow = (i: number) => i > 0 && isPortrait(i) !== isPortrait(i - 1);
         box-shadow 400ms var(--ease);
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .cert-frame::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        background: radial-gradient(
-          320px circle at var(--mx, 50%) var(--my, 50%),
-          var(--spot),
-          transparent 70%
-        );
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 300ms var(--ease);
-      }
-
-      .cert-link:hover .cert-frame::after {
-        opacity: 1;
-      }
-    }
-
     .cert-frame :global(img) {
       display: block;
       width: 100%;

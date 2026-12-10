@@ -2,7 +2,6 @@
   @media (min-width: 1024px) and (hover: hover) {
     .entry::before,
     .skill::before {
-      --oy: calc(var(--pt) - 16px);
       content: "";
       position: absolute;
       z-index: -1;
@@ -10,15 +9,10 @@
       bottom: calc(var(--pb) - 16px);
       left: -24px;
       right: -24px;
-      border-radius: 8px;
-      background:
-        radial-gradient(
-          320px circle at calc(var(--mx, 50%) + 24px)
-            calc(var(--my, 50%) - var(--oy)),
-          var(--spot),
-          transparent 70%
-        ),
-        color-mix(in srgb, var(--accent-wash) 35%, transparent);
+      border: 1px solid var(--glass-line);
+      border-radius: 12px;
+      background: var(--glass);
+      box-shadow: 0 16px 40px -28px var(--glass-shadow);
       opacity: 0;
       transition:
         opacity 300ms var(--ease),
@@ -32,21 +26,28 @@
       transition-duration: 300ms, 80ms, 300ms;
     }
 
+    /* Reaches 1px past the row, to cover the divider on both sides. */
     .skill::before {
-      --pt: 20px;
-      --pb: 20px;
+      --pt: 15px;
+      --pb: 15px;
     }
 
     html:not([data-tech]) .entries:has(> .entry:hover) > .entry:not(:hover),
     html:not([data-tech]) .skills:has(> .skill:hover) > .skill:not(:hover) {
-      opacity: 0.6;
+      opacity: 0.7;
+    }
+
+    /* A card below full opacity cannot blur the sky, so it must not fade in. */
+    .entry:hover,
+    .skill:hover {
+      transition-duration: 0s;
     }
 
     /* Frosts the sky behind, so the text reads on a calmer ground. */
     .entry:is(:hover, :has(:focus-visible))::before,
     .skill:is(:hover, :has(:focus-visible))::before {
       opacity: 1;
-      backdrop-filter: blur(6px);
+      backdrop-filter: var(--glass-blur);
     }
   }
 
@@ -60,8 +61,10 @@
       bottom: calc(var(--pb) - 12px);
       left: -12px;
       right: -12px;
-      border-radius: 8px;
-      background: var(--accent-wash);
+      border: 1px solid var(--glass-line);
+      border-radius: 12px;
+      background: var(--glass);
+      box-shadow: 0 16px 40px -28px var(--glass-shadow);
       opacity: 0;
       transition:
         opacity 300ms var(--ease),
@@ -69,8 +72,8 @@
     }
 
     .skill::before {
-      --pt: 20px;
-      --pb: 20px;
+      --pt: 11px;
+      --pb: 11px;
     }
 
     .entry.is-reading::before,
@@ -79,7 +82,7 @@
     }
 
     :is(.entry, .skill):is(.is-reading, .is-pressed)::before {
-      backdrop-filter: blur(6px);
+      backdrop-filter: var(--glass-blur);
     }
 
     .entry.is-pressed::before,

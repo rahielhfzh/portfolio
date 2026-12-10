@@ -18,8 +18,21 @@ training:
       - >-
         Decomposed a monolith into modular microservices for independent deployments, stronger fault isolation, and simpler maintenance.
       - >-
-        Optimized React.js and Redux frontends for efficient state management and component reusability, minimizing unnecessary re-renders.
-    tags: [Node.js, Express.js, Jenkins, Docker, JWT, OAuth, React.js, Redux]
+        Optimized React and Redux frontends for efficient state management and component reusability, minimizing unnecessary re-renders.
+    tags:
+      [
+        React,
+        Redux,
+        Node.js,
+        Express.js,
+        JWT,
+        OAuth,
+        Microservices,
+        Full-Stack Development,
+        CI/CD,
+        Jenkins,
+        Docker,
+      ]
 
   - title: Cloud Computing
     organization: Bangkit Academy
@@ -38,15 +51,19 @@ training:
         Secured microservices with Cloud Endpoints and IAM policies, enforcing granular role-based access control and rate limiting across APIs.
     tags:
       [
-        AWS,
-        Terraform,
-        Cloud Build,
-        GitHub Actions,
-        Cloud Functions,
-        Cloud Run,
-        BigQuery,
+        Microservices,
         Cloud SQL,
+        BigQuery,
+        AWS,
+        Google Cloud,
+        Cloud Run,
+        Cloud Functions,
         IAM,
+        Cloud Computing,
+        CI/CD,
+        GitHub Actions,
+        Cloud Build,
+        Terraform,
       ]
 
 certifications: []
