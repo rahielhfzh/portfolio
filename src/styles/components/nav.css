@@ -138,8 +138,10 @@
       position: sticky;
       top: 0;
       z-index: 10;
-      background: color-mix(in srgb, var(--bg) 92%, transparent);
-      backdrop-filter: blur(12px);
+      /* Nearly solid instead of blurred: the sky moves under it all the time,
+         and a blur would be worked out again on every frame. */
+      background: color-mix(in srgb, var(--bg) 98%, transparent);
+      overflow-x: clip;
       border-bottom: 1px solid var(--line);
       --page: 0;
     }
@@ -202,12 +204,15 @@
       position: absolute;
       z-index: 1;
       bottom: -1px;
-      left: calc(var(--page) * 100%);
-      width: 10px;
+      left: -5px;
+      width: 100%;
       height: 10px;
-      margin: 0 0 -4.5px -5px;
-      background: var(--trail-head);
-      mask: var(--trail-mask) center / contain no-repeat;
+      margin: 0 0 -4.5px;
+      background: var(--trail-head) left / 10px 100% no-repeat;
+      mask: var(--trail-mask) left / 10px 100% no-repeat;
+      /* As wide as the bar, so 100% of itself is the whole way: moving it
+         needs no layout. */
+      transform: translateX(calc(var(--page) * 100%));
       opacity: calc(min(var(--page) * 25, 1) * min((1 - var(--page)) * 25, 1));
       pointer-events: none;
     }

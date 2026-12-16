@@ -33,11 +33,13 @@
     opacity: 1;
   }
 
-  /* --sky-late (0..1) is set by the sky loop. */
+  /* Its opacity (0..1) is set by the sky loop; on a layer of its own, so a
+     scroll only blends it and never repaints the gradient. */
   .sky-late {
     position: absolute;
     inset: 0;
-    opacity: var(--sky-late, 0);
+    opacity: 0;
+    will-change: opacity;
   }
 
   .sky--sunrise .sky-late {

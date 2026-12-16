@@ -1,96 +1,100 @@
 - group: Programming Languages
-  items: [Dart, PHP, JavaScript, Python]
+  items: [Dart, JavaScript, PHP, Python]
 
 - group: Mobile
   items:
     [
-      Flutter,
-      BLoC,
-      Cubit,
-      Clean Architecture,
-      Dio,
       .NET MAUI,
+      BLoC,
+      Clean Architecture,
+      Cubit,
+      Dio,
+      Flutter,
       Mobile App Development,
     ]
 
 - group: Web & Backend
   items:
     [
+      Express.js,
+      Full-Stack Development,
+      JWT,
+      Microservices,
+      Node.js,
+      OAuth,
+      Postman,
       React,
       Redux,
-      Node.js,
-      Express.js,
       REST API,
-      JWT,
-      OAuth,
-      Microservices,
-      Full-Stack Development,
       Web App Development,
     ]
 
 - group: Data & Databases
   items:
     [
-      SQL Server,
       Cloud SQL,
-      DynamoDB,
-      BigQuery,
-      Stored Procedures,
-      Query Tuning,
+      Data Optimization,
       Data Visualization,
+      DynamoDB,
+      SQL Server,
+      SQL Server Agent Jobs,
+      Stored Procedures,
+      T-SQL,
+      Transaction Management,
+      Views,
     ]
 
 - group: Cloud Platforms
   items:
     [
+      Amazon Rekognition,
+      Amazon S3,
       AWS,
       AWS Lambda,
-      Amazon S3,
-      Amazon Rekognition,
-      Google Cloud,
-      Cloud Run,
-      Cloud Functions,
-      IAM,
-      Firebase,
       Cloud Computing,
+      Cloud Functions,
+      Cloud Run,
+      Firebase,
+      Google Cloud,
+      IAM,
     ]
 
 - group: DevOps
   items:
     [
-      Git,
-      GitHub,
       CI/CD,
-      GitHub Actions,
-      Jenkins,
       Cloud Build,
       Docker,
+      Git,
+      GitHub,
+      GitHub Actions,
+      Jenkins,
       Terraform,
     ]
 
 - group: Automation & Productivity
-  items: [Process Automation, Microsoft Outlook, WhatsApp, Microsoft Excel]
+  items: [Microsoft Excel, Microsoft Outlook, Process Automation, WhatsApp]
 
 - group: Business & IT Operations
   items:
     [
-      Financial Calculation Algorithms,
+      Asset Management Digitalization,
       Collection & Delinquency Management,
-      Sales & Marketing Digitalization,
-      Asset Management Technologies,
-      IT Operations,
+      Financial Calculations,
       IT Infrastructure,
+      IT Operations,
       Project Management,
+      Sales & Marketing Digitalization,
     ]
 
 - group: Soft Skills
   style: muted
   items:
     [
-      Problem Solving,
       Analytical Thinking,
       Cross-Functional Coordination,
-      Strategic Planning,
+      Problem Solving,
       Stakeholder Management,
+      Strategic Planning,
       Team Management,
     ]

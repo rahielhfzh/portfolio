@@ -7,6 +7,11 @@ import skillsRaw from "../../content/skills.yaml";
 import { z } from "zod";
 
 const text = z.string().trim().min(1);
+
+// Skills read in alphabetical order wherever they appear: the Skills
+// section and the tags on every entry. Case and accents are ignored.
+const byName = new Intl.Collator("en", { sensitivity: "base", numeric: true })
+  .compare;
 const url = z.url("harus berupa URL lengkap, diawali https://");
 
 const list = <T extends z.ZodTypeAny>(item: T) =>
@@ -24,9 +29,7 @@ const tags = list(text)
         ctx.addIssue(`"${name}" ditulis lebih dari sekali`);
     });
   })
-  .transform((names) =>
-    names.toSorted((a, b) => skillNames.indexOf(a) - skillNames.indexOf(b)),
-  );
+  .transform((names) => names.toSorted(byName));
 
 const profileSchema = z.strictObject({
   name: text,
@@ -76,7 +79,10 @@ const projectSchema = z
 const skillsSchema = z.array(
   z.strictObject({
     group: text,
-    items: z.array(z.coerce.string()).min(1),
+    items: z
+      .array(z.coerce.string())
+      .min(1)
+      .transform((items) => items.toSorted(byName)),
     style: z.enum(["muted"]).optional(),
   }),
 );
@@ -127,7 +133,7 @@ function load<T extends z.ZodTypeAny>(
   throw new Error(`Isian tidak valid di content/${file}:\n${issues}`);
 }
 
-// Loaded before the entries: their tags are checked and sorted against it.
+// Loaded before the entries: their tags are checked against it.
 export const skills = load("skills.yaml", skillsSchema, skillsRaw);
 const skillNames = skills.flatMap((g) => g.items);
 

@@ -7,7 +7,9 @@ import {
   drawAt,
   decay,
   createFx,
-  clipGlow,
+  createStage,
+  free,
+  freeze,
   norm,
   glow,
   easeOut,
@@ -20,16 +22,21 @@ import {
   mix,
   noise,
   paintRim,
+  paintRings,
+  paintStreak,
   rng,
   smooth,
   sprite,
   store,
   streak,
   texture,
-  orcaShape,
   dragonBody,
   dragonLeg,
   paintLeg,
+  haloStroke,
+  spineBox,
+  strokeHair,
+  strokeScales,
   strokeStrand,
   dragonHeadPaths,
   strand,
@@ -56,6 +63,7 @@ const TEAL = "142,195,181";
 // Radius (in R) and seconds per turn.
 const RING_K = [1.75, 2.6, 3.7];
 const RING_P = [8, 9, 10];
+const RING_C = ["rgb(207,224,255)", "rgb(142,195,181)", "rgb(207,224,255)"];
 
 // AURORA: colour, height above the limb, phase; SPIRES: offset, height, lean.
 const AURORA = [
@@ -91,7 +99,7 @@ function auroraFade(rgb) {
     grad.addColorStop(1, `rgba(${rgb},0)`);
     g.fillStyle = grad;
     g.fillRect(0, 0, 4, 128);
-    auroraFades[rgb] = c;
+    auroraFades[rgb] = freeze(c);
   }
   return auroraFades[rgb];
 }
@@ -117,9 +125,13 @@ function tri(g, color, x0, y0, x1, y1, x2, y2) {
 // Path helpers write their point here, so asking for one allocates nothing.
 const AT = new Float64Array(2);
 
-// How much of the core is dissolved, so text over it stays readable.
-const CORE_VEIL = 0.55;
+// Share of each picture that shows, so the text over it stays readable: the
+// wanderers, the star's core and the star field.
+const SHOW = 0.16;
+const CORE_SHOW = 0.45;
+const STARS_SHOW = 0.45;
 
+const SPROUT_C = ["#8ec3b5", "#a79be6", "#cfe0ff", "#f6cfa6"];
 const HAIR = ["rgba(167,155,230,0.9)", "rgba(142,195,181,0.85)"];
 const MINT = "#8ec3b5";
 
@@ -240,8 +252,25 @@ export function createScene(view, onAsset) {
     ),
   );
 
-  // Composed in painter's order on their own canvases, then laid as one image.
-  const scratch = [makeCanvas(2, 2), makeCanvas(2, 2)];
+  const stage = createStage();
+  const cell = {
+    haze: stage.cell(true),
+    aurora: stage.cell(true),
+    flora: stage.cell(true),
+    dragon: stage.cell(),
+    flock: stage.cell(),
+    plane: stage.cell(),
+    comet: stage.cell(),
+    cygnus: stage.cell(),
+    beacon: stage.cell(),
+    fox: stage.cell(),
+  };
+
+  const frost = paintStreak("190,215,255");
+  const frostCore = paintStreak("235,242,255");
+  const meteorArt = paintStreak(IVORY);
+  const spireArt = paintSpires();
+  const sproutArt = SPROUT_C.map(paintSprout);
 
   let v = view;
   let u = 1;
@@ -252,7 +281,9 @@ export function createScene(view, onAsset) {
   let sprouts = [];
   let crystals = [];
   let limb = null;
-  let sunNow = { x: 0, y: 0, R: 60 };
+  const sunNow = { x: 0, y: 0, R: 60 };
+  let core = null;
+  let rings = [];
 
   // State for the email button only; the rest is a pure function of the clock.
   let lastT = null;
@@ -260,6 +291,8 @@ export function createScene(view, onAsset) {
 
   function resize(next) {
     v = next;
+    drop();
+    stage.stale();
 
     // Tablets sit between phones and desktops.
     u = v.desk ? 1 : v.W >= 640 ? 0.82 : 0.64;
@@ -333,7 +366,7 @@ export function createScene(view, onAsset) {
       d: 4 + r() * 26,
       h: 6 + r() * 8,
       r: 1.6 + r() * 1.2,
-      c: ["#8ec3b5", "#a79be6", "#cfe0ff", "#f6cfa6"][(r() * 4) | 0],
+      c: (r() * 4) | 0,
       p: r() * 10,
     }));
 
@@ -344,6 +377,34 @@ export function createScene(view, onAsset) {
       p: r() * 10,
     }));
     limb = paintLimb();
+    sunNow.R = v.desk ? clamp(v.H * 0.09, 58, 92) : clamp(v.W * 0.13, 44, 76);
+    core = paintCore(sunNow.R);
+    rings = paintRings(
+      RING_K.map((k, i) => ({
+        r: sunNow.R * k,
+        dir: i === 1 ? -1 : 1,
+        lineA: 0.5 - i * 0.12,
+        beadA: 0.9 - i * 0.15,
+        color: RING_C[i],
+      })),
+      "rgb(236,233,226)",
+      v.dpr,
+    );
+  }
+
+  // Halos and disc never change: one picture instead of three.
+  function paintCore(R) {
+    const half = R * 3.5;
+    const c = makeCanvas(half * 2 * v.dpr, half * 2 * v.dpr);
+    const g = c.getContext("2d");
+    g.scale(v.dpr, v.dpr);
+    g.globalAlpha = 0.35;
+    drawAt(g, coldHalo, half, half, R * 7);
+    g.globalAlpha = 0.45;
+    drawAt(g, iceHalo, half, half, R * 3.6);
+    g.globalAlpha = 0.62;
+    drawAt(g, disc, half, half, R * 2.14);
+    return freeze(c);
   }
 
   function paintStars(r, { n, size, a }) {
@@ -360,20 +421,13 @@ export function createScene(view, onAsset) {
             ? "rgb(176,200,240)"
             : "rgb(250,214,176)";
 
-      g.globalAlpha = mix(a[0], a[1], r());
+      g.globalAlpha = mix(a[0], a[1], r()) * STARS_SHOW;
       g.beginPath();
       g.arc(r() * v.W, r() * v.H, mix(size[0], size[1], r()), 0, TAU);
       g.fill();
     }
 
-    // Dimmed once, so the column gap is no brighter than the columns.
-    if (v.veil) {
-      g.globalAlpha = 0.55;
-      g.globalCompositeOperation = "destination-out";
-      g.drawImage(v.veil, 0, 0, v.W, v.H);
-    }
-
-    return c;
+    return freeze(c);
   }
 
   function paintLimb() {
@@ -419,33 +473,11 @@ export function createScene(view, onAsset) {
       g.fillRect(x, y, 2, 1.4);
     }
 
-    return c;
+    return freeze(c);
   }
 
   const sy = (wy, f) => (wy - f.cam) * v.H + (1 - f.enter) * v.H * 0.12;
   const seen = (y, r) => y > -r && y < v.H + r;
-
-  function offscreen(g, i, x0, y0, w, h, paint) {
-    const c = scratch[i];
-    const d = v.dpr;
-    const cw = Math.ceil(w * d);
-    const ch = Math.ceil(h * d);
-    if (cw < 1 || ch < 1) return;
-
-    if (c.width < cw || c.height < ch) {
-      c.width = Math.max(c.width, cw);
-      c.height = Math.max(c.height, ch);
-    }
-
-    const s = c.getContext("2d");
-    s.setTransform(1, 0, 0, 1, 0, 0);
-    s.globalAlpha = 1;
-    s.globalCompositeOperation = "source-over";
-    s.clearRect(0, 0, cw, ch);
-    s.setTransform(d, 0, 0, d, -x0 * d, -y0 * d);
-    paint(s);
-    g.drawImage(c, 0, 0, cw, ch, x0, y0, w, h);
-  }
 
   function drawStars(g, f) {
     g.globalAlpha = f.enter;
@@ -570,7 +602,6 @@ export function createScene(view, onAsset) {
   }
 
   function sunPos(f) {
-    const R = v.desk ? clamp(v.H * 0.09, 58, 92) : clamp(v.W * 0.13, 44, 76);
     const x = v.gapX - f.px * 6;
 
     const y =
@@ -580,70 +611,18 @@ export function createScene(view, onAsset) {
 
     sunNow.x = x;
     sunNow.y = y;
-    sunNow.R = R;
   }
 
-  function drawStar(g, f) {
-    const { x, y, R } = sunNow;
+  // Beams and halo: soft, so they are painted at half the resolution.
+  function drawBeams(g, f) {
+    const { x, y } = sunNow;
     const cold = 1 - smooth(0, 0.8, f.s);
     const big = Math.max(v.W, v.H);
+    g.globalAlpha = f.enter * (0.25 + 0.4 * cold);
+    drawAt(g, coldHalo, x, y, big * 1.1, big * 0.75);
+    g.globalAlpha = f.enter * 0.2;
+    drawAt(g, spikes, x, y, big * 0.6, big * 0.6, -f.t * 0.08 + 0.2);
 
-    // Painted apart, so text stays readable and the glow shows no edge.
-    const reach = R * 3.8;
-    const x0 = Math.max(0, Math.floor(x - reach));
-    const y0 = Math.max(0, Math.floor(y - reach));
-    const x1 = Math.min(v.W, Math.ceil(x + reach));
-    const y1 = Math.min(v.H, Math.ceil(y + reach));
-
-    g.globalAlpha = 1;
-    offscreen(g, 0, x0, y0, x1 - x0, y1 - y0, (s) => {
-      s.globalAlpha = f.enter * 0.35;
-      drawAt(s, coldHalo, x, y, R * 7);
-      s.globalAlpha = f.enter * 0.45;
-      drawAt(s, iceHalo, x, y, R * 3.6);
-
-      for (let i = 0; i < 3; i++) {
-        const k = RING_K[i];
-        const rr = R * k * (1 + Math.sin((f.t / 9) * TAU - i * 0.9) * 0.02);
-        const dir = i === 1 ? -1 : 1;
-        const a = (dir * TAU * f.t) / RING_P[i] + i * 2.2;
-        const col = i === 1 ? "rgb(142,195,181)" : "rgb(207,224,255)";
-
-        s.lineWidth = 1;
-        s.globalAlpha = f.enter * (0.5 - i * 0.12);
-        s.strokeStyle = "rgb(236,233,226)";
-        s.beginPath();
-        s.arc(x, y, rr, 0, TAU);
-        s.stroke();
-        s.lineWidth = 2;
-        for (let j = 0; j < 6; j++) {
-          const a0 = a - dir * (j + 1) * 0.07;
-          const a1 = a - dir * j * 0.07;
-          s.globalAlpha = f.enter * 0.55 * (1 - j / 6);
-          s.strokeStyle = col;
-          s.beginPath();
-          s.arc(x, y, rr, Math.min(a0, a1), Math.max(a0, a1));
-          s.stroke();
-        }
-
-        s.globalAlpha = f.enter * (0.9 - i * 0.15);
-        s.fillStyle = col;
-        s.beginPath();
-        s.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 2.6, 0, TAU);
-        s.fill();
-      }
-
-      s.globalAlpha = f.enter * 0.62;
-      drawAt(s, disc, x, y, R * 2.14);
-
-      // Dimmed evenly, so the glow fades out round, not in straight lines.
-      s.globalCompositeOperation = "destination-out";
-      s.globalAlpha = CORE_VEIL;
-      s.fillStyle = "#000";
-      s.fillRect(0, 0, v.W, v.H);
-    });
-
-    // Spikes span the screen, so they are kept dim instead of veiled.
     const flare = star.kick;
     g.globalAlpha = flare
       ? Math.min(1, f.enter * 0.3 * (1 + 1.2 * flare))
@@ -657,11 +636,26 @@ export function createScene(view, onAsset) {
       big * 0.8 * (1 + 0.15 * flare),
       f.t * 0.06,
     );
+  }
 
-    g.globalAlpha = f.enter * 0.2;
-    drawAt(g, spikes, x, y, big * 0.6, big * 0.6, -f.t * 0.08 + 0.2);
-    g.globalAlpha = f.enter * (0.25 + 0.4 * cold);
-    drawAt(g, coldHalo, x, y, big * 1.1, big * 0.75);
+  function drawStar(g, f) {
+    const { x, y, R } = sunNow;
+    if (!seen(y, R * 4)) return;
+
+    g.globalAlpha = f.enter * CORE_SHOW;
+    drawAt(g, core, x, y, R * 7);
+    for (let i = 0; i < rings.length; i++) {
+      const dir = i === 1 ? -1 : 1;
+      drawAt(
+        g,
+        rings[i].img,
+        x,
+        y,
+        rings[i].size * (1 + Math.sin((f.t / 9) * TAU - i * 0.9) * 0.02),
+        undefined,
+        (dir * TAU * f.t) / RING_P[i] + i * 2.2,
+      );
+    }
     g.globalAlpha = 1;
   }
 
@@ -674,8 +668,9 @@ export function createScene(view, onAsset) {
 
   // Reused every frame.
   const spine = [];
+  const box = [0, 0, 0, 0];
 
-  function drawDragon(g, f) {
+  function drawDragon(f) {
     const zk = u * 1.5;
     const y = sy(0.95, f);
     const Ay = v.H * 0.12;
@@ -726,15 +721,46 @@ export function createScene(view, onAsset) {
     const R = 20 * zk;
     spine.t = f.t;
     const d = dragonBody(spine, R);
-    const hp = dragonHeadPaths();
     const h = spine[0];
     const hs = h.side >= 0 ? Math.max(0.3, h.side) : Math.min(-0.3, h.side);
-    const jaw = 0.06 + 0.06 * breathe(f.t, 3);
 
     const hx = h.x + h.tx * R * 0.25;
     const hy = h.y + h.ty * R * 0.25;
     dragonGaze(dm, f, hx, hy, h.ang, 220 * u);
     const hang = h.ang + dm.gaze;
+
+    dragonAt(T + 0.35, cx, cy, Ax, Ay);
+    const ex = AT[0];
+    const ey = AT[1];
+    spineBox(box, spine, 92 * zk);
+    stage.lay(
+      v,
+      cell.dragon,
+      Math.min(box[0], ex - 36 * zk),
+      Math.min(box[1], ey - 36 * zk),
+      Math.max(box[2], ex + 36 * zk),
+      Math.max(box[3], ey + 36 * zk),
+      SHOW,
+      (g) => paintDragon(g, f, d, hx, hy, hang, hs, ex, ey, zk),
+    );
+
+    // Read by taps and the breath.
+    dm.seen = true;
+    dm.hx = hx;
+    dm.hy = hy;
+    dm.dx = Math.cos(hang);
+    dm.dy = Math.sin(hang);
+    dm.mx = hx + dm.dx * 33 * zk * 1.95;
+    dm.my = hy + dm.dy * 33 * zk * 1.95;
+    if (dm.breath > 0 && !f.calm) breathOut(f, zk);
+    else breathAcc = 0;
+  }
+
+  function paintDragon(g, f, d, hx, hy, hang, hs, ex, ey, zk) {
+    const N = spine.length;
+    const R = 20 * zk;
+    const hp = dragonHeadPaths();
+    const jaw = 0.06 + 0.06 * breathe(f.t, 3);
 
     // Head frame: x along the heading, y rolled with the body.
     const inHead = () => {
@@ -746,9 +772,6 @@ export function createScene(view, onAsset) {
 
     const leg0 = dragonLeg(d.legs[0], R * 1.45, f.t);
     const leg1 = dragonLeg(d.legs[1], R * 1.45, f.t);
-    dragonAt(T + 0.35, cx, cy, Ax, Ay);
-    const ex = AT[0];
-    const ey = AT[1];
     const pulse = breathe(f.t, 2);
     const a = 0.66 * f.enter;
 
@@ -790,21 +813,14 @@ export function createScene(view, onAsset) {
     }
     g.restore();
 
-    for (let i = 0; i < d.mane.length + d.tailFan.length; i++) {
-      const tail = i >= d.mane.length;
-      g.strokeStyle = HAIR[(tail ? i - d.mane.length + 1 : i) % 2];
-      g.lineWidth = 2.2 * zk;
-      g.globalAlpha = a * 0.85;
-      strokeStrand(g, tail ? d.tailFan[i - d.mane.length] : d.mane[i]);
-    }
+    g.lineWidth = 2.2 * zk;
+    g.globalAlpha = a * 0.85;
+    strokeHair(g, d, HAIR);
 
-    g.save();
+    haloStroke(g, d.body, "rgb(140,150,255)", zk, a * 0.43);
     g.globalAlpha = a;
-    g.shadowColor = "rgba(140,150,255,0.6)";
-    g.shadowBlur = 14 * zk;
     g.fillStyle = "rgba(24,30,64,0.72)";
     g.fill(d.body);
-    g.restore();
 
     g.globalAlpha = a * 0.85;
     g.fillStyle = "rgba(167,155,230,0.85)";
@@ -813,22 +829,7 @@ export function createScene(view, onAsset) {
     g.fill(d.belly);
     g.strokeStyle = "rgba(142,195,181,0.4)";
     g.lineWidth = 0.8 * zk;
-    for (let i = 0; i < d.scales.length; i++) {
-      const sc = d.scales[i];
-      const p = sc[0];
-      const q = sc[1];
-      const c = sc[2];
-
-      g.beginPath();
-      g.moveTo(p[0], p[1]);
-      g.quadraticCurveTo(
-        c.x - c.tx * c.r * 0.5,
-        c.y - c.ty * c.r * 0.5,
-        q[0],
-        q[1],
-      );
-      g.stroke();
-    }
+    strokeScales(g, d.scales);
 
     g.globalAlpha = a * 0.6;
     g.strokeStyle = "rgb(236,233,226)";
@@ -922,17 +923,6 @@ export function createScene(view, onAsset) {
     }
     g.restore();
 
-    // Read by taps and the breath.
-    dm.seen = true;
-    dm.hx = hx;
-    dm.hy = hy;
-    dm.dx = Math.cos(hang);
-    dm.dy = Math.sin(hang);
-    dm.mx = hx + dm.dx * 33 * zk * 1.95;
-    dm.my = hy + dm.dy * 33 * zk * 1.95;
-    if (dm.breath > 0 && !f.calm) breathOut(f, zk);
-    else breathAcc = 0;
-    g.globalAlpha = 1;
   }
 
   // V, circle, spiral, wave.
@@ -963,7 +953,7 @@ export function createScene(view, onAsset) {
     AT[1] = Math.sin(i * 0.6 + (TAU * t) / 2.5) * 14;
   };
 
-  function drawMantas(g, f) {
+  function drawMantas(f) {
     const y = sy(0.45, f);
     if (!seen(y, 160 * u)) return;
 
@@ -975,8 +965,8 @@ export function createScene(view, onAsset) {
     const m = smooth(0.48, 1, k - from);
     const to = (from + 1) % 4;
 
-    g.fillStyle = "#9fb7cf";
-    g.globalAlpha = f.enter * 0.8;
+    const flip = dir || 1;
+    let far = 0;
     for (let i = 0; i < 24; i++) {
       FORM(from, i, f.t);
       const ax = AT[0];
@@ -991,40 +981,59 @@ export function createScene(view, onAsset) {
       flockShy(b, x + b.ox, yy + b.oy, f, 110 * u);
       b.sx = x + b.ox;
       b.sy = yy + b.oy;
-
-      const rest = smooth(0.2, 0.8, Math.sin(f.t * 0.6 + i * 0.8) * 0.5 + 0.5);
-      const flap = mix(Math.sin(f.t * 6 + i * 1.3), 0.2, rest * 0.8);
-      const w = 8 * u;
-
-      g.save();
-      g.translate(b.sx, b.sy);
-      g.scale(dir || 1, 1);
-      g.beginPath();
-      g.moveTo(w * 0.7, 0);
-      g.quadraticCurveTo(
-        0,
-        -w * 0.3 - flap * w * 0.5,
-        -w * 0.3,
-        -w * 0.9 - flap * w * 0.6,
-      );
-      g.quadraticCurveTo(-w * 0.1, -w * 0.1, -w * 0.5, 0);
-      g.quadraticCurveTo(-w * 0.1, w * 0.1, -w * 0.3, w * 0.9 + flap * w * 0.6);
-      g.quadraticCurveTo(0, w * 0.3 + flap * w * 0.5, w * 0.7, 0);
-      g.fill();
-      g.strokeStyle = "rgba(159,183,207,0.8)";
-      g.lineWidth = 0.8;
-      g.beginPath();
-      g.moveTo(-w * 0.5, 0);
-      g.lineTo(-w * 1.3, Math.sin(f.t * 4 + i) * 2);
-      g.stroke();
-      g.restore();
+      far = Math.max(far, Math.abs(b.sx - cx), Math.abs(b.sy - cy) * 1.5);
     }
+
+    const rx = far + 16 * u;
+    const ry = far / 1.5 + 16 * u;
+    stage.lay(
+      v,
+      cell.flock,
+      cx - rx,
+      cy - ry,
+      cx + rx,
+      cy + ry,
+      f.enter * SHOW * 0.8,
+      (s) => paintMantas(s, f, flip),
+    );
 
     fm.seen = true;
     fm.cx = cx;
     fm.cy = cy;
     fm.r = 130 * u;
-    g.globalAlpha = 1;
+  }
+
+  // One fill and one stroke for the whole flock.
+  function paintMantas(g, f, flip) {
+    const w = 8 * u;
+    g.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const b = fm.birds[i];
+      const x = b.sx;
+      const y = b.sy;
+      const k = w * flip;
+      const rest = smooth(0.2, 0.8, Math.sin(f.t * 0.6 + i * 0.8) * 0.5 + 0.5);
+      const flap = mix(Math.sin(f.t * 6 + i * 1.3), 0.2, rest * 0.8);
+      const near = w * (0.3 + flap * 0.5);
+      const tip = w * (0.9 + flap * 0.6);
+      g.moveTo(x + k * 0.7, y);
+      g.quadraticCurveTo(x, y - near, x - k * 0.3, y - tip);
+      g.quadraticCurveTo(x - k * 0.1, y - w * 0.1, x - k * 0.5, y);
+      g.quadraticCurveTo(x - k * 0.1, y + w * 0.1, x - k * 0.3, y + tip);
+      g.quadraticCurveTo(x, y + near, x + k * 0.7, y);
+    }
+    g.fillStyle = "#9fb7cf";
+    g.fill();
+
+    g.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const b = fm.birds[i];
+      g.moveTo(b.sx - w * flip * 0.5, b.sy);
+      g.lineTo(b.sx - w * flip * 1.3, b.sy + Math.sin(f.t * 4 + i) * 2);
+    }
+    g.strokeStyle = "rgba(159,183,207,0.8)";
+    g.lineWidth = 0.8;
+    g.stroke();
   }
 
   // Figure-eight (8 s a lap) with one loop per lap, written to AT.
@@ -1037,7 +1046,7 @@ export function createScene(view, onAsset) {
     AT[1] = cy + Ay * Math.sin(2 * th) - (1 - Math.cos(loop)) * r;
   }
 
-  function drawPaperPlane(g, f) {
+  function drawPaperPlane(f) {
     const cy = sy(2.0, f) - f.py * 10;
     if (!seen(cy, 140 * u)) return;
 
@@ -1045,28 +1054,40 @@ export function createScene(view, onAsset) {
     const Ax = v.W * 0.3;
     const Ay = 50 * u;
 
-    g.fillStyle = "rgb(142,195,181)";
-    for (let i = 2; i < 30; i++) {
-      planeAt(f.t - i * 0.03, cx, cy, Ax, Ay);
-      const tx = AT[0];
-      const ty = AT[1];
-      g.globalAlpha = f.enter * 0.6 * (1 - i / 30);
-      g.fillRect(tx - 1, ty - 1, 2, 2);
-    }
-
     planeAt(f.t, cx, cy, Ax, Ay);
     const x = AT[0];
     const y = AT[1];
     planeAt(f.t - 0.02, cx, cy, Ax, Ay);
     const bx = AT[0];
     const by = AT[1];
+    const r = 36 * u;
+    stage.lay(v, cell.plane, x - r, y - r, x + r, y + r, SHOW, (s) =>
+      paintPlane(s, f, x, y, Math.atan2(y - by, x - bx)),
+    );
+  }
+
+  function drawPlaneTrail(g, f) {
+    if (!cell.plane.on) return;
+
+    const cy = sy(2.0, f) - f.py * 10;
+    const cx = v.W * (v.desk ? 0.56 : 0.5) - f.px * 10;
+    g.fillStyle = "rgb(142,195,181)";
+    for (let i = 2; i < 30; i++) {
+      planeAt(f.t - i * 0.03, cx, cy, v.W * 0.3, 50 * u);
+      g.globalAlpha = f.enter * SHOW * 0.6 * (1 - i / 30);
+      g.fillRect(AT[0] - 1, AT[1] - 1, 2, 2);
+    }
+    g.globalAlpha = 1;
+  }
+
+  function paintPlane(g, f, x, y, ang) {
     g.globalAlpha = f.enter * 0.6;
     drawAt(g, tealGlow, x, y, 56 * u);
     g.globalAlpha = f.enter;
 
     g.save();
     g.translate(x, y);
-    g.rotate(Math.atan2(y - by, x - bx));
+    g.rotate(ang);
     g.scale(1.4 * u, 1.4 * u);
     tri(g, "#24345a", 22, 0, -16, 3, -11, 12);
     tri(g, "#3b5288", 22, 0, -20, -13, -13, 1);
@@ -1119,7 +1140,10 @@ export function createScene(view, onAsset) {
         f.py * 16;
 
       g.globalAlpha =
-        f.enter * 0.85 * smooth(0, 60, q) * (1 - smooth(span - 60, span, q));
+        f.enter *
+        SHOW *
+        0.85 *
+        smooth(0, 60, q) * (1 - smooth(span - 60, span, q));
       d.sx = x + d.ox;
       d.sy = y + d.oy;
       drawAt(
@@ -1144,139 +1168,166 @@ export function createScene(view, onAsset) {
     foxT += dt * (1 - f.live);
   }
 
-  function drawLimbGroup(g, f) {
-    const h = v.H * 0.62;
-    const y = sy(5.45, f);
-    if (y + h * 0.52 - 120 * u > v.H) return;
+  // `ground`: where the ground is this frame, or null while out of sight.
+  let ground = null;
 
-    const y0 = Math.max(0, Math.floor(y));
+  function layGround(f) {
+    ground = null;
+    const h = v.H * 0.62;
     const R = Math.max(v.W * 1.05, 900);
     const cx = v.W * 0.5;
+
+    // On whole device pixels, so the kept pictures stay sharp.
+    const y = Math.round(sy(5.45, f) * v.dpr) / v.dpr;
+    if (y + h * 0.52 - 120 * u > v.H) return;
+
     const cyc = y + h * 0.52 + R;
     const crest = (x) => cyc - Math.sqrt(Math.max(0, R * R - (x - cx) ** 2));
     const slope = (x) =>
       Math.atan((x - cx) / Math.sqrt(Math.max(1, R * R - (x - cx) ** 2)));
 
-    g.globalAlpha = f.enter;
-    offscreen(g, 1, 0, y0, v.W, v.H - y0, (s) => {
-      // Drawn from one fade sprite instead of a gradient for every line.
-      for (let i = 0; i < AURORA.length; i++) {
-        const rgb = AURORA[i][0];
-        const off = AURORA[i][1];
-        const ph = AURORA[i][2];
-        const lw = (14 - i * 3) * u;
-        s.lineWidth = lw;
-        s.lineCap = "round";
-        const img = auroraFade(rgb);
-        for (let x = 0; x < v.W; x += 12) {
-          const glowK = 0.35 + 0.65 * gust(gustLag(f.t, x, v.W));
-          const wv =
-            Math.sin(x * 0.012 + (f.t / 6) * TAU + ph) * 8 +
-            Math.sin(x * 0.031 - (f.t / 4) * TAU) * 4;
-          const top = crest(x) - off * u + wv;
-          const a =
-            (0.06 + 0.1 * glowK) *
-            (0.6 + 0.4 * Math.sin(x * 0.02 + (f.t / 3) * TAU + ph));
-          s.globalAlpha = a;
-          s.drawImage(img, x - lw / 2, top - 30 * u, lw, 40 * u);
-        }
-      }
+    // Aurora and plants move slowly: each is repainted in turn at a lower
+    // rate in its own strip, and only moved with the camera in between.
+    const every = v.desk ? 0.03 : 0.06;
+    const drop = R - Math.sqrt(Math.max(0, R * R - cx * cx));
+    const strip = Math.ceil(drop + 106 * u + 28);
+    const top = Math.round((y + h * 0.52 - 94 * u - 14) * v.dpr) / v.dpr;
+    const floor = Math.ceil(drop + 92 * u);
+    const bed = Math.round((y + h * 0.52 - 46 * u) * v.dpr) / v.dpr;
+    stage.keep(v, cell.aurora, 0, top, v.W, strip, every, f.enter, (s) =>
+      paintAurora(s, f, (x) => crest(x) - top),
+    );
+    stage.keep(v, cell.flora, 0, bed, v.W, floor, every, f.enter, (s) =>
+      paintFlora(s, f, (x) => crest(x) - bed, slope),
+    );
 
-      s.globalAlpha = 1;
-      s.drawImage(limb, 0, y, v.W, h);
+    // Desktop: in the right margin, clear of the text column.
+    const bx = v.desk ? v.right + (v.W - v.right) / 2 : v.W * 0.18;
+    const by = crest(bx) + 12 * u;
+    stage.lay(
+      v,
+      cell.beacon,
+      bx - 58 * u,
+      by - 104 * u,
+      bx + 58 * u,
+      by + 14 * u,
+      f.enter,
+      (s) => drawBeacon(s, f, bx, by),
+    );
 
-      for (let i = 0; i < 2; i++) {
-        const mx = wrap(i * v.W * 0.6 + f.t * (6 + i * 3), v.W + 400) - 200;
-        s.globalAlpha = 0.15 + 0.2 * breathe(f.t, 8, i * 3);
-        drawAt(s, tealGlow, mx, crest(mx) - 4 + i * 12, v.W * 0.45, 26);
-      }
-
-      s.globalAlpha = 1;
-
-      for (let n = 0; n < crystals.length; n++) {
-        const c = crystals[n];
-        const gx = c.x * v.W;
-        const t = c.size * u;
-
-        s.save();
-        s.translate(gx, crest(gx) + 3);
-        s.rotate(slope(gx));
-
-        // Depends only on the crystal's size: made once per size.
-        if (c.cgT !== t || !c.cg) {
-          c.cg = s.createLinearGradient(-t * 0.12, 0, t * 0.12, 0);
-          c.cg.addColorStop(0, "rgba(167,155,230,0.85)");
-          c.cg.addColorStop(1, "rgba(207,224,255,0.6)");
-          c.cgT = t;
-        }
-
-        for (let m = 0; m < SPIRES.length; m++) {
-          const sp = SPIRES[m];
-          s.save();
-          s.translate(sp[0] * t, 0);
-          s.rotate(sp[2]);
-          s.fillStyle = c.cg;
-          s.beginPath();
-          s.moveTo(-t * 0.1, 0);
-          s.lineTo(0, -t * sp[1]);
-          s.lineTo(t * 0.1, 0);
-          s.fill();
-          s.restore();
-        }
-
-        const gl = Math.min(
-          1,
-          Math.pow(breathe(f.t, 3.4, c.p), 8) +
-            Math.max(0, gustKick(gustLag(f.t, gx, v.W))) * 0.6,
-        );
-        if (gl > 0.03) {
-          s.globalAlpha = gl;
-          drawAt(s, spark, 0, -t, 16 * u);
-          s.globalAlpha = 1;
-        }
-        s.restore();
-      }
-
-      s.lineCap = "round";
-      for (let n = 0; n < sprouts.length; n++) {
-        const sp = sprouts[n];
-        const gx = sp.x * v.W;
-        const gy = crest(gx) + sp.d * u;
-
-        const sway =
-          Math.sin((f.t / 3) * TAU - gx * 0.012) *
-          0.16 *
-          (1 + 1.5 * gust(gustLag(f.t, gx, v.W)));
-
-        const hh = sp.h * u;
-        const tx = gx + Math.sin(sway) * hh;
-        const ty = gy - Math.cos(sway) * hh;
-
-        s.strokeStyle = "rgba(92,143,136,0.8)";
-        s.lineWidth = 1;
-        s.beginPath();
-        s.moveTo(gx, gy);
-        s.lineTo(tx, ty);
-        s.stroke();
-        s.globalAlpha = 0.5 + 0.5 * breathe(f.t, 2.6, sp.p);
-        s.fillStyle = sp.c;
-        s.beginPath();
-        s.arc(tx, ty, sp.r * u, 0, TAU);
-        s.fill();
-        s.globalAlpha = 1;
-      }
-
-      drawBeacon(s, f, crest);
-      drawFox(s, f, crest, slope);
-    });
-
-    g.globalAlpha = 1;
+    const dist = (v.desk ? 150 : 100) * u;
+    const fx = (v.desk ? v.gapX - 20 : v.W * 0.58) - dist / 2;
+    const fy = crest(fx + dist / 2) + 16 * u;
+    stage.lay(
+      v,
+      cell.fox,
+      fx - 56 * u,
+      fy - 56 * u,
+      fx + dist + 56 * u,
+      fy + 24 * u,
+      f.enter,
+      (s) => drawFox(s, f, crest, slope),
+    );
+    ground = { y, h, crest };
   }
 
-  function drawBeacon(s, f, crest) {
-    // Desktop: in the right margin, clear of the text column.
-    const x = v.desk ? v.right + (v.W - v.right) / 2 : v.W * 0.18;
-    const gy = crest(x) + 12 * u;
+  function putGround(g, f) {
+    if (!ground) return;
+
+    const { y, h, crest } = ground;
+    stage.put(g, cell.aurora);
+    g.globalAlpha = f.enter;
+    g.drawImage(limb, 0, y, v.W, h);
+    for (let i = 0; i < 2; i++) {
+      const mx = wrap(i * v.W * 0.6 + f.t * (6 + i * 3), v.W + 400) - 200;
+      g.globalAlpha = f.enter * (0.15 + 0.2 * breathe(f.t, 8, i * 3));
+      drawAt(g, tealGlow, mx, crest(mx) - 4 + i * 12, v.W * 0.45, 26);
+    }
+    stage.put(g, cell.flora);
+    stage.put(g, cell.beacon);
+    stage.put(g, cell.fox);
+  }
+
+  // Drawn from one fade sprite instead of a gradient for every line.
+  function paintAurora(s, f, crest) {
+    for (let i = 0; i < AURORA.length; i++) {
+      const off = AURORA[i][1];
+      const ph = AURORA[i][2];
+      const lw = (14 - i * 3) * u;
+      const img = auroraFade(AURORA[i][0]);
+      for (let x = 0; x < v.W; x += 12) {
+        const glowK = 0.35 + 0.65 * gust(gustLag(f.t, x, v.W));
+        const wv =
+          Math.sin(x * 0.012 + (f.t / 6) * TAU + ph) * 8 +
+          Math.sin(x * 0.031 - (f.t / 4) * TAU) * 4;
+        s.globalAlpha =
+          (0.06 + 0.1 * glowK) *
+          (0.6 + 0.4 * Math.sin(x * 0.02 + (f.t / 3) * TAU + ph));
+        s.drawImage(
+          img,
+          x - lw / 2,
+          crest(x) - off * u + wv - 30 * u,
+          lw,
+          40 * u,
+        );
+      }
+    }
+  }
+
+  function paintFlora(s, f, crest, slope) {
+    for (let n = 0; n < crystals.length; n++) {
+      const c = crystals[n];
+      const gx = c.x * v.W;
+      const t = c.size * u;
+
+      s.save();
+      s.translate(gx, crest(gx) + 3);
+      s.rotate(slope(gx));
+      s.globalAlpha = 1;
+      s.drawImage(spireArt, -t * 0.6, -t * 1.1, t * 1.2, t * 1.2);
+
+      const gl = Math.min(
+        1,
+        Math.pow(breathe(f.t, 3.4, c.p), 8) +
+          Math.max(0, gustKick(gustLag(f.t, gx, v.W))) * 0.6,
+      );
+      if (gl > 0.03) {
+        s.globalAlpha = gl;
+        drawAt(s, spark, 0, -t, 16 * u);
+      }
+      s.restore();
+    }
+
+    // Stems in one stroke, heads as sprites.
+    s.lineCap = "round";
+    s.strokeStyle = "rgba(92,143,136,0.8)";
+    s.lineWidth = 1;
+    s.globalAlpha = 1;
+    s.beginPath();
+    for (let n = 0; n < sprouts.length; n++) {
+      const sp = sprouts[n];
+      const gx = sp.x * v.W;
+      const gy = crest(gx) + sp.d * u;
+      const sway =
+        Math.sin((f.t / 3) * TAU - gx * 0.012) *
+        0.16 *
+        (1 + 1.5 * gust(gustLag(f.t, gx, v.W)));
+      sp.tx = gx + Math.sin(sway) * sp.h * u;
+      sp.ty = gy - Math.cos(sway) * sp.h * u;
+      s.moveTo(gx, gy);
+      s.lineTo(sp.tx, sp.ty);
+    }
+    s.stroke();
+
+    for (let n = 0; n < sprouts.length; n++) {
+      const sp = sprouts[n];
+      s.globalAlpha = 0.5 + 0.5 * breathe(f.t, 2.6, sp.p);
+      drawAt(s, sproutArt[sp.c], sp.tx, sp.ty, sp.r * u * 2.5);
+    }
+  }
+
+  function drawBeacon(s, f, x, gy) {
+    s.lineCap = "round";
     s.save();
     s.translate(x, gy);
     s.scale(u * 1.2, u * 1.2);
@@ -1530,7 +1581,7 @@ export function createScene(view, onAsset) {
     s.restore();
   }
 
-  function drawMilkyWay(g, f, strength = 1) {
+  function drawMilkyWay(g, f) {
     const n = use("milkyway", f);
     if (!n) return;
 
@@ -1538,7 +1589,7 @@ export function createScene(view, onAsset) {
     const h = Math.max(v.H * 0.46, 280);
     const ang = -0.42 + f.s * 0.2;
 
-    g.globalAlpha = n.k * f.enter * strength * (0.8 + 0.2 * breathe(f.t, 10));
+    g.globalAlpha = n.k * f.enter * 0.74 * (0.8 + 0.2 * breathe(f.t, 10));
 
     g.save();
     g.translate(v.W * 0.5 - f.px * 3, v.H * 0.48 - f.py * 3);
@@ -1567,19 +1618,9 @@ export function createScene(view, onAsset) {
       const x = sx + dx * d - f.px * 6;
       const y = sy0 + dy * d - f.py * 6;
       const fade = Math.sin(Math.PI * k);
-      streak(
-        g,
-        x,
-        y,
-        -dx,
-        -dy,
-        (40 + 130 * fade) * u,
-        1.4 * u,
-        IVORY,
-        0.85 * fade * f.enter,
-      );
-
-      g.globalAlpha = fade * f.enter;
+      g.globalAlpha = 0.85 * fade * f.enter * SHOW;
+      streak(g, meteorArt, x, y, -dx, -dy, (40 + 130 * fade) * u, 1.4 * u);
+      g.globalAlpha = fade * f.enter * SHOW;
       drawAt(g, softStar, x, y, 14 * u);
     }
 
@@ -1592,7 +1633,7 @@ export function createScene(view, onAsset) {
     AT[1] = cy + Ay * Math.sin(2 * th);
   }
 
-  function drawComet(g, f) {
+  function drawComet(f) {
     const y = sy(2.7, f);
     const Ay = v.H * 0.09;
     if (!seen(y, Ay + 160 * u)) return;
@@ -1616,8 +1657,24 @@ export function createScene(view, onAsset) {
     const vl = norm(vx, vy) || 1;
     vx /= vl;
     vy /= vl;
-    const a = f.enter;
 
+    const r = 180 * u;
+    const tipX = x + ax * 200 * u;
+    const tipY = hy + ay * 200 * u;
+    stage.lay(
+      v,
+      cell.comet,
+      Math.min(x - 30 * u, tipX - 6, x + Math.min(ax, vx) * r - 24 * u),
+      Math.min(hy - 30 * u, tipY - 6, hy + Math.min(ay, vy) * r - 24 * u),
+      Math.max(x + 30 * u, tipX + 6, x + Math.max(ax, vx) * r + 24 * u),
+      Math.max(hy + 30 * u, tipY + 6, hy + Math.max(ay, vy) * r + 24 * u),
+      SHOW,
+      (s) => paintComet(s, f, x, hy, ax, ay, vx, vy),
+    );
+  }
+
+  function paintComet(g, f, x, hy, ax, ay, vx, vy) {
+    const a = f.enter;
     let tx = x;
     let ty = hy;
     for (let j = 1; j <= 14; j++) {
@@ -1631,8 +1688,10 @@ export function createScene(view, onAsset) {
       drawAt(g, lampGlow, tx, ty, (10 + j * 2.2) * u);
     }
 
-    streak(g, x, hy, ax, ay, 200 * u, 2.4 * u, "190,215,255", 0.7 * a);
-    streak(g, x, hy, ax, ay, 120 * u, 1 * u, "235,242,255", 0.8 * a);
+    g.globalAlpha = 0.7 * a;
+    streak(g, frost, x, hy, ax, ay, 200 * u, 2.4 * u);
+    g.globalAlpha = 0.8 * a;
+    streak(g, frostCore, x, hy, ax, ay, 120 * u, 1 * u);
     const pulse = breathe(f.t, 2);
     g.globalAlpha = a * (0.5 + 0.3 * pulse);
     drawAt(g, coldHalo, x, hy, (46 + 10 * pulse) * u);
@@ -1641,155 +1700,7 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  const sheen = glow("214,228,255", [
-    [0, 0.9],
-    [0.45, 0.35],
-    [1, 0],
-  ]);
-
-  // The painted rectangle: outline plus room for the halo, glows and spout.
-  const box = [0, 0, 0, 0];
-
-  const grow = (p) => {
-    if (p[0] < box[0]) box[0] = p[0];
-    if (p[0] > box[2]) box[2] = p[0];
-    if (p[1] < box[1]) box[1] = p[1];
-    if (p[1] > box[3]) box[3] = p[1];
-  };
-
-  function whaleBox(w, len) {
-    box[0] = box[1] = Infinity;
-    box[2] = box[3] = -Infinity;
-    for (let i = 0; i < w.outline.length; i++) grow(w.outline[i]);
-    grow(w.finTip);
-    grow(w.pecTip);
-    grow(w.flukeTips[0]);
-    grow(w.flukeTips[1]);
-
-    const pad = 0.12 * len + 30 * u;
-    box[0] = Math.min(box[0] - pad, w.blow[0] - 90 * u);
-    box[1] = Math.min(box[1] - pad, w.blow[1] - 150 * u);
-    box[2] = Math.max(box[2] + pad, w.blow[0] + 90 * u);
-    box[3] = box[3] + pad;
-
-    return box;
-  }
-
-  function outlineStar(g, p, i, a, t) {
-    const tw = Math.pow(breathe(t, 2.4, -i * 0.09), 6);
-    g.globalAlpha = a * (0.6 + 0.4 * tw);
-    drawAt(g, softStar, p[0], p[1], (12 + 9 * tw) * u);
-  }
-
-  function drawWhale(g, f) {
-    const len = 470 * u;
-    const y0 = sy(3.6, f) + Math.sin((f.t / 10) * TAU) * 10 * u - f.py * 8;
-    if (!seen(y0, 0.4 * len)) return false;
-
-    const span = v.W + len * 2.2;
-    const hx =
-      wrap(f.t * (v.W / 36) + span * 0.35, span) - len * 0.6 - f.px * 8;
-    if (hx < -40 * u || hx - len * 1.1 > v.W + 40 * u) return false;
-
-    const w = orcaShape(hx, y0, len, f.t);
-    const a = f.enter;
-
-    for (let i = 0; i < w.outline.length; i += 3) {
-      g.globalAlpha = a * 0.22;
-      drawAt(
-        g,
-        i % 2 ? violetGlow : tealGlow,
-        w.outline[i][0],
-        w.outline[i][1],
-        0.22 * len,
-        0.16 * len,
-      );
-    }
-
-    const grad = g.createLinearGradient(0, y0 - 0.13 * len, 0, y0 + 0.13 * len);
-    grad.addColorStop(0, "rgba(16,20,44,0.78)");
-    grad.addColorStop(1, "rgba(30,38,78,0.6)");
-
-    g.save();
-    g.globalAlpha = a;
-    g.shadowColor = "rgba(140,150,255,0.55)";
-    g.shadowBlur = 18 * u;
-    g.fillStyle = grad;
-    g.fill(w.body);
-    g.restore();
-
-    clipGlow(
-      g,
-      w.body,
-      sheen,
-      w.back[1][0],
-      w.back[1][1],
-      0.42 * len,
-      0.06 * len,
-      w.saddle.rot,
-      a * 0.2,
-    );
-
-    g.save();
-    g.globalAlpha = a * 0.55;
-    g.shadowColor = "rgba(150,235,225,0.8)";
-    g.shadowBlur = 10 * u;
-    g.fillStyle = "rgb(226,236,255)";
-    g.fill(w.white);
-    g.restore();
-
-    clipGlow(
-      g,
-      w.body,
-      sheen,
-      w.saddle.at[0],
-      w.saddle.at[1],
-      w.saddle.w,
-      w.saddle.h,
-      w.saddle.rot,
-      a * 0.4,
-    );
-
-    g.globalAlpha = a * 0.35;
-    g.strokeStyle = "rgb(236,233,226)";
-    g.lineWidth = 1;
-    g.stroke(w.body);
-
-    let si = 0;
-    for (let i = 1; i < w.outline.length; i += 3)
-      outlineStar(g, w.outline[i], si++, a, f.t);
-    outlineStar(g, w.finTip, si++, a, f.t);
-    outlineStar(g, w.pecTip, si++, a, f.t);
-    outlineStar(g, w.flukeTips[0], si++, a, f.t);
-    outlineStar(g, w.flukeTips[1], si++, a, f.t);
-    g.globalAlpha = a;
-    drawAt(g, spark, w.eye[0], w.eye[1], 13 * u);
-
-    const k = wrap(f.t, 8);
-    if (k < 2.2) {
-      const q = k / 2.2;
-      const bx = w.blow[0];
-      const by = w.blow[1];
-      for (let j = 0; j < 6; j++) {
-        const s = (j - 2.5) / 2.5;
-        const rise = Math.sin(Math.PI * Math.min(1, q * 1.2)) * 100 * u;
-        g.globalAlpha = a * bell(q);
-        drawAt(
-          g,
-          softStar,
-          bx + s * 56 * u * q,
-          by - rise * (1 - Math.abs(s) * 0.3),
-          14 * u,
-        );
-      }
-    }
-
-    g.globalAlpha = 1;
-
-    return whaleBox(w, len);
-  }
-
-  function drawCygnus(g, f) {
+  function drawCygnus(f) {
     const y0 = sy(4.5, f) + Math.sin((f.t / 10) * TAU) * 10 * u - f.py * 8;
     if (!seen(y0, 140 * u)) return;
 
@@ -1825,8 +1736,22 @@ export function createScene(view, onAsset) {
       cy[n] = y0 + cy[n] * k;
     }
 
-    const a = f.enter;
-    g.globalAlpha = a * 0.3;
+    stage.lay(
+      v,
+      cell.cygnus,
+      x0 - 80 * k,
+      y0 - 68 * k,
+      x0 + 80 * k,
+      y0 + 68 * k,
+      f.enter * SHOW,
+      (s) => paintCygnus(s, f, x0, y0, k),
+    );
+  }
+
+  function paintCygnus(g, f, x0, y0, k) {
+    const cx = cygX;
+    const cy = cygY;
+    g.globalAlpha = 0.3;
     drawAt(g, violetGlow, x0, y0, 150 * k, 70 * k);
     g.strokeStyle = "rgba(236,233,226,0.45)";
     g.lineWidth = 1;
@@ -1839,18 +1764,18 @@ export function createScene(view, onAsset) {
       }
     }
 
-    g.globalAlpha = a;
+    g.globalAlpha = 1;
     g.stroke();
     for (let i = 0; i < 8; i++) {
       const tw = Math.pow(breathe(f.t, 2.6, i * 0.3), 4);
       const big = i === 0 ? 1.6 : i === 1 ? 1.3 : 1;
-      g.globalAlpha = a * (0.7 + 0.3 * tw);
+      g.globalAlpha = 0.7 + 0.3 * tw;
       drawAt(g, softStar, cx[i], cy[i], (12 + 6 * tw) * big * u);
     }
 
     const bx = cx[3];
     const by = cy[3];
-    g.globalAlpha = a * 0.9;
+    g.globalAlpha = 0.9;
     drawAt(g, sunGlow, bx - 2 * u, by, 14 * u);
     drawAt(g, coldHalo, bx + 3 * u, by + 2 * u, 12 * u);
     g.globalAlpha = 1;
@@ -2046,34 +1971,44 @@ export function createScene(view, onAsset) {
     else skyTap(ev, f);
   }
 
-  // The backdrop slides in underneath, nearest layer first.
-  function back(g, f) {
+  // Soft light first, at half the resolution.
+  const haze = (f) => (g) => {
+    drawNebula(g, f);
+    drawMilkyWay(g, f);
+    drawBeams(g, f);
+  };
+
+  function draw(g, f) {
     prepare(f.cam);
     sunPos(f);
-    drawLimbGroup(g, f);
-    drawPuffs(g, f, 0, 0.6);
-    drawBlinkers(g, f);
-    drawStar(g, f);
-    drawStars(g, f);
-    drawMilkyWay(g, f, 0.6);
-    drawNebula(g, f);
-  }
-
-  function objects(g, f) {
     tick(f);
 
-    // Drawn again, brighter, so it glows in open sky but dissolves behind text.
-    drawMilkyWay(g, f, 0.9);
-    drawMeteors(g, f);
-    drawDragon(g, f);
-    drawMantas(g, f);
-    drawPaperPlane(g, f);
-    drawComet(g, f);
-    drawCygnus(g, f);
-    drawSpores(g, f);
-  }
+    // The sheet first, in one go.
+    stage.begin();
+    stage.soft(v, cell.haze, haze(f));
+    layGround(f);
+    drawDragon(f);
+    drawMantas(f);
+    drawPaperPlane(f);
+    drawComet(f);
+    drawCygnus(f);
+    stage.flush(v, f.real);
 
-  function front(g, f) {
+    // Then the screen, farthest first.
+    stage.put(g, cell.haze);
+    drawStars(g, f);
+    drawStar(g, f);
+    drawBlinkers(g, f);
+    drawPuffs(g, f, 0, 0.6);
+    putGround(g, f);
+    drawMeteors(g, f);
+    stage.put(g, cell.dragon);
+    stage.put(g, cell.flock);
+    drawPlaneTrail(g, f);
+    stage.put(g, cell.plane);
+    stage.put(g, cell.comet);
+    stage.put(g, cell.cygnus);
+    drawSpores(g, f);
     drawPuffs(g, f, 0.6, 2);
     fx.step(f.dt);
     fx.draw(g);
@@ -2081,26 +2016,28 @@ export function createScene(view, onAsset) {
 
   resize(view);
 
-  // Own layer with a lighter veil (index.js), so it still reads behind text.
-  const soft = (g, f) => drawWhale(g, f);
+  // Pictures made for one screen size; resize() repaints them identically
+  // (seeded).
+  function drop() {
+    starLayers.forEach((l) => free(l.img));
+    rings.forEach((l) => free(l.img));
+    free(limb);
+    free(core);
+    starLayers = [];
+    rings = [];
+    limb = core = null;
+  }
 
-  // resize() repaints the released textures identically (seeded).
   function sleep() {
     fx.clear();
-
-    for (let n = 0; n < starLayers.length; n++) {
-      const l = starLayers[n];
-      l.img.width = l.img.height = 1;
-    }
-
-    starLayers = [];
-    limb = null;
+    drop();
+    stage.release();
   }
 
   // The loop keeps running while a response is playing.
   const busy = () => fx.busy() || stir;
 
-  return { resize, objects, soft, front, back, sleep, busy, input };
+  return { resize, draw, sleep, busy, input };
 }
 
 function tintPuff(img, i) {
@@ -2120,7 +2057,7 @@ function tintPuff(img, i) {
   g.fillStyle = grad;
   g.fillRect(0, 0, c.width, c.height);
 
-  return c;
+  return freeze(c);
 }
 
 function paintSpikes() {
@@ -2141,6 +2078,40 @@ function paintSpikes() {
       g.lineTo(Math.cos(a + w * 6) * 8, Math.sin(a + w * 6) * 8);
       g.fill();
     }
+  });
+}
+
+// A crystal 50 tall, its base at (30, 55) of 60.
+function paintSpires() {
+  return sprite(60, 60, (g) => {
+    g.scale(0.5, 0.5);
+    const fill = g.createLinearGradient(-12, 0, 12, 0);
+    fill.addColorStop(0, "rgba(167,155,230,0.85)");
+    fill.addColorStop(1, "rgba(207,224,255,0.6)");
+    g.translate(60, 110);
+    g.fillStyle = fill;
+    for (let m = 0; m < SPIRES.length; m++) {
+      const [x, h, lean] = SPIRES[m];
+      g.save();
+      g.translate(x * 100, 0);
+      g.rotate(lean);
+      g.beginPath();
+      g.moveTo(-10, 0);
+      g.lineTo(0, -100 * h);
+      g.lineTo(10, 0);
+      g.fill();
+      g.restore();
+    }
+  });
+}
+
+// A bead of radius 4 in a box of 10.
+function paintSprout(color) {
+  return sprite(10, 10, (g) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(5, 5, 4, 0, TAU);
+    g.fill();
   });
 }
 

@@ -1,25 +1,23 @@
 // Reduced motion: the loop halts within 5 s of an interaction (WCAG 2.2.2).
 import { createInput } from "./input.js";
-import { clamp, easeOut, makeCanvas, smooth } from "./kit.js";
+import { clamp, easeOut, smooth } from "./math.js";
+import { createPace } from "./pace.js";
 
 const LOAD = {
   midnight: () => import("./midnight.js"),
   sunrise: () => import("./sunrise.js"),
 };
 
-// Even across the width, so the column gap is no brighter than the columns.
-const VEIL = { midnight: 0.84, sunrise: 0.76 };
-
-// The whale's own layer is dissolved less, so it still reads behind text.
-const SOFT_VEIL = { midnight: 0.5, sunrise: 0.45 };
-
 // How far the camera travels over a whole page, in viewport heights.
-export const TRAVEL = 5;
+const TRAVEL = 5;
 const FADE = 1.3;
 
 // Full speed for RUN ms after a wake, then eases to a stop by STOP ms.
 const RUN = 3000;
 const STOP = 4800;
+
+// A scroll counts as over this long after its last event (pace.js, hold).
+const SCROLL_END = 140;
 
 // The outgoing scene sets before a theme reveal.
 const LEAVE = 0.32;
@@ -39,6 +37,8 @@ export function initSky(el, isDark) {
     layers[wrap.dataset.sky] = {
       name: wrap.dataset.sky,
       wrap,
+      late: wrap.querySelector(".sky-late"),
+      lateAt: -1,
       canvas,
       ctx: canvas.getContext("2d"),
       scene: null,
@@ -55,17 +55,24 @@ export function initSky(el, isDark) {
   let active;
   let leaving = false;
   let raf = 0;
+  let nap = 0;
   let lastDraw = 0;
   let real = 0;
   let maxScroll = 1;
   let cam = null;
-  let lastLate = -1;
+  let scrolledAt = -1e9;
+  let moving = false;
+  let paused = false;
+
+  // The canvases were cleared by a resize: the next frame must draw.
+  let stale = false;
   let awakeAt = performance.now();
   let fadeUntil = 0;
   let previewing = false;
   let returning = false;
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
   const input = createInput(() => wake(false));
+  const pace = createPace(desktop.matches);
 
   // Measured with the layout: a read inside the loop would force a reflow.
   let live = 0;
@@ -86,13 +93,14 @@ export function initSky(el, isDark) {
         : null;
   }
 
-  function readButton(dt) {
-    const y = window.scrollY;
+  function readButton(dt, y) {
     const on = !!(btnBox && btnBox.bottom - y > 0 && btnBox.top - y < view.H);
     if (on) btn = btnBox;
     live += ((on ? 1 : 0) - live) * (1 - Math.exp(-dt * 1.6));
     if (live < 0.001) live = 0;
   }
+
+  const density = () => Math.min(window.devicePixelRatio || 1, pace.now.dpr);
 
   function measure() {
     const W = el.clientWidth;
@@ -109,71 +117,41 @@ export function initSky(el, isDark) {
     const desk = desktop.matches;
     const split = desk && aside && main;
 
-    const columns = split
-      ? [
-          [aside.left, aside.right],
-          [main.left, main.right],
-        ]
-      : [full && desk ? [full.left, full.right] : [0, W]];
+    const column = split
+      ? main
+      : full && desk
+        ? full
+        : { left: 0, right: W };
 
-    view = {
+    const next = {
       W,
       H,
       desk,
-      columns,
       gapX: split ? (aside.right + main.left) / 2 : W / 2,
-      right: split ? main.right : columns[0][1],
-      left: columns[0][0],
-      dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+      right: column.right,
+      dpr: density(),
     };
 
-    view.veil = makeVeil({ W, columns: [[-Infinity, Infinity]] });
     readScroll();
     measureButton();
+
+    // A phone's address bar sliding away fires resize, but the sky (100lvh)
+    // keeps its size: nothing to repaint.
+    if (view && Object.keys(next).every((k) => next[k] === view[k])) return;
+
+    view = next;
     all.forEach((l) => {
       if (l.scene && (l === active || l.enter > 0)) fit(l);
     });
   }
 
-  function makeVeil({ W, columns }) {
-    const n = 256;
-    const c = makeCanvas(n, 1);
-    const g = c.getContext("2d");
-    const img = g.createImageData(n, 1);
-    const soft = 44;
-    for (let i = 0; i < n; i++) {
-      const x = ((i + 0.5) / n) * W;
-      let a = 0;
-      columns.forEach(([l, r]) => {
-        a = Math.max(
-          a,
-          Math.min(clamp((x - l) / soft + 1), clamp((r - x) / soft + 1)),
-        );
-      });
-
-      img.data[i * 4 + 3] = 255 * a * a * (3 - 2 * a);
-    }
-
-    g.putImageData(img, 0, 0);
-
-    return c;
-  }
-
   function fit(l) {
+    stale = true;
     const w = Math.round(view.W * view.dpr);
     const h = Math.round(view.H * view.dpr);
     if (l.canvas.width !== w || l.canvas.height !== h) {
       l.canvas.width = w;
       l.canvas.height = h;
-    }
-
-    if (!l.layer || l.layer.width !== w || l.layer.height !== h) {
-      l.layer = makeCanvas(w, h);
-      l.softBox = null;
-    } else if (l.softBox) {
-      // Same size, new view: drop whatever the whale left behind.
-      l.layer.getContext("2d").clearRect(0, 0, w, h);
-      l.softBox = null;
     }
 
     l.scene.resize(view);
@@ -186,10 +164,10 @@ export function initSky(el, isDark) {
     );
   }
 
-  const progress = () =>
-    maxScroll > 40 ? clamp(window.scrollY / maxScroll) : 0;
+  const progress = (y = window.scrollY) =>
+    maxScroll > 40 ? clamp(y / maxScroll) : 0;
 
-  function draw(l, dt, scrolling) {
+  function draw(l, dt) {
     const { ctx } = l;
     const { W, H, dpr } = view;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -235,85 +213,35 @@ export function initSky(el, isDark) {
       for (let i = 0; i < input.count; i++) l.scene.input(input.events[i], f);
     }
 
-    l.scene.objects(ctx, f);
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.globalAlpha = VEIL[l.name];
-    ctx.drawImage(view.veil, 0, 0, W, H);
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
-    if (l.scene.soft && l.layer) {
-      // Only the rectangle the whale painted is touched, not the whole screen.
-      const lg = l.layer.getContext("2d");
-      lg.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const was = l.softBox;
-      if (was) lg.clearRect(was[0], was[1], was[2] - was[0], was[3] - was[1]);
-      l.softBox = null;
-      const box = l.scene.soft(lg, f);
-      if (box) {
-        const x0 = Math.max(0, Math.floor(box[0]));
-        const y0 = Math.max(0, Math.floor(box[1]));
-        const x1 = Math.min(W, Math.ceil(box[2]));
-        const y1 = Math.min(H, Math.ceil(box[3]));
+    l.scene.draw(ctx, f);
 
-        // Cleared next frame even when off screen: it may have painted.
-        const sb = l.softKeep || (l.softKeep = [0, 0, 0, 0]);
-        sb[0] = Math.floor(box[0]);
-        sb[1] = Math.floor(box[1]);
-        sb[2] = Math.ceil(box[2]);
-        sb[3] = Math.ceil(box[3]);
-        l.softBox = sb;
-        if (x1 > x0 && y1 > y0) {
-          const w = x1 - x0;
-          const h = y1 - y0;
-          const vw = view.veil.width;
-
-          lg.globalCompositeOperation = "destination-out";
-          lg.globalAlpha = SOFT_VEIL[l.name];
-          lg.drawImage(
-            view.veil,
-            (x0 / W) * vw,
-            0,
-            (w / W) * vw,
-            1,
-            x0,
-            y0,
-            w,
-            h,
-          );
-
-          lg.globalAlpha = 1;
-          lg.globalCompositeOperation = "source-over";
-
-          ctx.drawImage(
-            l.layer,
-            x0 * dpr,
-            y0 * dpr,
-            w * dpr,
-            h * dpr,
-            x0,
-            y0,
-            w,
-            h,
-          );
-        }
-      }
+    // Set on the layer itself: a variable on the parent restyled both skies.
+    const late = Math.round(smooth(0.08, 0.92, cam) * 400) / 400;
+    if (late !== l.lateAt) {
+      l.late.style.opacity = late;
+      l.lateAt = late;
     }
-
-    l.scene.front(ctx, f);
-
-    // The backdrop slides in underneath, so it is painted nearest layer first.
-    ctx.globalCompositeOperation = "destination-over";
-    l.scene.back(ctx, f);
   }
 
   function frame(now) {
     raf = 0;
 
-    // Phones draw at most ~30 fps, so scrolling keeps its frame budget.
-    if (!view.desk && now - lastDraw < 29) {
+    // Held: the last picture stays until the scroll is over.
+    const held = pace.now.hold && now - scrolledAt < SCROLL_END;
+    if (!stale && (held || !pace.due(now))) {
+      if (held) {
+        lastDraw = now - 1000 / 60;
+        pace.skip();
+      }
       raf = requestAnimationFrame(frame);
       return;
     }
+
+    // A new density repaints the textures: never in the middle of a scroll,
+    // and always right before a drawing, so no empty canvas is shown.
+    if (!moving && density() !== view.dpr) measure();
+    stale = false;
+    const started = performance.now();
 
     // The camera follows real time; the scene clock is capped to avoid jumps.
     const span = Math.min((now - lastDraw) / 1000, 0.25);
@@ -321,16 +249,12 @@ export function initSky(el, isDark) {
     lastDraw = now;
     real += dt;
 
-    const target = progress();
+    // Read once, before anything is written.
+    const y = window.scrollY;
+    const target = progress(y);
     cam += (target - cam) * (1 - Math.exp(-span * 7));
     const scrolling = Math.abs(target - cam) > 0.0004;
     if (!scrolling) cam = target;
-
-    const late = Math.round(smooth(0.08, 0.92, cam) * 400) / 400;
-    if (late !== lastLate) {
-      el.style.setProperty("--sky-late", late);
-      lastLate = late;
-    }
 
     ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 2.5));
     ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 2.5));
@@ -342,7 +266,7 @@ export function initSky(el, isDark) {
     }
 
     const speed = calm.matches ? 1 - smooth(RUN, STOP, now - awakeAt) : 1;
-    readButton(dt);
+    readButton(dt, y);
     input.step(dt);
 
     let fading = false;
@@ -366,33 +290,55 @@ export function initSky(el, isDark) {
           : Math.max(goal, l.enter - dt * rate);
       if (l.enter !== goal) fading = true;
       l.t += dt * speed;
-      if (l === active || l.enter > 0) draw(l, dt, scrolling);
+      if (l === active || l.enter > 0) draw(l, dt);
       else if (was > 0) release(l);
     }
 
     input.clear();
+    moving = scrolling || fading;
+    pace.drew(now, performance.now() - started);
+    if (fading) pace.skip();
+
+    if (paused && !fading) return;
+
     const busy =
       input.busy() ||
       !!(active && active.scene && active.scene.busy && active.scene.busy());
 
     if (scrolling || pointing || fading || busy || speed > 0 || now < fadeUntil)
-      raf = requestAnimationFrame(frame);
+      later(pace.rest() - (performance.now() - now));
   }
 
-  // Starts the loop if it is stopped. `ambient` also restarts the scene clock.
-  function wake(ambient) {
-    if (ambient) awakeAt = performance.now();
-    if (raf || document.hidden || !view) return;
+  // A frame now, or after a nap of `ms`.
+  function later(ms) {
+    if (ms > 1)
+      nap = setTimeout(() => {
+        nap = 0;
+        raf = requestAnimationFrame(frame);
+      }, ms);
+    else raf = requestAnimationFrame(frame);
+  }
 
-    lastDraw = performance.now() - 17;
+  function stop() {
+    cancelAnimationFrame(raf);
+    clearTimeout(nap);
+    raf = nap = 0;
+  }
+
+  // Starts the loop if it is stopped. `ambient` also restarts the scene clock;
+  // `force` draws even behind an open dialog.
+  function wake(ambient, force) {
+    if (ambient) awakeAt = performance.now();
+    if (raf || nap || document.hidden || !view || (paused && !force)) return;
+
+    // Far enough back for the very next frame to be drawn.
+    lastDraw = performance.now() - 34;
     raf = requestAnimationFrame(frame);
   }
 
   // The hidden theme gives its screen-sized canvases and textures back.
   function release(l) {
     l.canvas.width = l.canvas.height = 1;
-    l.layer = null;
-    l.softBox = null;
     l.scene.sleep?.();
   }
 
@@ -405,7 +351,8 @@ export function initSky(el, isDark) {
           l.scene = m.createScene(view, () => {
             // A finished texture fades in over ~1.2 s of real time.
             fadeUntil = performance.now() + 1700;
-            if (l === active) wake(false);
+            pace.skip();
+            if (l === active) wake(false, true);
           });
           return l;
         },
@@ -424,7 +371,7 @@ export function initSky(el, isDark) {
 
     fit(l);
     l.wrap.classList.add("is-ready");
-    wake(true);
+    wake(true, true);
   }
 
   // `instant`: the old picture is already a snapshot, so it is dropped at once.
@@ -481,15 +428,11 @@ export function initSky(el, isDark) {
       return;
     }
 
-    cancelAnimationFrame(raf);
-    raf = 0;
+    stop();
   });
 
   // A page restored from the back/forward cache picks up where it was.
-  window.addEventListener("pagehide", () => {
-    cancelAnimationFrame(raf);
-    raf = 0;
-  });
+  window.addEventListener("pagehide", stop);
 
   window.addEventListener("pageshow", (ev) => {
     if (ev.persisted) {
@@ -500,14 +443,34 @@ export function initSky(el, isDark) {
 
   calm.addEventListener?.("change", () => wake(true));
 
-  window.addEventListener("scroll", () => wake(true), { passive: true });
+  window.addEventListener(
+    "scroll",
+    () => {
+      scrolledAt = performance.now();
+      wake(true);
+    },
+    { passive: true },
+  );
+
+  // Behind an open dialog the sky is blurred or covered: it waits, so the
+  // blur is not worked out again on every frame.
+  const dialogs = document.querySelectorAll("dialog");
+  if (dialogs.length) {
+    const watch = new MutationObserver(() => {
+      paused = !!document.querySelector("dialog[open]");
+      if (!paused) wake(true);
+    });
+    dialogs.forEach((d) =>
+      watch.observe(d, { attributes: true, attributeFilter: ["open"] }),
+    );
+  }
 
   let resizing = 0;
   window.addEventListener("resize", () => {
     clearTimeout(resizing);
     resizing = setTimeout(() => {
       measure();
-      wake(false);
+      wake(false, true);
     }, 150);
   });
 

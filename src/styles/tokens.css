@@ -79,6 +79,16 @@
     --pad: clamp(20px, 5vw, 64px);
   }
 
+  /* Phones and tablets: a denser glass in place of the blur. The sky behind
+     it is always moving, so a blur there costs a full pass on every frame,
+     right when the page scrolls. */
+  @media not all and (min-width: 1024px) and (hover: hover) {
+    :root {
+      --glass: light-dark(rgba(255, 251, 245, 0.6), rgba(18, 25, 33, 0.6));
+      --glass-blur: none;
+    }
+  }
+
   :root[data-theme="light"] {
     color-scheme: light;
   }

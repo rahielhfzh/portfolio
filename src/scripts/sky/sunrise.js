@@ -7,10 +7,11 @@ import {
   drawAt,
   decay,
   createFx,
-  clipGlow,
+  createStage,
+  free,
+  freeze,
   norm,
   glow,
-  easeOut,
   gust,
   gustKick,
   gustLag,
@@ -18,14 +19,18 @@ import {
   makeCanvas,
   mix,
   paintRim,
+  paintRings,
   rng,
   smooth,
   sprite,
   texture,
-  orcaShape,
   dragonBody,
   dragonLeg,
   paintLeg,
+  haloStroke,
+  spineBox,
+  strokeHair,
+  strokeScales,
   strokeStrand,
   dragonHeadPaths,
   strand,
@@ -69,6 +74,7 @@ const CIRRUS = [
 // Radius (in R) and seconds per turn.
 const RING_K = [1.75, 2.6, 3.7];
 const RING_P = [8, 9, 10];
+const RING_C = ["rgb(224,142,94)", "rgb(43,106,91)", "rgb(224,142,94)"];
 
 function tri(g, color, x0, y0, x1, y1, x2, y2) {
   g.fillStyle = color;
@@ -82,11 +88,14 @@ function tri(g, color, x0, y0, x1, y1, x2, y2) {
 // Path helpers write their point here, so asking for one allocates nothing.
 const AT = new Float64Array(2);
 
-// How much of the core is dissolved, so text over it stays readable.
-const CORE_VEIL = 0.25;
+// Share of each picture that shows, so the text over it stays readable: the
+// wanderers and the sun's core.
+const SHOW = 0.24;
+const CORE_SHOW = 0.75;
 
 const HAIR = [GOLD, PINK];
 const CORAL = "#e58f6a";
+const FLOWER_C = [PINK, GOLD, "#ffffff", CORAL, "#b9a3e3"];
 const SKY = "#5f86a8";
 
 const frac = (x) => x - Math.floor(x);
@@ -184,8 +193,23 @@ export function createScene(view, onAsset) {
     () => {},
   );
 
-  // Composed in painter's order on their own canvases, then laid as one image.
-  const scratch = [makeCanvas(2, 2), makeCanvas(2, 2)];
+  const stage = createStage();
+  const cell = {
+    haze: stage.cell(true),
+    rays: stage.cell(true),
+    flora: stage.cell(true),
+    dragon: stage.cell(),
+    flock: stage.cell(),
+    plane: stage.cell(),
+    ribbon: stage.cell(),
+    cranes: stage.cell(),
+    mailbox: stage.cell(),
+    fox: stage.cell(),
+  };
+
+  const beamArt = paintBeam();
+  const treeArt = paintTree();
+  const flowerArt = FLOWER_C.map(paintFlower);
 
   let v = view;
   let u = 1;
@@ -196,7 +220,10 @@ export function createScene(view, onAsset) {
   let flowers = [];
   let trees = [];
   let ridge = null;
-  let sunNow = { x: 0, y: 0, R: 60 };
+  let arch = null;
+  const sunNow = { x: 0, y: 0, R: 60 };
+  let core = null;
+  let rings = [];
 
   // State for the email button only; the rest is a pure function of the clock.
   let lastT = null;
@@ -204,6 +231,8 @@ export function createScene(view, onAsset) {
 
   function resize(next) {
     v = next;
+    drop();
+    stage.stale();
 
     // Tablets sit between phones and desktops.
     u = v.desk ? 1 : v.W >= 640 ? 0.82 : 0.64;
@@ -278,7 +307,7 @@ export function createScene(view, onAsset) {
       d: 4 + r() * 26,
       h: 6 + r() * 8,
       r: 2 + r() * 1.4,
-      c: [PINK, GOLD, "#ffffff", CORAL, "#b9a3e3"][(r() * 5) | 0],
+      c: (r() * 5) | 0,
     }));
 
     const nTrees = v.desk ? 9 : 5;
@@ -287,6 +316,34 @@ export function createScene(view, onAsset) {
       size: 24 + r() * 16,
     }));
     ridge = paintRidge();
+    sunNow.R = v.desk ? clamp(v.H * 0.09, 58, 92) : clamp(v.W * 0.13, 44, 76);
+    core = paintCore(sunNow.R);
+    rings = paintRings(
+      RING_K.map((k, i) => ({
+        r: sunNow.R * k,
+        dir: i === 1 ? -1 : 1,
+        lineA: 0.75 - i * 0.2,
+        beadA: 0.9 - i * 0.15,
+        color: RING_C[i],
+      })),
+      "#e9ab7c",
+      v.dpr,
+    );
+  }
+
+  // Halos and disc never change: one picture instead of three.
+  function paintCore(R) {
+    const half = R * 3.5;
+    const c = makeCanvas(half * 2 * v.dpr, half * 2 * v.dpr);
+    const g = c.getContext("2d");
+    g.scale(v.dpr, v.dpr);
+    g.globalAlpha = 0.8;
+    drawAt(g, haloSoft, half, half, R * 7);
+    g.globalAlpha = 0.7;
+    drawAt(g, haloWarm, half, half, R * 3.6);
+    g.globalAlpha = 1;
+    drawAt(g, disc, half, half, R * 2.14);
+    return freeze(c);
   }
 
   function paintDust(r, { n, size, a }) {
@@ -309,7 +366,7 @@ export function createScene(view, onAsset) {
       g.fill();
     }
 
-    return c;
+    return freeze(c);
   }
 
   // Same arc as the midnight limb.
@@ -363,33 +420,11 @@ export function createScene(view, onAsset) {
       g.stroke();
     });
 
-    return c;
+    return freeze(c);
   }
 
   const sy = (wy, f) => (wy - f.cam) * v.H + (1 - f.enter) * v.H * 0.12;
   const seen = (y, r) => y > -r && y < v.H + r;
-
-  function offscreen(g, i, x0, y0, w, h, paint) {
-    const c = scratch[i];
-    const d = v.dpr;
-    const cw = Math.ceil(w * d);
-    const ch = Math.ceil(h * d);
-    if (cw < 1 || ch < 1) return;
-
-    if (c.width < cw || c.height < ch) {
-      c.width = Math.max(c.width, cw);
-      c.height = Math.max(c.height, ch);
-    }
-
-    const s = c.getContext("2d");
-    s.setTransform(1, 0, 0, 1, 0, 0);
-    s.globalAlpha = 1;
-    s.globalCompositeOperation = "source-over";
-    s.clearRect(0, 0, cw, ch);
-    s.setTransform(d, 0, 0, d, -x0 * d, -y0 * d);
-    paint(s);
-    g.drawImage(c, 0, 0, cw, ch, x0, y0, w, h);
-  }
 
   function drawDust(g, f) {
     g.globalAlpha = f.enter;
@@ -512,7 +547,6 @@ export function createScene(view, onAsset) {
   }
 
   function sunPos(f) {
-    const R = v.desk ? clamp(v.H * 0.09, 58, 92) : clamp(v.W * 0.13, 44, 76);
     const x = v.gapX - f.px * 6;
 
     const y =
@@ -522,74 +556,17 @@ export function createScene(view, onAsset) {
 
     sunNow.x = x;
     sunNow.y = y;
-    sunNow.R = R;
   }
 
-  function drawSun(g, f) {
-    const { x, y, R } = sunNow;
+  // Halo and rays: soft, so they are painted at half the resolution.
+  function drawBeams(g, f) {
+    const { x, y } = sunNow;
     const warm = 1 - smooth(0, 0.8, f.s);
     const big = Math.max(v.W, v.H);
-
-    // Painted apart, so text stays readable and the glow shows no edge.
-    const reach = R * 3.8;
-    const x0 = Math.max(0, Math.floor(x - reach));
-    const y0 = Math.max(0, Math.floor(y - reach));
-    const x1 = Math.min(v.W, Math.ceil(x + reach));
-    const y1 = Math.min(v.H, Math.ceil(y + reach));
-
-    g.globalAlpha = 1;
-    offscreen(g, 0, x0, y0, x1 - x0, y1 - y0, (s) => {
-      s.globalAlpha = f.enter * 0.8;
-      drawAt(s, haloSoft, x, y, R * 7);
-      s.globalAlpha = f.enter * 0.7;
-      drawAt(s, haloWarm, x, y, R * 3.6);
-
-      for (let i = 0; i < 3; i++) {
-        const k = RING_K[i];
-        const rr = R * k * (1 + Math.sin((f.t / 9) * TAU - i * 0.9) * 0.02);
-        const dir = i === 1 ? -1 : 1;
-        const a = (dir * TAU * f.t) / RING_P[i] + i * 2.2;
-        const col = i === 1 ? "rgb(43,106,91)" : "rgb(224,142,94)";
-
-        s.lineWidth = 1;
-        s.globalAlpha = f.enter * (0.75 - i * 0.2);
-        s.strokeStyle = "#e9ab7c";
-        s.beginPath();
-        s.arc(x, y, rr, 0, TAU);
-        s.stroke();
-        s.lineWidth = 2;
-        for (let j = 0; j < 6; j++) {
-          const a0 = a - dir * (j + 1) * 0.07;
-          const a1 = a - dir * j * 0.07;
-          s.globalAlpha = f.enter * 0.55 * (1 - j / 6);
-          s.strokeStyle = col;
-          s.beginPath();
-          s.arc(x, y, rr, Math.min(a0, a1), Math.max(a0, a1));
-          s.stroke();
-        }
-
-        s.globalAlpha = f.enter * (0.9 - i * 0.15);
-        s.fillStyle = col;
-        s.beginPath();
-        s.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 2.6, 0, TAU);
-        s.fill();
-      }
-
-      s.globalAlpha = f.enter;
-      drawAt(s, disc, x, y, R * 2.14);
-
-      // Dimmed evenly, so the glow fades out round, not in straight lines.
-      s.globalCompositeOperation = "destination-out";
-      s.globalAlpha = CORE_VEIL;
-      s.fillStyle = "#000";
-      s.fillRect(0, 0, v.W, v.H);
-    });
+    g.globalAlpha = f.enter * (0.35 + 0.45 * warm);
+    drawAt(g, haloWarm, x, y, big * 1.25, big * 0.8);
 
     const glare = star.kick;
-    g.globalAlpha = glare
-      ? Math.min(1, f.enter * 0.5 * (1 + 0.5 * glare))
-      : f.enter * 0.5;
-    drawAt(g, rays, x, y, big * 0.95, big * 0.95, f.t * 0.06 + star.lead);
     g.globalAlpha = glare
       ? Math.min(1, f.enter * 0.35 * (1 + 0.5 * glare))
       : f.enter * 0.35;
@@ -603,8 +580,30 @@ export function createScene(view, onAsset) {
       -f.t * 0.08 + 1 - star.lead * 0.6,
     );
 
-    g.globalAlpha = f.enter * (0.35 + 0.45 * warm);
-    drawAt(g, haloWarm, x, y, big * 1.25, big * 0.8);
+    g.globalAlpha = glare
+      ? Math.min(1, f.enter * 0.5 * (1 + 0.5 * glare))
+      : f.enter * 0.5;
+    drawAt(g, rays, x, y, big * 0.95, big * 0.95, f.t * 0.06 + star.lead);
+  }
+
+  function drawSun(g, f) {
+    const { x, y, R } = sunNow;
+    if (!seen(y, R * 4)) return;
+
+    g.globalAlpha = f.enter * CORE_SHOW;
+    drawAt(g, core, x, y, R * 7);
+    for (let i = 0; i < rings.length; i++) {
+      const dir = i === 1 ? -1 : 1;
+      drawAt(
+        g,
+        rings[i].img,
+        x,
+        y,
+        rings[i].size * (1 + Math.sin((f.t / 9) * TAU - i * 0.9) * 0.02),
+        undefined,
+        (dir * TAU * f.t) / RING_P[i] + i * 2.2,
+      );
+    }
     g.globalAlpha = 1;
   }
 
@@ -617,8 +616,9 @@ export function createScene(view, onAsset) {
 
   // Reused every frame.
   const spine = [];
+  const box = [0, 0, 0, 0];
 
-  function drawDragon(g, f) {
+  function drawDragon(f) {
     const zk = u * 1.5;
     const y = sy(0.95, f);
     const Ay = v.H * 0.12;
@@ -669,15 +669,46 @@ export function createScene(view, onAsset) {
     const R = 20 * zk;
     spine.t = f.t;
     const d = dragonBody(spine, R);
-    const hp = dragonHeadPaths();
     const h = spine[0];
     const hs = h.side >= 0 ? Math.max(0.3, h.side) : Math.min(-0.3, h.side);
-    const jaw = 0.06 + 0.06 * breathe(f.t, 3);
 
     const hx = h.x + h.tx * R * 0.25;
     const hy = h.y + h.ty * R * 0.25;
     dragonGaze(dm, f, hx, hy, h.ang, 220 * u);
     const hang = h.ang + dm.gaze;
+
+    dragonAt(T + 0.35, cx, cy, Ax, Ay);
+    const ex = AT[0];
+    const ey = AT[1];
+    spineBox(box, spine, 92 * zk);
+    stage.lay(
+      v,
+      cell.dragon,
+      Math.min(box[0], ex - 36 * zk),
+      Math.min(box[1], ey - 36 * zk),
+      Math.max(box[2], ex + 36 * zk),
+      Math.max(box[3], ey + 36 * zk),
+      SHOW,
+      (g) => paintDragon(g, f, d, hx, hy, hang, hs, ex, ey, zk),
+    );
+
+    // Read by taps and the breath.
+    dm.seen = true;
+    dm.hx = hx;
+    dm.hy = hy;
+    dm.dx = Math.cos(hang);
+    dm.dy = Math.sin(hang);
+    dm.mx = hx + dm.dx * 33 * zk * 1.95;
+    dm.my = hy + dm.dy * 33 * zk * 1.95;
+    if (dm.breath > 0 && !f.calm) breathOut(f, zk);
+    else breathAcc = 0;
+  }
+
+  function paintDragon(g, f, d, hx, hy, hang, hs, ex, ey, zk) {
+    const N = spine.length;
+    const R = 20 * zk;
+    const hp = dragonHeadPaths();
+    const jaw = 0.06 + 0.06 * breathe(f.t, 3);
 
     // Head frame: x along the heading, y rolled with the body.
     const inHead = () => {
@@ -689,9 +720,6 @@ export function createScene(view, onAsset) {
 
     const leg0 = dragonLeg(d.legs[0], R * 1.45, f.t);
     const leg1 = dragonLeg(d.legs[1], R * 1.45, f.t);
-    dragonAt(T + 0.35, cx, cy, Ax, Ay);
-    const ex = AT[0];
-    const ey = AT[1];
     const pulse = breathe(f.t, 2);
     const a = 0.62 * f.enter;
 
@@ -732,21 +760,14 @@ export function createScene(view, onAsset) {
     }
     g.restore();
 
-    for (let i = 0; i < d.mane.length + d.tailFan.length; i++) {
-      const tail = i >= d.mane.length;
-      g.strokeStyle = HAIR[(tail ? i - d.mane.length + 1 : i) % 2];
-      g.lineWidth = 2.2 * zk;
-      g.globalAlpha = a * 0.85;
-      strokeStrand(g, tail ? d.tailFan[i - d.mane.length] : d.mane[i]);
-    }
+    g.lineWidth = 2.2 * zk;
+    g.globalAlpha = a * 0.85;
+    strokeHair(g, d, HAIR);
 
-    g.save();
+    haloStroke(g, d.body, "rgb(255,240,222)", zk, a * 0.95);
     g.globalAlpha = a;
-    g.shadowColor = "rgba(255,240,222,0.95)";
-    g.shadowBlur = 12 * zk;
     g.fillStyle = "#fbf7f1";
     g.fill(d.body);
-    g.restore();
 
     g.globalAlpha = a * 0.9;
     g.fillStyle = GOLD;
@@ -755,22 +776,7 @@ export function createScene(view, onAsset) {
     g.fill(d.belly);
     g.strokeStyle = "rgba(205,150,110,0.55)";
     g.lineWidth = 0.9 * zk;
-    for (let i = 0; i < d.scales.length; i++) {
-      const sc = d.scales[i];
-      const p = sc[0];
-      const q = sc[1];
-      const c = sc[2];
-
-      g.beginPath();
-      g.moveTo(p[0], p[1]);
-      g.quadraticCurveTo(
-        c.x - c.tx * c.r * 0.5,
-        c.y - c.ty * c.r * 0.5,
-        q[0],
-        q[1],
-      );
-      g.stroke();
-    }
+    strokeScales(g, d.scales);
 
     g.globalAlpha = a * 0.45;
     g.strokeStyle = "rgba(74,95,98,0.6)";
@@ -864,17 +870,6 @@ export function createScene(view, onAsset) {
     }
     g.restore();
 
-    // Read by taps and the breath.
-    dm.seen = true;
-    dm.hx = hx;
-    dm.hy = hy;
-    dm.dx = Math.cos(hang);
-    dm.dy = Math.sin(hang);
-    dm.mx = hx + dm.dx * 33 * zk * 1.95;
-    dm.my = hy + dm.dy * 33 * zk * 1.95;
-    if (dm.breath > 0 && !f.calm) breathOut(f, zk);
-    else breathAcc = 0;
-    g.globalAlpha = 1;
   }
 
   // V, circle, spiral, wave.
@@ -905,7 +900,7 @@ export function createScene(view, onAsset) {
     AT[1] = Math.sin(i * 0.6 + (TAU * t) / 2.5) * 14;
   };
 
-  function drawFlock(g, f) {
+  function drawFlock(f) {
     const y = sy(0.45, f);
     if (!seen(y, 160 * u)) return;
 
@@ -917,11 +912,7 @@ export function createScene(view, onAsset) {
     const m = smooth(0.48, 1, k - from);
     const to = (from + 1) % 4;
 
-    g.strokeStyle = INK;
-    g.lineCap = "round";
-    g.lineJoin = "round";
-    g.lineWidth = 1.5 * u;
-    g.globalAlpha = f.enter * 0.75;
+    let far = 0;
     for (let i = 0; i < 24; i++) {
       FORM(from, i, f.t);
       const ax = AT[0];
@@ -937,28 +928,47 @@ export function createScene(view, onAsset) {
       b.sx = x + b.ox;
       b.sy = by2 + b.oy;
 
-      const rest = smooth(0.2, 0.8, Math.sin(f.t * 0.6 + i * 0.8) * 0.5 + 0.5);
-      const flap = mix(Math.sin(f.t * 7.5 + i * 1.3), 0.35, rest * 0.8);
-      gull(g, b.sx, b.sy, 7 * u, flap);
+      far = Math.max(far, Math.abs(b.sx - cx), Math.abs(b.sy - cy) * 1.5);
     }
+
+    const rx = far + 16 * u;
+    const ry = far / 1.5 + 16 * u;
+    stage.lay(
+      v,
+      cell.flock,
+      cx - rx,
+      cy - ry,
+      cx + rx,
+      cy + ry,
+      f.enter * SHOW * 0.75,
+      (s) => paintGulls(s, f),
+    );
 
     fm.seen = true;
     fm.cx = cx;
     fm.cy = cy;
     fm.r = 130 * u;
-    g.globalAlpha = 1;
   }
 
-  function gull(g, x, y, w, flap) {
+  // One stroke for the whole flock.
+  function paintGulls(g, f) {
+    const w = 7 * u;
+    g.strokeStyle = INK;
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    g.lineWidth = 1.5 * u;
     g.beginPath();
-    g.moveTo(x - w, y - flap * w * 0.55);
-    g.quadraticCurveTo(x - w * 0.45, y - w * 0.38 - flap * w * 0.33, x, y);
-    g.quadraticCurveTo(
-      x + w * 0.45,
-      y - w * 0.38 - flap * w * 0.33,
-      x + w,
-      y - flap * w * 0.55,
-    );
+    for (let i = 0; i < 24; i++) {
+      const x = fm.birds[i].sx;
+      const y = fm.birds[i].sy;
+      const rest = smooth(0.2, 0.8, Math.sin(f.t * 0.6 + i * 0.8) * 0.5 + 0.5);
+      const flap = mix(Math.sin(f.t * 7.5 + i * 1.3), 0.35, rest * 0.8);
+      const mid = y - w * 0.38 - flap * w * 0.33;
+      const tip = y - flap * w * 0.55;
+      g.moveTo(x - w, tip);
+      g.quadraticCurveTo(x - w * 0.45, mid, x, y);
+      g.quadraticCurveTo(x + w * 0.45, mid, x + w, tip);
+    }
     g.stroke();
   }
 
@@ -972,7 +982,7 @@ export function createScene(view, onAsset) {
     AT[1] = cy + Ay * Math.sin(2 * th) - (1 - Math.cos(loop)) * r;
   }
 
-  function drawPaperPlane(g, f) {
+  function drawPaperPlane(f) {
     const cy = sy(2.0, f) - f.py * 10;
     if (!seen(cy, 140 * u)) return;
 
@@ -980,26 +990,44 @@ export function createScene(view, onAsset) {
     const Ax = v.W * 0.3;
     const Ay = 50 * u;
 
-    g.fillStyle = TEAL;
-    for (let i = 2; i < 30; i++) {
-      planeAt(f.t - i * 0.03, cx, cy, Ax, Ay);
-      const tx = AT[0];
-      const ty = AT[1];
-      g.globalAlpha = f.enter * 0.5 * (1 - i / 30);
-      g.fillRect(tx - 1, ty - 1, 2, 2);
-    }
-
     planeAt(f.t, cx, cy, Ax, Ay);
     const x = AT[0];
     const y = AT[1];
     planeAt(f.t - 0.02, cx, cy, Ax, Ay);
     const bx = AT[0];
     const by = AT[1];
-    g.globalAlpha = f.enter;
+    const r = 36 * u;
+    stage.lay(
+      v,
+      cell.plane,
+      x - r,
+      y - r,
+      x + r,
+      y + r,
+      f.enter * SHOW,
+      (s) => paintPlane(s, x, y, Math.atan2(y - by, x - bx)),
+    );
+  }
 
+  function drawPlaneTrail(g, f) {
+    if (!cell.plane.on) return;
+
+    const cy = sy(2.0, f) - f.py * 10;
+    const cx = v.W * (v.desk ? 0.56 : 0.5) - f.px * 10;
+    g.fillStyle = TEAL;
+    for (let i = 2; i < 30; i++) {
+      planeAt(f.t - i * 0.03, cx, cy, v.W * 0.3, 50 * u);
+      g.globalAlpha = f.enter * SHOW * 0.5 * (1 - i / 30);
+      g.fillRect(AT[0] - 1, AT[1] - 1, 2, 2);
+    }
+    g.globalAlpha = 1;
+  }
+
+  function paintPlane(g, x, y, ang) {
+    g.globalAlpha = 1;
     g.save();
     g.translate(x, y);
-    g.rotate(Math.atan2(y - by, x - bx));
+    g.rotate(ang);
     g.scale(1.4 * u, 1.4 * u);
     tri(g, "#9fb4b8", 22, 0, -16, 3, -11, 12);
     tri(g, "#ffffff", 22, 0, -20, -13, -13, 1);
@@ -1035,7 +1063,10 @@ export function createScene(view, onAsset) {
         f.py * 16;
 
       g.globalAlpha =
-        f.enter * 0.85 * smooth(0, 60, q) * (1 - smooth(span - 60, span, q));
+        f.enter *
+        SHOW *
+        0.85 *
+        smooth(0, 60, q) * (1 - smooth(span - 60, span, q));
       d.sx = x + d.ox;
       d.sy = y + d.oy;
       drawAt(
@@ -1060,134 +1091,150 @@ export function createScene(view, onAsset) {
     foxT += dt * (1 - f.live);
   }
 
-  // Depends only on the layer's length: made once per size, not every frame.
-  const rayGrads = [null, null, null];
-  const rayLens = [0, 0, 0];
+  // `ground`: where the ground is this frame, or null while out of sight.
+  let ground = null;
 
-  function rayGrad(s, L, len) {
-    if (rayLens[L] !== len || !rayGrads[L]) {
-      const rg = s.createLinearGradient(0, 0, 0, -len);
-      rg.addColorStop(0, "rgba(255,214,160,0.5)");
-      rg.addColorStop(1, "rgba(255,214,160,0)");
-      rayGrads[L] = rg;
-      rayLens[L] = len;
-    }
-    return rayGrads[L];
-  }
-
-  function drawRidgeGroup(g, f) {
+  function layGround(f) {
+    ground = null;
     const h = v.H * 0.62;
-    const y = sy(5.45, f);
-    if (y + h * 0.52 - 60 * u > v.H) return;
-
-    const y0 = Math.max(0, Math.floor(y));
     const R = Math.max(v.W * 1.05, 900);
     const cx = v.W * 0.5;
+
+    // On whole device pixels, so the kept pictures stay sharp.
+    const y = Math.round(sy(5.45, f) * v.dpr) / v.dpr;
+    if (y + h * 0.52 - 60 * u > v.H) return;
+
     const cyc = y + h * 0.52 + R;
     const crest = (x) => cyc - Math.sqrt(Math.max(0, R * R - (x - cx) ** 2));
     const slope = (x) =>
       Math.atan((x - cx) / Math.sqrt(Math.max(1, R * R - (x - cx) ** 2)));
 
-    g.globalAlpha = f.enter;
-    offscreen(g, 1, 0, y0, v.W, v.H - y0, (s) => {
-      s.drawImage(ridge, 0, y, v.W, h);
+    // Rays and plants move slowly: each is repainted in turn at a lower rate
+    // in its own strip, and only moved with the camera in between.
+    const every = v.desk ? 0.03 : 0.06;
+    const drop = R - Math.sqrt(Math.max(0, R * R - cx * cx));
+    const tall = h * 0.5 + 12;
+    const top = Math.round((y + h * 0.52 - tall) * v.dpr) / v.dpr;
+    const floor = Math.ceil(drop + 98 * u);
+    const bed = Math.round((y + h * 0.52 - 52 * u) * v.dpr) / v.dpr;
+    const strip = Math.ceil(tall + drop + 16);
+    stage.keep(v, cell.rays, 0, top, v.W, strip, every, f.enter, (s) =>
+      paintRidgeRays(s, f, h, (x) => crest(x) - top),
+    );
+    stage.keep(v, cell.flora, 0, bed, v.W, floor, every, f.enter, (s) =>
+      paintFlora(s, f, (x) => crest(x) - bed),
+    );
 
-      for (let i = 0; i < 2; i++) {
-        const mx = wrap(i * v.W * 0.6 + f.t * (6 + i * 3), v.W + 400) - 200;
-        s.globalAlpha = 0.3 + 0.3 * breathe(f.t, 8, i * 3);
-        drawAt(s, haloSoft, mx, crest(mx) - 4 + i * 12, v.W * 0.45, 30);
-      }
+    // Desktop: in the right margin, clear of the text column.
+    const bx = v.desk ? v.right + (v.W - v.right) / 2 : v.W * 0.18;
+    const by = crest(bx) + 12 * u;
+    stage.lay(
+      v,
+      cell.mailbox,
+      bx - 40 * u,
+      by - 78 * u,
+      bx + 46 * u,
+      by + 6 * u,
+      f.enter,
+      (s) => drawMailbox(s, f, bx, by),
+    );
 
-      for (let L = 0; L < 3; L++) {
-        const period = RAY_PERIOD[L];
-        for (let i = 0; i < 5; i++) {
-          const rx = ((i + 0.5 + L * 0.31) / 5) * v.W;
-          const base = crest(rx);
-          const len = h * (0.5 - L * 0.1);
-          const wid =
-            (26 + L * 12) * u * (1 + 0.6 * gust(gustLag(f.t, rx, v.W)));
-          const lean = Math.sin((f.t / period) * TAU + i * 1.7) * 0.12;
-
-          s.save();
-          s.translate(rx, base);
-          s.rotate(lean);
-          s.fillStyle = rayGrad(s, L, len);
-          s.globalAlpha = 0.18 + 0.14 * breathe(f.t, period, i / 5);
-          s.beginPath();
-          s.moveTo(-wid * 0.3, 0);
-          s.lineTo(-wid, -len);
-          s.lineTo(wid, -len);
-          s.lineTo(wid * 0.3, 0);
-          s.fill();
-          s.restore();
-        }
-      }
-
-      s.globalAlpha = 1;
-      for (let n = 0; n < trees.length; n++) {
-        const tr = trees[n];
-        const gx = tr.x * v.W;
-        const t = tr.size * u;
-        const kick = gustKick(gustLag(f.t, gx, v.W));
-        const sw = Math.sin((f.t / 3.4) * TAU + tr.x * 7) * 0.04 + kick * 0.08;
-
-        s.save();
-        s.translate(gx, crest(gx) + 2);
-        s.transform(1, 0, sw, 1, 0, 0);
-        s.strokeStyle = "#8a6748";
-        s.lineWidth = t * 0.12;
-        s.beginPath();
-        s.moveTo(0, 0);
-        s.lineTo(0, -t * 0.55);
-        s.stroke();
-        for (let m = 0; m < TREE_CROWN.length; m++) {
-          const cr = TREE_CROWN[m];
-          s.fillStyle = cr[3];
-          s.beginPath();
-          s.arc(cr[0] * t, cr[1] * t, cr[2] * t, 0, TAU);
-          s.fill();
-        }
-        s.restore();
-      }
-
-      s.lineCap = "round";
-      for (let n = 0; n < flowers.length; n++) {
-        const fl = flowers[n];
-        const gx = fl.x * v.W;
-        const gy = crest(gx) + fl.d * u;
-
-        const sway =
-          Math.sin((f.t / 3) * TAU - gx * 0.012) *
-          0.16 *
-          (1 + 1.5 * gust(gustLag(f.t, gx, v.W)));
-
-        const hh = fl.h * u;
-        const tx = gx + Math.sin(sway) * hh;
-        const ty = gy - Math.cos(sway) * hh;
-
-        s.strokeStyle = "#7fb36a";
-        s.lineWidth = 1;
-        s.beginPath();
-        s.moveTo(gx, gy);
-        s.lineTo(tx, ty);
-        s.stroke();
-        s.fillStyle = fl.c;
-        s.beginPath();
-        s.arc(tx, ty, fl.r * u, 0, TAU);
-        s.fill();
-      }
-
-      drawMailbox(s, f, crest);
-      drawFox(s, f, crest, slope);
-    });
-
-    g.globalAlpha = 1;
+    const dist = (v.desk ? 150 : 100) * u;
+    const fx = (v.desk ? v.gapX - 20 : v.W * 0.58) - dist / 2;
+    const fy = crest(fx + dist / 2) + 16 * u;
+    stage.lay(
+      v,
+      cell.fox,
+      fx - 56 * u,
+      fy - 56 * u,
+      fx + dist + 56 * u,
+      fy + 24 * u,
+      f.enter,
+      (s) => drawFox(s, f, crest, slope),
+    );
+    ground = { y, h, crest };
   }
 
-  function drawMailbox(s, f, crest) {
-    // Desktop: in the right margin, clear of the text column.
-    const x = v.desk ? v.right + (v.W - v.right) / 2 : v.W * 0.18;
-    const gy = crest(x) + 12 * u;
+  function putGround(g, f) {
+    if (!ground) return;
+
+    const { y, h, crest } = ground;
+    g.globalAlpha = f.enter;
+    g.drawImage(ridge, 0, y, v.W, h);
+    for (let i = 0; i < 2; i++) {
+      const mx = wrap(i * v.W * 0.6 + f.t * (6 + i * 3), v.W + 400) - 200;
+      g.globalAlpha = f.enter * (0.3 + 0.3 * breathe(f.t, 8, i * 3));
+      drawAt(g, haloSoft, mx, crest(mx) - 4 + i * 12, v.W * 0.45, 30);
+    }
+    stage.put(g, cell.rays);
+    stage.put(g, cell.flora);
+    stage.put(g, cell.mailbox);
+    stage.put(g, cell.fox);
+  }
+
+  function paintRidgeRays(s, f, h, crest) {
+    for (let L = 0; L < 3; L++) {
+      const period = RAY_PERIOD[L];
+      const len = h * (0.5 - L * 0.1);
+      for (let i = 0; i < 5; i++) {
+        const rx = ((i + 0.5 + L * 0.31) / 5) * v.W;
+        const wid =
+          (26 + L * 12) * u * (1 + 0.6 * gust(gustLag(f.t, rx, v.W)));
+
+        s.save();
+        s.translate(rx, crest(rx));
+        s.rotate(Math.sin((f.t / period) * TAU + i * 1.7) * 0.12);
+        s.globalAlpha = 0.18 + 0.14 * breathe(f.t, period, i / 5);
+        s.drawImage(beamArt, -wid, -len, wid * 2, len);
+        s.restore();
+      }
+    }
+  }
+
+  function paintFlora(s, f, crest) {
+    s.globalAlpha = 1;
+    for (let n = 0; n < trees.length; n++) {
+      const tr = trees[n];
+      const gx = tr.x * v.W;
+      const t = tr.size * u;
+      const kick = gustKick(gustLag(f.t, gx, v.W));
+      const sw = Math.sin((f.t / 3.4) * TAU + tr.x * 7) * 0.04 + kick * 0.08;
+
+      s.save();
+      s.translate(gx, crest(gx) + 2);
+      s.transform(1, 0, sw, 1, 0, 0);
+      s.drawImage(treeArt, -t * 0.6, -t * 1.2, t * 1.2, t * 1.2);
+      s.restore();
+    }
+
+    // Stems in one stroke, heads as sprites.
+    s.lineCap = "round";
+    s.strokeStyle = "#7fb36a";
+    s.lineWidth = 1;
+    s.beginPath();
+    for (let n = 0; n < flowers.length; n++) {
+      const fl = flowers[n];
+      const gx = fl.x * v.W;
+      const gy = crest(gx) + fl.d * u;
+      const sway =
+        Math.sin((f.t / 3) * TAU - gx * 0.012) *
+        0.16 *
+        (1 + 1.5 * gust(gustLag(f.t, gx, v.W)));
+      fl.tx = gx + Math.sin(sway) * fl.h * u;
+      fl.ty = gy - Math.cos(sway) * fl.h * u;
+      s.moveTo(gx, gy);
+      s.lineTo(fl.tx, fl.ty);
+    }
+    s.stroke();
+
+    for (let n = 0; n < flowers.length; n++) {
+      const fl = flowers[n];
+      drawAt(s, flowerArt[fl.c], fl.tx, fl.ty, fl.r * u * 2.5);
+    }
+  }
+
+  function drawMailbox(s, f, x, gy) {
+    s.lineCap = "round";
     s.save();
     s.translate(x, gy);
     s.scale(u * 1.2, u * 1.2);
@@ -1488,39 +1535,47 @@ export function createScene(view, onAsset) {
     "168,136,220",
   ];
 
-  const BAND_STOPS = BANDS.map((rgb) => [
-    `rgba(${rgb},1)`,
-    `rgba(${rgb},0.6)`,
-    `rgba(${rgb},0)`,
-  ]);
+  // Painted once on first sight, then only moved and faded.
+  function paintArch(R, lw) {
+    const w = Math.min(v.W + 12, R * 2 + lw * 2);
+    const h = R + lw;
+    const k = v.desk ? 1 : v.dpr;
+    const c = makeCanvas(w * k, h * k);
+    const g = c.getContext("2d");
+    g.scale(k, k);
+    for (let i = 0; i < BANDS.length; i++) {
+      const r = R - i * lw;
+      const grad = g.createLinearGradient(0, h - r, 0, h);
+      grad.addColorStop(0, `rgba(${BANDS[i]},1)`);
+      grad.addColorStop(0.55, `rgba(${BANDS[i]},0.6)`);
+      grad.addColorStop(1, `rgba(${BANDS[i]},0)`);
+      g.strokeStyle = grad;
+      g.lineWidth = lw * 1.05;
+      g.beginPath();
+      g.arc(w / 2, h, r, Math.PI, TAU);
+      g.stroke();
+    }
+    return { img: freeze(c), w, h };
+  }
 
   function drawRainbow(g, f) {
     const y = sy(3.2, f);
     const high = smooth(0.4, 0.6, f.s);
-    if (high <= 0 || !seen(y, v.H)) return;
-
     const R = Math.max(v.W * 0.46, v.H * 0.62);
-    const cx = v.W * 0.5 - f.px * 3;
-    const cy = y + R * 0.92 - f.py * 3;
     const lw = Math.max(6, R * 0.018);
+    const top = y - R * 0.08 - lw - f.py * 3;
+    if (high <= 0 || top > v.H || top + R + lw < 0) return;
+
+    if (!arch) arch = paintArch(R, lw);
     const bloom = 0.55 + 0.45 * Math.sin((f.t / 10) * TAU);
-
-    g.lineCap = "butt";
-    for (let i = 0; i < BANDS.length; i++) {
-      const stops = BAND_STOPS[i];
-      const r = R - i * lw;
-      const grad = g.createLinearGradient(0, cy - r, 0, cy);
-      grad.addColorStop(0, stops[0]);
-      grad.addColorStop(0.55, stops[1]);
-      grad.addColorStop(1, stops[2]);
-      g.strokeStyle = grad;
-      g.lineWidth = lw * 1.05;
-      g.globalAlpha = f.enter * high * 0.22 * bloom;
-      g.beginPath();
-      g.arc(cx, cy, r, Math.PI, TAU);
-      g.stroke();
-    }
-
+    g.globalAlpha = f.enter * high * 0.22 * bloom * SHOW;
+    g.drawImage(
+      arch.img,
+      v.W * 0.5 - f.px * 3 - arch.w / 2,
+      top,
+      arch.w,
+      arch.h,
+    );
     g.globalAlpha = 1;
   }
 
@@ -1533,7 +1588,7 @@ export function createScene(view, onAsset) {
   // Reused every frame.
   const ribbonPts = [];
 
-  function drawRibbon(g, f) {
+  function drawRibbon(f) {
     const y = sy(2.7, f);
     const Ay = v.H * 0.09;
     if (!seen(y, Ay + 120 * u)) return;
@@ -1567,19 +1622,47 @@ export function createScene(view, onAsset) {
       r.bx = mx - nx * w * twist;
       r.by = my - ny * w * twist;
       r.tw = twist;
+      if (i === 0) {
+        box[0] = box[2] = mx;
+        box[1] = box[3] = my;
+      }
+      box[0] = Math.min(box[0], mx);
+      box[1] = Math.min(box[1], my);
+      box[2] = Math.max(box[2], mx);
+      box[3] = Math.max(box[3], my);
     }
 
-    g.globalAlpha = f.enter * 0.85;
-    for (let i = 0; i < N - 1; i++) {
-      const p = pts[i];
-      const q = pts[i + 1];
-      g.fillStyle = p.tw > 0 ? "#f4ae8c" : "#f2cf86";
+    const pad = 12 * u;
+    stage.lay(
+      v,
+      cell.ribbon,
+      box[0] - pad,
+      box[1] - pad,
+      box[2] + pad,
+      box[3] + pad,
+      f.enter * SHOW * 0.85,
+      paintRibbon,
+    );
+  }
+
+  // One fill per side of the silk.
+  function paintRibbon(g) {
+    const pts = ribbonPts;
+    const N = pts.length;
+    for (let side = 0; side < 2; side++) {
+      g.fillStyle = side ? "#f2cf86" : "#f4ae8c";
       g.beginPath();
-      g.moveTo(p.ax, p.ay);
-      g.lineTo(q.ax, q.ay);
-      g.lineTo(q.bx, q.by);
-      g.lineTo(p.bx, p.by);
-      g.closePath();
+      for (let i = 0; i < N - 1; i++) {
+        const p = pts[i];
+        if (p.tw > 0 === side > 0) continue;
+
+        const q = pts[i + 1];
+        g.moveTo(p.ax, p.ay);
+        g.lineTo(q.ax, q.ay);
+        g.lineTo(q.bx, q.by);
+        g.lineTo(p.bx, p.by);
+        g.closePath();
+      }
       g.fill();
     }
 
@@ -1592,172 +1675,7 @@ export function createScene(view, onAsset) {
     g.globalAlpha = 1;
   }
 
-  const sheen = glow("255,255,255", [
-    [0, 0.9],
-    [0.45, 0.35],
-    [1, 0],
-  ]);
-
-  const shade = glow("40,52,64", [
-    [0, 0.8],
-    [0.5, 0.3],
-    [1, 0],
-  ]);
-
-  // The painted rectangle: outline plus room for the halo, glows and spout.
-  const box = [0, 0, 0, 0];
-
-  const grow = (p) => {
-    if (p[0] < box[0]) box[0] = p[0];
-    if (p[0] > box[2]) box[2] = p[0];
-    if (p[1] < box[1]) box[1] = p[1];
-    if (p[1] > box[3]) box[3] = p[1];
-  };
-
-  function whaleBox(w, len) {
-    box[0] = box[1] = Infinity;
-    box[2] = box[3] = -Infinity;
-    for (let i = 0; i < w.outline.length; i++) grow(w.outline[i]);
-    grow(w.finTip);
-    grow(w.pecTip);
-    grow(w.flukeTips[0]);
-    grow(w.flukeTips[1]);
-
-    const pad = 0.12 * len + 30 * u;
-    box[0] = Math.min(box[0] - pad, w.blow[0] - 90 * u);
-    box[1] = Math.min(box[1] - pad, w.blow[1] - 150 * u);
-    box[2] = Math.max(box[2] + pad, w.blow[0] + 90 * u);
-    box[3] = box[3] + pad;
-
-    return box;
-  }
-
-  function drawWhale(g, f) {
-    const len = 470 * u;
-    const y0 = sy(3.6, f) + Math.sin((f.t / 10) * TAU) * 10 * u - f.py * 8;
-    if (!seen(y0, 0.4 * len)) return false;
-
-    const span = v.W + len * 2.2;
-    const hx =
-      wrap(f.t * (v.W / 36) + span * 0.35, span) - len * 0.6 - f.px * 8;
-    if (hx < -40 * u || hx - len * 1.1 > v.W + 40 * u) return false;
-
-    const w = orcaShape(hx, y0, len, f.t);
-    const a = f.enter;
-
-    for (let i = 0; i < w.belly.length; i += 3) {
-      g.globalAlpha = a * 0.18;
-      drawAt(
-        g,
-        pinkGlow,
-        w.belly[i][0],
-        w.belly[i][1] + 0.03 * len,
-        0.16 * len,
-        0.06 * len,
-      );
-    }
-
-    const grad = g.createLinearGradient(0, y0 - 0.13 * len, 0, y0 + 0.13 * len);
-    grad.addColorStop(0, "#4a5e70");
-    grad.addColorStop(0.55, "#64798c");
-    grad.addColorStop(1, "#7d91a4");
-
-    g.save();
-    g.globalAlpha = a * 0.82;
-    g.shadowColor = "rgba(255,244,230,0.9)";
-    g.shadowBlur = 16 * u;
-    g.fillStyle = grad;
-    g.fill(w.body);
-    g.restore();
-
-    const b1 = w.back[0];
-    const b2 = w.back[1];
-    clipGlow(
-      g,
-      w.body,
-      sheen,
-      b2[0],
-      b2[1],
-      0.42 * len,
-      0.06 * len,
-      w.saddle.rot,
-      a * 0.22,
-    );
-
-    clipGlow(
-      g,
-      w.body,
-      sheen,
-      b1[0],
-      b1[1],
-      0.18 * len,
-      0.04 * len,
-      w.saddle.rot,
-      a * 0.18,
-    );
-
-    clipGlow(
-      g,
-      w.body,
-      shade,
-      w.belly[9][0],
-      w.belly[9][1],
-      0.3 * len,
-      0.08 * len,
-      w.saddle.rot,
-      a * 0.25,
-    );
-
-    g.globalAlpha = a * 0.94;
-    g.fillStyle = "#fbf6ee";
-    g.fill(w.white);
-    clipGlow(
-      g,
-      w.body,
-      sheen,
-      w.saddle.at[0],
-      w.saddle.at[1],
-      w.saddle.w,
-      w.saddle.h,
-      w.saddle.rot,
-      a * 0.55,
-    );
-
-    g.globalAlpha = a * 0.45;
-    g.strokeStyle = "#2f3a40";
-    g.lineWidth = 1 * u;
-    g.stroke(w.mouth);
-    g.globalAlpha = a;
-    g.fillStyle = "#2a3338";
-    g.beginPath();
-    g.arc(w.eye[0], w.eye[1], 2.4 * u, 0, TAU);
-    g.fill();
-
-    const k = wrap(f.t, 8);
-    if (k < 2.2) {
-      const q = k / 2.2;
-      const bx = w.blow[0];
-      const by = w.blow[1];
-      for (let j = 0; j < 5; j++) {
-        const s = (j - 2) / 2;
-        g.globalAlpha = a * bell(q) * 0.9;
-        drawAt(
-          g,
-          puff,
-          bx + s * 40 * u * easeOut(q),
-          by - (14 + 90 * easeOut(q)) * u + Math.abs(s) * 20 * u * q,
-          (20 + 16 * q) * u,
-          (17 + 12 * q) * u,
-        );
-      }
-    }
-
-    g.globalAlpha = 1;
-
-    return whaleBox(w, len);
-  }
-
-  function drawCranes(g, f) {
+  function drawCranes(f) {
     const y0 = sy(4.5, f) + Math.sin((f.t / 10) * TAU) * 10 * u - f.py * 8;
     if (!seen(y0, 140 * u)) return;
 
@@ -1768,6 +1686,19 @@ export function createScene(view, onAsset) {
     const lap = Math.floor(f.t / 10);
     const e = smooth(0.7, 1, frac(f.t / 10));
 
+    stage.lay(
+      v,
+      cell.cranes,
+      lx - 78 * u,
+      y0 - 160 * u,
+      lx + 250 * u,
+      y0 + 160 * u,
+      SHOW,
+      (s) => paintCranes(s, f, n, lx, y0, lap, e),
+    );
+  }
+
+  function paintCranes(g, f, n, lx, y0, lap, e) {
     g.lineCap = "round";
     g.lineJoin = "round";
     for (let b = 0; b < n; b++) {
@@ -2064,30 +1995,43 @@ export function createScene(view, onAsset) {
     else skyTap(ev, f);
   }
 
-  // The backdrop slides in underneath, nearest layer first.
-  function back(g, f) {
-    sunPos(f);
-    drawRidgeGroup(g, f);
-    drawClouds(g, f, 0, 0.6);
-    drawTwinkles(g, f);
-    drawSun(g, f);
-    drawCirrus(g, f);
-    drawDust(g, f);
+  // Soft light first, at half the resolution.
+  const haze = (f) => (g) => {
     drawVeil(g, f);
-  }
+    drawCirrus(g, f);
+    drawBeams(g, f);
+  };
 
-  function objects(g, f) {
+  function draw(g, f) {
+    sunPos(f);
     tick(f);
-    drawRainbow(g, f);
-    drawDragon(g, f);
-    drawFlock(g, f);
-    drawPaperPlane(g, f);
-    drawRibbon(g, f);
-    drawCranes(g, f);
-    drawSeeds(g, f);
-  }
 
-  function front(g, f) {
+    // The sheet first, in one go.
+    stage.begin();
+    stage.soft(v, cell.haze, haze(f));
+    layGround(f);
+    drawDragon(f);
+    drawFlock(f);
+    drawPaperPlane(f);
+    drawRibbon(f);
+    drawCranes(f);
+    stage.flush(v, f.real);
+
+    // Then the screen, farthest first.
+    stage.put(g, cell.haze);
+    drawDust(g, f);
+    drawSun(g, f);
+    drawTwinkles(g, f);
+    drawClouds(g, f, 0, 0.6);
+    putGround(g, f);
+    drawRainbow(g, f);
+    stage.put(g, cell.dragon);
+    stage.put(g, cell.flock);
+    drawPlaneTrail(g, f);
+    stage.put(g, cell.plane);
+    stage.put(g, cell.ribbon);
+    stage.put(g, cell.cranes);
+    drawSeeds(g, f);
     drawClouds(g, f, 0.6, 2);
     fx.step(f.dt);
     fx.draw(g);
@@ -2095,26 +2039,29 @@ export function createScene(view, onAsset) {
 
   resize(view);
 
-  // Own layer with a lighter veil (index.js), so it still reads behind text.
-  const soft = (g, f) => drawWhale(g, f);
+  // Pictures made for one screen size; resize() repaints them identically
+  // (seeded).
+  function drop() {
+    dust.forEach((l) => free(l.img));
+    rings.forEach((l) => free(l.img));
+    free(ridge);
+    free(core);
+    free(arch && arch.img);
+    dust = [];
+    rings = [];
+    ridge = arch = core = null;
+  }
 
-  // resize() repaints the released textures identically (seeded).
   function sleep() {
     fx.clear();
-
-    for (let n = 0; n < dust.length; n++) {
-      const l = dust[n];
-      l.img.width = l.img.height = 1;
-    }
-
-    dust = [];
-    ridge = null;
+    drop();
+    stage.release();
   }
 
   // The loop keeps running while a response is playing.
   const busy = () => fx.busy() || stir;
 
-  return { resize, objects, soft, front, back, sleep, busy, input };
+  return { resize, draw, sleep, busy, input };
 }
 
 // Pose is set by drawCrane in `crane`; outline points are reused.
@@ -2208,6 +2155,53 @@ function cranePaths() {
       bill: new Path2D("M-42 -4.2 L-51 -2.8 L-42 -2.2 Z"),
     };
   return craneCache;
+}
+
+// A beam 64 wide at the top, narrowing to the ground, full at its foot.
+function paintBeam() {
+  return sprite(64, 128, (g) => {
+    const fade = g.createLinearGradient(0, 128, 0, 0);
+    fade.addColorStop(0, "rgba(255,214,160,0.5)");
+    fade.addColorStop(1, "rgba(255,214,160,0)");
+    g.fillStyle = fade;
+    g.beginPath();
+    g.moveTo(22.4, 128);
+    g.lineTo(0, 0);
+    g.lineTo(64, 0);
+    g.lineTo(41.6, 128);
+    g.fill();
+  });
+}
+
+// A tree 50 tall, its foot at (30, 60) of 60.
+function paintTree() {
+  return sprite(60, 60, (g) => {
+    const t = 50;
+    g.translate(30, 60);
+    g.strokeStyle = "#8a6748";
+    g.lineWidth = t * 0.12;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(0, -t * 0.55);
+    g.stroke();
+    for (let m = 0; m < TREE_CROWN.length; m++) {
+      const cr = TREE_CROWN[m];
+      g.fillStyle = cr[3];
+      g.beginPath();
+      g.arc(cr[0] * t, cr[1] * t, cr[2] * t, 0, TAU);
+      g.fill();
+    }
+  });
+}
+
+// A bead of radius 4 in a box of 10.
+function paintFlower(color) {
+  return sprite(10, 10, (g) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(5, 5, 4, 0, TAU);
+    g.fill();
+  });
 }
 
 function paintRays() {

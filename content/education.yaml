@@ -21,17 +21,19 @@ training:
         Optimized React and Redux frontends for efficient state management and component reusability, minimizing unnecessary re-renders.
     tags:
       [
+        CI/CD,
+        Docker,
+        Express.js,
+        Full-Stack Development,
+        Jenkins,
+        JWT,
+        Microservices,
+        Node.js,
+        OAuth,
+        Postman,
         React,
         Redux,
-        Node.js,
-        Express.js,
-        JWT,
-        OAuth,
-        Microservices,
-        Full-Stack Development,
-        CI/CD,
-        Jenkins,
-        Docker,
+        REST API,
       ]
 
   - title: Cloud Computing
@@ -46,23 +48,25 @@ training:
       - >-
         Engineered event-driven serverless architectures on Cloud Functions and Cloud Run with scaling logic for cost-efficient traffic handling.
       - >-
-        Optimized BigQuery and Cloud SQL storage for high-performance queries, real-time analytics, and efficient large-scale data retrieval.
+        Optimized Cloud SQL storage for high-performance queries, real-time analytics, and efficient large-scale data retrieval.
       - >-
         Secured microservices with Cloud Endpoints and IAM policies, enforcing granular role-based access control and rate limiting across APIs.
     tags:
       [
-        Microservices,
-        Cloud SQL,
-        BigQuery,
         AWS,
-        Google Cloud,
-        Cloud Run,
-        Cloud Functions,
-        IAM,
-        Cloud Computing,
         CI/CD,
-        GitHub Actions,
         Cloud Build,
+        Cloud Computing,
+        Cloud Functions,
+        Cloud Run,
+        Cloud SQL,
+        Data Optimization,
+        GitHub Actions,
+        Google Cloud,
+        IAM,
+        Microservices,
+        Postman,
+        REST API,
         Terraform,
       ]
 

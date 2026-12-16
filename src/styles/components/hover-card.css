@@ -66,9 +66,7 @@
       background: var(--glass);
       box-shadow: 0 16px 40px -28px var(--glass-shadow);
       opacity: 0;
-      transition:
-        opacity 300ms var(--ease),
-        backdrop-filter 300ms var(--ease);
+      transition: opacity 300ms var(--ease);
     }
 
     .skill::before {
@@ -79,10 +77,6 @@
     .entry.is-reading::before,
     .skill.is-reading::before {
       opacity: 0.6;
-    }
-
-    :is(.entry, .skill):is(.is-reading, .is-pressed)::before {
-      backdrop-filter: var(--glass-blur);
     }
 
     .entry.is-pressed::before,

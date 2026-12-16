@@ -184,6 +184,7 @@
     });
   }
 
+  var desktopMQ = window.matchMedia("(min-width: 1024px)");
   var sideLinks = $$(".nav a[data-section]");
   var barEl = document.querySelector(".bar");
   var ticking = false;
@@ -195,10 +196,14 @@
 
   function measureProgress() {
     var doc = document.documentElement;
+    var view = window.innerHeight;
     geo = {
-      max: doc.scrollHeight - window.innerHeight,
+      view: view,
+      max: doc.scrollHeight - view,
       height: doc.scrollHeight,
-      secs: sideLinks.map(function (a) {
+
+      // The side menu is hidden on phones and tablets: nothing to fill there.
+      secs: (desktopMQ.matches ? sideLinks : []).map(function (a) {
         var sec = document.getElementById(a.dataset.section);
         return sec
           ? { top: sec.offsetTop, h: Math.max(sec.offsetHeight, 1) }
@@ -212,13 +217,13 @@
     if (!geo) measureProgress();
 
     var y = window.scrollY;
-    var reading = y + window.innerHeight * 0.45;
+    var reading = y + geo.view * 0.45;
 
     // Reads above, writes below; unchanged values are not written again.
-    sideLinks.forEach(function (a, i) {
-      var sec = geo.secs[i];
+    geo.secs.forEach(function (sec, i) {
       if (!sec) return;
 
+      var a = sideLinks[i];
       var p = Math.min(Math.max((reading - sec.top) / sec.h, 0), 1).toFixed(3);
       if (p !== lastP[i]) {
         lastP[i] = p;
@@ -232,7 +237,7 @@
       barEl.style.setProperty("--page", page);
     }
 
-    if (sections.length && window.innerHeight + y >= geo.height - 2)
+    if (sections.length && geo.view + y >= geo.height - 2)
       setActive(sections[sections.length - 1].id);
   }
 
@@ -254,7 +259,13 @@
 
   if ("ResizeObserver" in window)
     new ResizeObserver(remeasure).observe(document.body);
-  window.addEventListener("resize", remeasure);
+
+  // Once per frame: a phone's address bar fires resize all along a scroll.
+  var resized = 0;
+  window.addEventListener("resize", function () {
+    window.cancelAnimationFrame(resized);
+    resized = window.requestAnimationFrame(remeasure);
+  });
   remeasure();
 
   var techBar = document.querySelector(".tech-bar");
@@ -661,8 +672,6 @@
 
   document.addEventListener("pointerup", release, { passive: true });
   document.addEventListener("pointercancel", release, { passive: true });
-
-  var desktopMQ = window.matchMedia("(min-width: 1024px)");
 
   var isDark = function () {
     var forced = root.dataset.theme;

@@ -19,16 +19,18 @@
       Set up SIT and production flavors, GitHub Actions CI, EN/ID localization generated from MAUI resources, and 140+ automated test files.
   tags:
     [
-      Dart,
-      Flutter,
-      Cubit,
       .NET MAUI,
-      Mobile App Development,
-      AWS Lambda,
-      DynamoDB,
-      Amazon S3,
       Amazon Rekognition,
+      Amazon S3,
+      AWS Lambda,
+      Cubit,
+      Dart,
+      DynamoDB,
       Firebase,
+      Flutter,
+      Mobile App Development,
+      Postman,
+      REST API,
     ]
 
 - role: IT Asset Management
@@ -56,16 +58,21 @@
       Tuned indexes and queries for high-volume SQL batch processing of transactional data, reducing query latency for enterprise reporting.
   tags:
     [
-      PHP,
-      JavaScript,
-      Python,
+      Data Optimization,
+      Data Visualization,
       Flutter,
+      JavaScript,
       Mobile App Development,
-      Web App Development,
+      PHP,
+      Postman,
+      Process Automation,
+      Python,
+      REST API,
       SQL Server,
       Stored Procedures,
-      Data Visualization,
-      Process Automation,
+      T-SQL,
+      Transaction Management,
+      Web App Development,
     ]
 
 - role: Mobile Developer
@@ -85,12 +92,13 @@
       Optimized *MILOV* runtime stability with null safety, error-handling layers, structured logging, and analytics for faster issue resolution.
   tags:
     [
-      Dart,
-      Flutter,
       BLoC,
       Clean Architecture,
+      Dart,
       Dio,
-      Mobile App Development,
-      REST API,
       Firebase,
+      Flutter,
+      Mobile App Development,
+      Postman,
+      REST API,
     ]

@@ -8,10 +8,26 @@ export * from "./math.js";
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 export function makeCanvas(w, h) {
+  const W = Math.max(1, Math.round(w));
+  const H = Math.max(1, Math.round(h));
+  if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(W, H);
+
   const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(w));
-  c.height = Math.max(1, Math.round(h));
+  c.width = W;
+  c.height = H;
   return c;
+}
+
+// A finished picture: the browser takes a fresh snapshot of a canvas on every
+// drawImage, but draws a bitmap as it is.
+export const freeze = (c) =>
+  c.transferToImageBitmap ? c.transferToImageBitmap() : c;
+
+// Gives a picture's memory back.
+export function free(img) {
+  if (!img) return;
+  if (img.close) img.close();
+  else img.width = img.height = 1;
 }
 
 // Paints at 2x so sprites stay crisp on dense screens.
@@ -21,7 +37,7 @@ export function sprite(w, h, paint) {
   g.scale(2, 2);
   paint(g);
 
-  return c;
+  return freeze(c);
 }
 
 export function glow(rgb, stops) {
@@ -46,12 +62,210 @@ export function drawAt(g, img, x, y, w, h = w, angle = 0) {
   g.restore();
 }
 
-export function clipGlow(g, path, img, x, y, w, h, rot, alpha) {
-  g.save();
-  g.clip(path);
-  g.globalAlpha = alpha;
-  drawAt(g, img, x, y, w, h, rot);
-  g.restore();
+// Everything that is not a plain picture is painted on one off-screen sheet,
+// then laid on the screen from there:
+// - paths stay on small boxes: on the screen-sized canvas, a single curve
+//   costs the GPU a full-screen pass;
+// - the sheet is finished before the screen is started, since each switch
+//   between two canvases makes the browser flush both.
+// So a frame is: begin, lay / keep / soft, flush, then put in painter's order.
+export function createStage() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const s = canvas.getContext("2d");
+  const cells = [];
+
+  const fit = (c, w, h) => {
+    if (c.w !== w || c.h !== h) c.at = -1;
+    c.w = w;
+    c.h = h;
+    c.on = w > 0 && h > 0;
+  };
+
+  function paint(c) {
+    s.save();
+    s.setTransform(1, 0, 0, 1, 0, 0);
+    s.clearRect(c.sx, c.sy, c.w, c.h);
+    s.beginPath();
+    s.rect(c.sx, c.sy, c.w, c.h);
+    s.clip();
+    s.setTransform(c.k, 0, 0, c.k, c.sx - c.px, c.sy - c.py);
+    c.paint(s);
+    s.restore();
+  }
+
+  // Kept cells have fixed rows at the top; the others are packed below.
+  function arrange(W) {
+    let y = 0;
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i];
+      if (!c.kept) continue;
+
+      if (c.sy !== y) c.at = -1;
+      c.sx = 0;
+      c.sy = y;
+      y += c.h + 1;
+    }
+
+    let x = 0;
+    let row = 0;
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i];
+      if (c.kept || !c.on) continue;
+
+      if (x + c.w > W) {
+        x = 0;
+        y += row + 1;
+        row = 0;
+      }
+      c.sx = x;
+      c.sy = y;
+      x += c.w + 1;
+      row = Math.max(row, c.h);
+    }
+    y += row;
+
+    if (canvas.width >= W && canvas.height >= y) return;
+
+    // Grown in steps, so a box that breathes does not reallocate each frame.
+    canvas.width = Math.max(canvas.width, W);
+    canvas.height = Math.max(canvas.height, Math.ceil(y / 128) * 128);
+    for (let i = 0; i < cells.length; i++) cells[i].at = -1;
+  }
+
+  return {
+    cell(kept = false) {
+      const c = { kept, on: false, at: -1, every: 0, alpha: 1, paint: null };
+      c.sx = c.sy = c.px = c.py = c.x = c.y = c.w = c.h = 0;
+      c.k = 1;
+      cells.push(c);
+      return c;
+    },
+
+    begin() {
+      for (let i = 0; i < cells.length; i++) cells[i].on = false;
+    },
+
+    // A box in screen px, cut to the screen; its parts share one `alpha`.
+    lay(v, c, x0, y0, x1, y1, alpha, draw) {
+      const d = v.dpr;
+      c.k = d;
+      c.px = Math.max(0, Math.floor(x0 * d));
+      c.py = Math.max(0, Math.floor(y0 * d));
+      fit(
+        c,
+        Math.min(Math.ceil(v.W * d), Math.ceil(x1 * d)) - c.px,
+        Math.min(Math.ceil(v.H * d), Math.ceil(y1 * d)) - c.py,
+      );
+      c.x = c.px / d;
+      c.y = c.py / d;
+      c.alpha = alpha;
+      c.paint = draw;
+    },
+
+    // A slow picture of w x h with its own origin, shown at (x, y): repainted
+    // every `every` seconds, and only moved in between.
+    keep(v, c, x, y, w, h, every, alpha, draw) {
+      c.k = v.dpr;
+      fit(c, Math.ceil(w * c.k), Math.ceil(h * c.k));
+      c.x = x;
+      c.y = y;
+      c.every = every;
+      c.alpha = alpha;
+      c.paint = draw;
+    },
+
+    // The soft light of the whole screen, at half the resolution.
+    soft(v, c, draw) {
+      c.k = v.dpr / 2;
+      fit(c, Math.ceil(v.W * c.k), Math.ceil(v.H * c.k));
+      c.paint = draw;
+    },
+
+    flush(v, real) {
+      arrange(Math.ceil(v.W * v.dpr));
+
+      // At most one slow picture a frame, the oldest first.
+      let next = null;
+      for (let i = 0; i < cells.length; i++) {
+        const c = cells[i];
+        if (!c.on) continue;
+
+        if (c.at < 0 || !c.every) {
+          paint(c);
+          c.at = real;
+        } else if (real - c.at >= c.every && (!next || c.at < next.at))
+          next = c;
+      }
+
+      if (next) {
+        paint(next);
+        next.at = real;
+      }
+    },
+
+    put(g, c) {
+      if (!c.on) return;
+
+      g.globalAlpha = c.alpha;
+      g.drawImage(
+        canvas,
+        c.sx,
+        c.sy,
+        c.w,
+        c.h,
+        c.x,
+        c.y,
+        c.w / c.k,
+        c.h / c.k,
+      );
+      g.globalAlpha = 1;
+    },
+
+    stale() {
+      for (let i = 0; i < cells.length; i++) cells[i].at = -1;
+    },
+
+    release() {
+      canvas.width = canvas.height = 1;
+    },
+  };
+}
+
+// The orbit rings of the sun and the star: line, comet trail and bead never
+// change, so each ring is painted once and only turned. `rings`: radius,
+// direction, line alpha, bead alpha, colour.
+export function paintRings(rings, line, dpr) {
+  return rings.map(({ r, dir, lineA, beadA, color }) => {
+    const half = r + 4;
+    const c = makeCanvas(half * 2 * dpr, half * 2 * dpr);
+    const g = c.getContext("2d");
+    g.scale(dpr, dpr);
+    g.translate(half, half);
+    g.lineWidth = 1;
+    g.globalAlpha = lineA;
+    g.strokeStyle = line;
+    g.beginPath();
+    g.arc(0, 0, r, 0, TAU);
+    g.stroke();
+    g.lineWidth = 2;
+    g.strokeStyle = g.fillStyle = color;
+
+    for (let j = 0; j < 6; j++) {
+      const a0 = -dir * (j + 1) * 0.07;
+      const a1 = -dir * j * 0.07;
+      g.globalAlpha = 0.55 * (1 - j / 6);
+      g.beginPath();
+      g.arc(0, 0, r, Math.min(a0, a1), Math.max(a0, a1));
+      g.stroke();
+    }
+
+    g.globalAlpha = beadA;
+    g.beginPath();
+    g.arc(r, 0, 2.6, 0, TAU);
+    g.fill();
+    return { img: freeze(c), size: half * 2 };
+  });
 }
 
 export function loadImage(src) {
@@ -117,83 +331,37 @@ export function paintRim(img, rgb, side) {
   sg.filter = "blur(2px)";
   sg.drawImage(c, 0, 0);
 
-  return soft;
+  return freeze(soft);
 }
 
-export function streak(g, x, y, dx, dy, len, width, rgb, alpha) {
-  if (len < 1) return;
+// A fading trail, painted once and then only stretched and turned.
+const STREAK_L = 160;
+const STREAK_W = 6;
 
-  const grad = g.createLinearGradient(x, y, x + dx * len, y + dy * len);
-  grad.addColorStop(0, `rgba(${rgb},${alpha.toFixed(3)})`);
-  grad.addColorStop(0.35, `rgba(${rgb},${(alpha * 0.35).toFixed(3)})`);
-  grad.addColorStop(1, `rgba(${rgb},0)`);
-  g.fillStyle = grad;
-  g.beginPath();
-  g.moveTo(x - dy * width * 0.3, y + dx * width * 0.3);
-  g.lineTo(x + dy * width * 0.3, y - dx * width * 0.3);
-  g.lineTo(x + dx * len + dy * width, y + dy * len - dx * width);
-  g.lineTo(x + dx * len - dy * width, y + dy * len + dx * width);
-  g.fill();
+export function paintStreak(rgb) {
+  return sprite(STREAK_L, STREAK_W * 2, (g) => {
+    const grad = g.createLinearGradient(0, 0, STREAK_L, 0);
+    grad.addColorStop(0, `rgba(${rgb},1)`);
+    grad.addColorStop(0.35, `rgba(${rgb},0.35)`);
+    grad.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = grad;
+    g.beginPath();
+    g.moveTo(0, STREAK_W * 0.7);
+    g.lineTo(0, STREAK_W * 1.3);
+    g.lineTo(STREAK_L, STREAK_W * 2);
+    g.lineTo(STREAK_L, 0);
+    g.fill();
+  });
 }
 
-// Design space: snout at x 0, fluke notch at 1.04, y down, unit = body length.
-const ORCA_TOP_FRONT = [
-  [0.0, 0.022],
-  [0.012, -0.02],
-  [0.035, -0.056],
-  [0.07, -0.083],
-  [0.12, -0.101],
-  [0.19, -0.115],
-  [0.26, -0.123],
-  [0.325, -0.126],
-];
-
-const ORCA_TOP_BACK = [
-  [0.47, -0.121],
-  [0.54, -0.111],
-  [0.62, -0.094],
-  [0.7, -0.075],
-  [0.77, -0.058],
-  [0.84, -0.044],
-  [0.9, -0.032],
-  [0.935, -0.025],
-];
-
-const ORCA_BOTTOM = [
-  [0.935, 0.02],
-  [0.89, 0.028],
-  [0.83, 0.04],
-  [0.76, 0.055],
-  [0.68, 0.073],
-  [0.6, 0.089],
-  [0.5, 0.107],
-  [0.4, 0.118],
-  [0.3, 0.121],
-  [0.22, 0.114],
-  [0.15, 0.099],
-  [0.09, 0.078],
-  [0.045, 0.058],
-  [0.015, 0.041],
-];
-
-const ORCA_WHITE_EDGE = [
-  [0.012, 0.036],
-  [0.05, 0.036],
-  [0.1, 0.042],
-  [0.145, 0.052],
-  [0.2, 0.068],
-  [0.26, 0.088],
-  [0.32, 0.1],
-  [0.4, 0.102],
-  [0.47, 0.092],
-  [0.52, 0.064],
-  [0.56, 0.018],
-  [0.6, -0.018],
-  [0.645, -0.03],
-  [0.69, -0.014],
-  [0.73, 0.018],
-  [0.765, 0.05],
-];
+// From (x, y) along the unit vector (dx, dy).
+export function streak(g, img, x, y, dx, dy, len, width) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(Math.atan2(dy, dx));
+  g.drawImage(img, 0, -width, len, width * 2);
+  g.restore();
+}
 
 // Points are overwritten in place: valid only until the shape is built again.
 function slots(arr, n) {
@@ -205,194 +373,6 @@ function setPt(p, x, y) {
   p[0] = x;
   p[1] = y;
   return p;
-}
-
-// Anchor lists joined once instead of on every frame.
-const ORCA_RING = [...ORCA_BOTTOM, ...ORCA_TOP_FRONT];
-const ORCA_OUTLINE = [...ORCA_TOP_FRONT, ...ORCA_TOP_BACK, ...ORCA_BOTTOM];
-
-const ORCA_WHITE_BOTTOM = ORCA_BOTTOM.filter(([x]) => x <= 0.77).map(
-  ([x, y]) => [x, y * 0.94],
-);
-
-const ORCA_BACK = [
-  [0.1, -0.07],
-  [0.25, -0.095],
-  [0.55, -0.08],
-  [0.75, -0.04],
-];
-
-let oHx = 0;
-let oY0 = 0;
-let oLen = 0;
-let oPh = 0;
-let oRow = 0;
-
-// Typed array: a module variable holding a fraction allocates on every write.
-const M = new Float64Array(2);
-
-const oWave = (x) =>
-  oY0 +
-  oLen *
-    (0.004 + 0.036 * Math.pow(clamp(x, 0, 1.1), 2.4)) *
-    Math.sin(oPh - x * 4.2);
-
-// Design point -> screen: along the spine, offset along its normal.
-function oMap(x, y) {
-  const dy = oWave(x + 0.005) - oWave(x - 0.005);
-  const dx = 0.01 * oLen;
-  const l = norm(dx, dy);
-  const c = dx / l;
-  const s = -dy / l;
-  M[0] = oHx - x * oLen - s * y * oLen;
-  M[1] = oWave(x) + c * y * oLen;
-}
-
-// The flipper rows about its root before it is mapped.
-function oTurnMap(x, y) {
-  const dx = x - 0.2;
-  const dy = y - 0.095;
-  oMap(
-    0.2 + dx * Math.cos(oRow) - dy * Math.sin(oRow),
-    0.095 + dx * Math.sin(oRow) + dy * Math.cos(oRow),
-  );
-}
-
-const oBuf = [];
-
-// Catmull-Rom as cubic Béziers.
-function oSpline(path, pts, first) {
-  const m = slots(oBuf, pts.length);
-  for (let i = 0; i < pts.length; i++) {
-    oMap(pts[i][0], pts[i][1]);
-    setPt(m[i], M[0], M[1]);
-  }
-
-  smoothRange(path, m, 0, pts.length, first, false);
-}
-
-function oCubic(path, ax, ay, bx, by, cx, cy, turn) {
-  const map = turn ? oTurnMap : oMap;
-  map(ax, ay);
-  const x1 = M[0];
-  const y1 = M[1];
-  map(bx, by);
-  const x2 = M[0];
-  const y2 = M[1];
-  map(cx, cy);
-  path.bezierCurveTo(x1, y1, x2, y2, M[0], M[1]);
-}
-
-function oInto(p, x, y) {
-  oMap(x, y);
-  return setPt(p, M[0], M[1]);
-}
-
-function oAlong(out, pts) {
-  slots(out, pts.length);
-  out.length = pts.length;
-  for (let i = 0; i < pts.length; i++) oInto(out[i], pts[i][0], pts[i][1]);
-  return out;
-}
-
-const orca = {
-  body: null,
-  white: null,
-  mouth: null,
-  saddle: { at: [0, 0], w: 0, h: 0, rot: 0 },
-  back: [],
-  belly: [],
-  outline: [],
-  finTip: [0, 0],
-  flukeTips: [
-    [0, 0],
-    [0, 0],
-  ],
-  pecTip: [0, 0],
-  eye: [0, 0],
-  blow: [0, 0],
-};
-
-export function orcaShape(hx, y0, len, t) {
-  oHx = hx;
-  oY0 = y0;
-  oLen = len;
-  oPh = TAU * (t / 5.5);
-  const ph = oPh;
-  const body = new Path2D();
-
-  oSpline(body, ORCA_RING, true);
-
-  // Dorsal fin.
-  const lean = Math.sin(ph - 1.7) * 0.004;
-  oCubic(body, 0.335, -0.2, 0.36, -0.3, 0.394 + lean, -0.352);
-  oMap(0.406 + lean, -0.364);
-  const qx = M[0];
-  const qy = M[1];
-  oMap(0.41 + lean, -0.347);
-  body.quadraticCurveTo(qx, qy, M[0], M[1]);
-  oCubic(body, 0.411, -0.27, 0.43, -0.16, 0.47, -0.121);
-  oSpline(body, ORCA_TOP_BACK, false);
-
-  // Flukes.
-  oCubic(body, 0.97, -0.036, 1.03, -0.068, 1.085, -0.102);
-  oCubic(body, 1.074, -0.07, 1.056, -0.03, 1.05, 0);
-  oCubic(body, 1.056, 0.03, 1.074, 0.072, 1.083, 0.106);
-  oCubic(body, 1.03, 0.072, 0.97, 0.032, 0.935, 0.02);
-  body.closePath();
-
-  // Flipper.
-  oRow = Math.sin(ph + 0.8) * 0.12;
-  oTurnMap(0.163, 0.088);
-  body.moveTo(M[0], M[1]);
-  oCubic(body, 0.168, 0.15, 0.205, 0.212, 0.262, 0.238, true);
-  oCubic(body, 0.304, 0.256, 0.326, 0.232, 0.312, 0.2, true);
-  oCubic(body, 0.292, 0.162, 0.262, 0.126, 0.246, 0.102, true);
-  body.closePath();
-
-  const white = new Path2D();
-  oSpline(white, ORCA_WHITE_EDGE, true);
-  oSpline(white, ORCA_WHITE_BOTTOM, false);
-  white.closePath();
-
-  // Eye patch.
-  oMap(0.118, 0.0);
-  white.moveTo(M[0], M[1]);
-  oCubic(white, 0.13, -0.028, 0.188, -0.044, 0.214, -0.031);
-  oCubic(white, 0.226, -0.022, 0.192, -0.006, 0.162, -0.001);
-  oCubic(white, 0.142, 0.003, 0.124, 0.006, 0.118, 0.0);
-  white.closePath();
-
-  const mouth = new Path2D();
-  oMap(0.004, 0.03);
-  mouth.moveTo(M[0], M[1]);
-  oCubic(mouth, 0.03, 0.04, 0.07, 0.043, 0.104, 0.037);
-  orca.body = body;
-  orca.white = white;
-  orca.mouth = mouth;
-
-  // Grey saddle behind the fin.
-  const sd = orca.saddle;
-  oInto(sd.at, 0.53, -0.1);
-  sd.w = 0.17 * len;
-  sd.h = 0.045 * len;
-  oMap(0.6, -0.09);
-  const rx = M[0];
-  const ry = M[1];
-  oMap(0.46, -0.11);
-  sd.rot = Math.atan2(ry - M[1], rx - M[0]);
-  oAlong(orca.back, ORCA_BACK);
-  oAlong(orca.belly, ORCA_BOTTOM);
-  oAlong(orca.outline, ORCA_OUTLINE);
-  oInto(orca.finTip, 0.406, -0.358);
-  oInto(orca.flukeTips[0], 1.085, -0.102);
-  oInto(orca.flukeTips[1], 1.083, 0.106);
-  oTurnMap(0.3, 0.248);
-  setPt(orca.pecTip, M[0], M[1]);
-  oInto(orca.eye, 0.112, 0.016);
-  oInto(orca.blow, 0.14, -0.106);
-
-  return orca;
 }
 
 // Catmull-Rom through `count` points of `pts` from `from`, optionally reversed.
@@ -788,8 +768,8 @@ export function strand(root, len, n, t, phase, droop) {
   return pts;
 }
 
-export function strokeStrand(g, pts) {
-  g.beginPath();
+// Adds a strand to the current path: strands of one colour share a stroke.
+function traceStrand(g, pts) {
   g.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length - 1; i++) {
     g.quadraticCurveTo(
@@ -802,6 +782,71 @@ export function strokeStrand(g, pts) {
 
   const last = pts[pts.length - 1];
   g.lineTo(last[0], last[1]);
+}
+
+export function strokeStrand(g, pts) {
+  g.beginPath();
+  traceStrand(g, pts);
+  g.stroke();
+}
+
+// A soft rim around `path`, in place of shadowBlur (a blur pass per frame).
+const HALO = [
+  [16, 0.1],
+  [9.4, 0.18],
+  [4, 0.2],
+];
+
+export function haloStroke(g, path, color, width, alpha) {
+  g.strokeStyle = color;
+  for (let i = 0; i < HALO.length; i++) {
+    g.lineWidth = HALO[i][0] * width;
+    g.globalAlpha = HALO[i][1] * alpha;
+    g.stroke(path);
+  }
+}
+
+// The dragon's box: every spine point plus room for legs, mane and head.
+export function spineBox(out, spine, pad) {
+  out[0] = out[1] = Infinity;
+  out[2] = out[3] = -Infinity;
+  for (let i = 0; i < spine.length; i++) {
+    const p = spine[i];
+    if (p.x - pad < out[0]) out[0] = p.x - pad;
+    if (p.y - pad < out[1]) out[1] = p.y - pad;
+    if (p.x + pad > out[2]) out[2] = p.x + pad;
+    if (p.y + pad > out[3]) out[3] = p.y + pad;
+  }
+  return out;
+}
+
+// Mane and tail in two strokes, one per colour, instead of one per strand.
+export function strokeHair(g, d, colors) {
+  const n = d.mane.length;
+  for (let c = 0; c < 2; c++) {
+    g.strokeStyle = colors[c];
+    g.beginPath();
+    for (let i = c; i < n; i += 2) traceStrand(g, d.mane[i]);
+    for (let i = 1 - c; i < d.tailFan.length; i += 2)
+      traceStrand(g, d.tailFan[i]);
+    g.stroke();
+  }
+}
+
+export function strokeScales(g, scales) {
+  g.beginPath();
+  for (let i = 0; i < scales.length; i++) {
+    const p = scales[i][0];
+    const q = scales[i][1];
+    const c = scales[i][2];
+    g.moveTo(p[0], p[1]);
+    g.quadraticCurveTo(
+      c.x - c.tx * c.r * 0.5,
+      c.y - c.ty * c.r * 0.5,
+      q[0],
+      q[1],
+    );
+  }
   g.stroke();
 }
 
