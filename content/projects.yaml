@@ -113,14 +113,7 @@
   featured: true
   description: "This application enables millions of users to connect through video profiles, compatibility matching, and mutual-invite chat, built to reduce fake accounts and make first impressions genuine. I developed it with Clean Architecture and BLoC in Flutter, with real-time Firebase sync, input validation, and optimized runtime stability."
   tags:
-    [
-      BLoC,
-      Clean Architecture,
-      Dart,
-      Firebase,
-      Flutter,
-      Mobile App Development,
-    ]
+    [BLoC, Clean Architecture, Dart, Firebase, Flutter, Mobile App Development]
   links:
     store: https://play.google.com/store/apps/details?id=com.aman.milov
 
@@ -142,7 +135,9 @@
 
 - title: SimpleBiz Website
   year: 2023
-  madeAt: Dicoding Indonesia
-  featured: false
+  madeAt: Self Project
+  featured: true
+  description: "This application enables Indonesian micro, small, and medium businesses to record sales, customer debts, and expenses from any browser, then see remaining cash and download PDF financial reports. I built it in JavaScript with Clean Architecture, using Firebase Authentication and Firestore transactions to keep sales and debt records consistent."
+  tags: [Clean Architecture, Firebase, JavaScript, Web App Development]
   links:
     live: https://simplebiz.web.app/

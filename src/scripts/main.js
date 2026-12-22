@@ -756,11 +756,7 @@
   window.addEventListener("resize", redrawMap);
 
   document.addEventListener("click", function (ev) {
-    if (
-      ev.target.closest &&
-      ev.target.closest(".more-toggle, .archive summary")
-    )
-      redrawMap();
+    if (ev.target.closest && ev.target.closest(".more-toggle")) redrawMap();
   });
 
   var skyEl = document.querySelector(".atmos");

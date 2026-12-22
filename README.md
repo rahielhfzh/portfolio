@@ -18,7 +18,7 @@ Untuk mengubah isi situs, **Anda hanya perlu membuka folder `content/`**. Folder
 content/
 ├── profile.yaml      ← nama, headline, tagline, About, kontak, tautan sosial
 ├── experience.yaml   ← riwayat kerja
-├── projects.yaml     ← semua project (kartu unggulan + tabel All Projects)
+├── projects.yaml     ← semua project (kartu di section Projects)
 ├── skills.yaml       ← kelompok skill
 └── education.yaml    ← gelar, program pelatihan, sertifikasi, kepemimpinan
 ```
@@ -40,7 +40,7 @@ Setiap file diawali komentar (baris berawalan `#`) yang menjelaskan semua field 
 | Email, GitHub, LinkedIn | `profile.yaml` | `email`, `links` |
 | Riwayat kerja | `experience.yaml` | satu blok per pekerjaan |
 | Pekerjaan saat ini untuk mesin pencari | *otomatis* | entri `experience.yaml` yang `period`-nya berisi "Present" |
-| Kartu project dan tabel All Projects | `projects.yaml` | `featured: true` = kartu besar |
+| Kartu project | `projects.yaml` | `featured: true` = tampil di situs |
 | Tautan repository / demo / Play Store | `projects.yaml` | `links` → `repo`, `live`, `store` |
 | Skills | `skills.yaml` | `group`, `items` |
 | Skill pada Experience, Projects, Education | `experience.yaml`, `projects.yaml`, `education.yaml` | `tags`; namanya harus sama persis dengan `skills.yaml`, urutannya otomatis mengikuti `skills.yaml` |
@@ -159,7 +159,7 @@ portfolio-website/
 │   └── .nojekyll
 ├── src/                    ← tampilan dan kode (tidak berisi teks resume)
 │   ├── pages/              ← index.astro (urutan section), 404.astro, og-image.png.ts
-│   ├── components/         ← potongan tampilan: Sidebar, entri, tabel arsip, ikon, metadata SEO
+│   ├── components/         ← potongan tampilan: Sidebar, entri, ikon, metadata SEO
 │   ├── layouts/            ← kerangka halaman (<head>, font, script)
 │   ├── lib/content.ts      ← membaca & memeriksa file di content/
 │   ├── lib/format.ts       ← format **tebal** / *miring*, path situs

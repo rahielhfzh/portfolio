@@ -164,7 +164,7 @@ export type Project = (typeof projects)[number];
 export type Certificate = (typeof certificates)[number];
 export type EducationItem = z.infer<typeof educationItem>;
 
-export function storeLabel(href: string): string {
+function storeLabel(href: string): string {
   if (href.includes("play.google.com")) return "Google Play";
   if (href.includes("apps.apple.com")) return "App Store";
 
