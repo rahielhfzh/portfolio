@@ -16,12 +16,17 @@
 - group: Web & Backend
   items:
     [
+      CSS,
+      ESLint,
       Express.js,
       Full-Stack Development,
+      HTML,
+      jsPDF,
       JWT,
       Microservices,
       Node.js,
       OAuth,
+      Parcel,
       Postman,
       React,
       Redux,
@@ -32,6 +37,7 @@
 - group: Data & Databases
   items:
     [
+      Cloud Firestore,
       Cloud SQL,
       Data Optimization,
       Data Visualization,

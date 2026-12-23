@@ -133,11 +133,20 @@
 #   # links:
 #   #   live: https://...
 
-- title: SimpleBiz Website
+- title: SimpleBiz
   year: 2023
   madeAt: Self Project
   featured: true
-  description: "This application enables Indonesian micro, small, and medium businesses to record sales, customer debts, and expenses from any browser, then see remaining cash and download PDF financial reports. I built it in JavaScript with Clean Architecture, using Firebase Authentication and Firestore transactions to keep sales and debt records consistent."
-  tags: [Clean Architecture, Firebase, JavaScript, Web App Development]
+  description: "This application enables Indonesian micro, small, and medium businesses to record sales, customer debts, and expenses, then track remaining cash and download PDF reports. I built it in JavaScript, bundled with Parcel, using Firebase Authentication, atomic Firestore transactions, and deployed on Firebase Hosting."
+  tags:
+    [
+      Cloud Firestore,
+      ESLint,
+      Firebase,
+      HTML,
+      JavaScript,
+      Parcel,
+      Web App Development,
+    ]
   links:
     live: https://simplebiz.web.app/
