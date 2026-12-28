@@ -29,10 +29,6 @@
     transform: translateX(-3px);
   }
 
-  .certs-head .meta {
-    margin: 0 0 12px;
-  }
-
   .certs-head .intro {
     max-width: 46ch;
     margin-top: 20px;

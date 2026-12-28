@@ -8,8 +8,6 @@ import { withBase } from "../lib/format";
 import { Image, getImage } from "astro:assets";
 import "../styles/pages/certificates.css";
 
-const issuers = [...new Set(certificateItems.map((c) => c.issuer))];
-
 const items = await Promise.all(
   certificateItems.map(async (c) => ({
     ...c,
@@ -42,9 +40,6 @@ const startsRow = (i: number) => i > 0 && isPortrait(i) !== isPortrait(i - 1);
         </a>
         <ThemeToggle />
       </nav>
-      <p class="meta rise">
-        {issuers.join(", ")} · {items.length} certificates
-      </p>
       <h1 class="name rise">Certificates</h1>
     </header>
 
@@ -79,7 +74,6 @@ const startsRow = (i: number) => i > 0 && isPortrait(i) !== isPortrait(i - 1);
                 <span class="cert-body">
                   <span class="cert-title">{c.title}</span>
                   <span class="cert-verify" id={`cert-verify-${i}`}>
-                    <span>Issued {c.year} ·</span>
                     {c.url ? (
                       <>
                         Visit on {new URL(c.url).hostname.replace(/^www\./, "")}
