@@ -2,7 +2,7 @@
   year: 2026
   madeAt: Benemica
   featured: true
-  description: "This application enables employees to manage attendance, access payslips, and submit leave, overtime, or expense claims from their phone, with approvals routed to the right manager. I rebuilt it in Flutter for Android, iOS, and web, migrated from .NET MAUI, with facial-recognition attendance and Firebase push via AWS Lambda, S3, and DynamoDB."
+  description: "This application enables employees to manage attendance, access payslips, and submit leave, overtime, or expense claims from their phone, with approvals routed to the right manager. I migrated the company's existing .NET MAUI app to Flutter for Android, iOS, and web, including facial-recognition attendance and Firebase push via AWS Lambda, S3, and DynamoDB."
   tags:
     [
       .NET MAUI,
@@ -25,7 +25,7 @@
   year: 2026
   madeAt: PT Suzuki Finance Indonesia
   featured: true
-  description: "This application enables field resurvey agents to receive and act on visit assignments in real time, tracking new, in-progress, and completed tasks and uploading results directly from the field, supporting scalable visit management nationwide. I built it as a PHP web app and delivered it to mobile through a Flutter."
+  description: "This application enables field resurvey agents to receive and act on visit assignments in real time, tracking new, in-progress, and completed tasks and uploading results directly from the field, supporting scalable visit management nationwide. I built it as a PHP web app and delivered it to mobile through a Flutter wrapper."
   tags:
     [
       Dart,
@@ -43,7 +43,7 @@
   year: 2026
   madeAt: PT Suzuki Finance Indonesia
   featured: true
-  description: "This application enables sales staff to generate a reliable used-car installment quote in seconds, verifying the chassis number through Rapindo before calculating loan, insurance, fiduciary, and other costs to one consistent standard. I built it as a PHP web app and delivered it to mobile through a Flutter."
+  description: "This application enables sales staff to generate a reliable used-car installment quote in seconds, verifying the chassis number through Rapindo before calculating loan, insurance, fiduciary, and other costs to one consistent standard. I built it as a PHP web app and delivered it to mobile through a Flutter wrapper."
   tags:
     [
       Dart,
@@ -109,9 +109,9 @@
 
 - title: MILOV
   year: 2024
-  madeAt: PT Indonesia Satu Tujuh
+  madeAt: PT Indonesia Satu Tujuh Group
   featured: true
-  description: "This application enables millions of users to connect through video profiles, compatibility matching, and mutual-invite chat, built to reduce fake accounts and make first impressions genuine. I developed it with Clean Architecture and BLoC in Flutter, with real-time Firebase sync, input validation, and optimized runtime stability."
+  description: "This application enables users to connect through video profiles, compatibility matching, and mutual-invite chat, built to reduce fake accounts and make first impressions genuine. I worked on it with Clean Architecture and BLoC in Flutter, covering real-time Firebase sync, input validation, and runtime stability."
   tags:
     [BLoC, Clean Architecture, Dart, Firebase, Flutter, Mobile App Development]
   links:
@@ -119,19 +119,12 @@
 
 - title: MViCall
   year: 2024
-  madeAt: PT Indonesia Satu Tujuh
+  madeAt: PT Indonesia Satu Tujuh Group
   featured: true
-  description: "This application enables users to display a chosen video on a friend's screen during incoming calls, alongside video alarms, personalized caller status, and a content marketplace for sharing videotones. I developed it with Dart Futures and Streams for adaptive behavior, and a REST layer on Dio with caching, retries, and fallback."
+  description: "This application enables users to display a chosen video on a friend's screen during incoming calls, alongside video alarms, personalized caller status, and a content marketplace for sharing videotones. I worked on its Flutter interface with Dart Futures and Streams, and a REST layer on Dio with caching, retries, and fallback."
   tags: [Dart, Dio, Flutter, Mobile App Development, Postman, REST API]
   links:
     store: https://play.google.com/store/apps/details?id=com.sbimv.mvicalls
-
-# - title: BantuLokal Website
-#   year: 2024
-#   madeAt: Thesis project
-#   featured: false
-#   # links:
-#   #   live: https://...
 
 - title: SimpleBiz
   year: 2023

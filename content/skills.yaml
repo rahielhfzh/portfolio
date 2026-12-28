@@ -21,7 +21,7 @@
       Express.js,
       Full-Stack Development,
       HTML,
-      jsPDF,
+      Jest,
       JWT,
       Microservices,
       Node.js,
@@ -31,6 +31,7 @@
       React,
       Redux,
       REST API,
+      Tailwind CSS,
       Web App Development,
     ]
 
@@ -42,6 +43,7 @@
       Data Optimization,
       Data Visualization,
       DynamoDB,
+      MySQL,
       SQL Server,
       SQL Server Agent Jobs,
       Stored Procedures,
@@ -75,20 +77,18 @@
       GitHub,
       GitHub Actions,
       Jenkins,
+      Kubernetes,
       Terraform,
     ]
 
 - group: Automation & Productivity
-  items: [Microsoft Excel, Microsoft Outlook, Process Automation, WhatsApp]
+  items: [Microsoft Outlook, Process Automation, WhatsApp]
 
-- group: Business & IT Operations
+- group: Business Operations
   items:
     [
-      Asset Management Digitalization,
       Collection & Delinquency Management,
       Financial Calculations,
-      IT Infrastructure,
-      IT Operations,
       Project Management,
       Sales & Marketing Digitalization,
     ]

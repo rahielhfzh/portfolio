@@ -1,147 +1,209 @@
 - title: "Architecting on AWS (Membangun Arsitektur Cloud di AWS)"
+  year: 2023
   image: "Architecting on AWS (Membangun Arsitektur Cloud di AWS).png"
   url: https://www.dicoding.com/certificates/6RPN4780QX2M
 
 - title: "Belajar Dasar AI"
+  year: 2025
   image: "Belajar Dasar AI.png"
   url: https://www.dicoding.com/certificates/N9ZO93R38XG5
 
 - title: "Belajar Dasar Data Science"
+  year: 2024
   image: "Belajar Dasar Data Science.png"
   url: https://www.dicoding.com/certificates/KEXL8WEQ0ZG2
 
 - title: "Belajar Dasar Git dengan GitHub"
+  year: 2023
   image: "Belajar Dasar Git dengan GitHub.png"
   url: https://www.dicoding.com/certificates/MRZMQMQ10PYQ
 
 - title: "Belajar Dasar Google Cloud"
+  year: 2024
   image: "Belajar Dasar Google Cloud.png"
   url: https://www.dicoding.com/certificates/53XEY5LOKPRN
 
 - title: "Belajar Dasar Manajemen Proyek"
+  year: 2024
   image: "Belajar Dasar Manajemen Proyek.png"
   url: https://www.dicoding.com/certificates/L4PQQJNLQPO1
 
+- title: "Belajar Dasar Pemrograman JavaScript"
+  year: 2024
+  image: "Belajar Dasar Pemrograman JavaScript.png"
+  url: https://www.dicoding.com/certificates/6RPNYJVVRZ2M
+
 - title: "Belajar Dasar Pemrograman Web"
+  year: 2024
   image: "Belajar Dasar Pemrograman Web.png"
   url: https://www.dicoding.com/certificates/L4PQ51KOQZO1
 
 - title: "Belajar Dasar Structured Query Language (SQL)"
+  year: 2023
   image: "Belajar Dasar Structured Query Language (SQL).png"
   url: https://www.dicoding.com/certificates/53XE44QDRZRN
 
 - title: "Belajar Dasar Visualisasi Data"
+  year: 2024
   image: "Belajar Dasar Visualisasi Data.png"
   url: https://www.dicoding.com/certificates/53XEY56O9PRN
 
 - title: "Belajar Dasar-Dasar DevOps"
+  year: 2023
   image: "Belajar Dasar-Dasar DevOps.png"
   url: https://www.dicoding.com/certificates/4EXG4J4OQPRL
 
 - title: "Belajar Fundamental Aplikasi Web dengan React"
+  year: 2025
   image: "Belajar Fundamental Aplikasi Web dengan React.png"
   url: https://www.dicoding.com/certificates/1OP827112PQK
 
 - title: "Belajar Implementasi CI/CD"
+  year: 2023
   image: "Belajar Implementasi CI-CD.png"
   url: https://www.dicoding.com/certificates/L4PQ8LQRQZO1
 
 - title: "Belajar Jaringan Komputer untuk Pemula"
+  year: 2023
   image: "Belajar Jaringan Komputer untuk Pemula.png"
   url: https://www.dicoding.com/certificates/0LZ029D5QX65
 
+- title: "Belajar Machine Learning untuk Pemula"
+  year: 2026
+  image: "Belajar Machine Learning untuk Pemula.png"
+  url: https://www.dicoding.com/certificates/MRZMVWO13ZYQ
+
 - title: "Belajar Membangun Arsitektur Microservices"
+  year: 2023
   image: "Belajar Membangun Arsitektur Microservices.png"
   url: https://www.dicoding.com/certificates/GRX5QNYVYZ0M
 
 - title: "Belajar Membuat Aplikasi Back-End untuk Pemula dengan Google Cloud"
+  year: 2023
   image: "Belajar Membuat Aplikasi Back-End untuk Pemula.png"
   url: https://www.dicoding.com/certificates/RVZKKDEOOZD5
 
 - title: "Belajar Membuat Aplikasi Flutter untuk Pemula"
+  year: 2024
   image: "Belajar Membuat Aplikasi Flutter untuk Pemula.png"
   url: https://www.dicoding.com/certificates/NVP77WGWRPR0
 
 - title: "Belajar Membuat Aplikasi Web dengan React"
+  year: 2024
   image: "Belajar Membuat Aplikasi Web dengan React.png"
   url: https://www.dicoding.com/certificates/NVP75W88OXR0
 
 - title: "Belajar Membuat Front-End Web untuk Pemula"
+  year: 2024
   image: "Belajar Membuat Front-End Web untuk Pemula.png"
   url: https://www.dicoding.com/certificates/N9ZOYRNODPG5
 
 - title: "Belajar Pemrograman Fungsional dengan Haskell"
+  year: 2024
   image: "Belajar Pemrograman Fungsional dengan Haskell.png"
   url: https://www.dicoding.com/certificates/98XW2JDD0PM3
 
 - title: "Cloud Practitioner Essentials (Belajar Dasar AWS Cloud)"
+  year: 2023
   image: "Cloud Practitioner Essentials (Belajar Dasar AWS Cloud).png"
   url: https://www.dicoding.com/certificates/QLZ9R1G6DP5D
 
 - title: "Memulai Dasar Pemrograman untuk Menjadi Pengembang Software"
+  year: 2023
   image: "Memulai Dasar Pemrograman untuk Menjadi Pengembang.png"
   url: https://www.dicoding.com/certificates/53XEN72R0XRN
 
 - title: "Memulai Pemrograman Dengan C"
+  year: 2024
   image: "Memulai Pemrograman Dengan C.png"
   url: https://www.dicoding.com/certificates/GRX5Q17WYZ0M
 
 - title: "Memulai Pemrograman dengan Dart"
+  year: 2024
   image: "Memulai Pemrograman dengan Dart.png"
   url: https://www.dicoding.com/certificates/GRX5Q0G7YZ0M
 
 - title: "Memulai Pemrograman dengan Haskell"
+  year: 2023
   image: "Memulai Pemrograman dengan Haskell.png"
   url: https://www.dicoding.com/certificates/0LZ0QR0KQZ65
 
 - title: "Memulai Pemrograman Dengan Java"
+  year: 2024
   image: "Memulai Pemrograman Dengan Java.png"
   url: https://www.dicoding.com/certificates/0LZ028VQ0X65
 
 - title: "Memulai Pemrograman dengan Python"
+  year: 2024
   image: "Memulai Pemrograman dengan Python.png"
   url: https://www.dicoding.com/certificates/JMZVDJ68QZN9
 
 - title: "Memulai Pemrograman Dengan Swift"
+  year: 2024
   image: "Memulai Pemrograman Dengan Swift.png"
   url: https://www.dicoding.com/certificates/JMZVD5QNOZN9
 
+- title: "Meniti Karier sebagai Software Developer"
+  year: 2023
+  image: "Meniti Karier sebagai Software Developer.png"
+  url: https://www.dicoding.com/certificates/0LZ0QMEMQZ65
+
 - title: "Menjadi Google Cloud Engineer"
+  year: 2023
   image: "Menjadi Google Cloud Engineer.png"
   url: https://www.dicoding.com/certificates/1RXY66D4KZVM
 
+- title: "Pengenalan ke Logika Pemrograman (Programming Logic 101)"
+  year: 2023
+  image: "Pengenalan ke Logika Pemrograman (Programming Logic 101).png"
+  url: https://www.dicoding.com/certificates/NVP7O2684PR0
+
+- title: "Spec-Driven Development dengan Kiro"
+  year: 2026
+  image: "Spec-Driven Development dengan Kiro.png"
+  url: https://www.dicoding.com/certificates/2VX3V0M04PYQ
+
 - title: "Basic Web Application Design"
+  year: 2023
   image: "Basic Web Application Design.jpg"
   issuer: "Universitas Gunadarma"
 
 - title: "Basic Web Application Development"
+  year: 2024
   image: "Basic Web Application Development.jpg"
   issuer: "Universitas Gunadarma"
 
 - title: "Building Website using HTML5"
+  year: 2023
   image: "Building Website using HTML5.jpg"
   issuer: "Universitas Gunadarma"
 
 - title: "Fundamental Desktop Programming"
+  year: 2021
   image: "Fundamental Desktop Programming.jpg"
   issuer: "Universitas Gunadarma"
 
 - title: "Fundamental Server OS"
+  year: 2021
   image: "Fundamental Server OS.jpg"
   issuer: "Universitas Gunadarma"
 
 - title: "Java Programming for Beginner"
+  year: 2022
   image: "Java Programming for Beginner.jpg"
   issuer: "Universitas Gunadarma"
 
 - title: "Java Programming for Intermediate"
+  year: 2024
   image: "Java Programming for Intermediate.jpg"
   issuer: "Universitas Gunadarma"
 
 - title: "Visual Basic .NET for Beginner"
+  year: 2022
   image: "Visual Basic .NET for Beginner.jpg"
   issuer: "Universitas Gunadarma"
 
 - title: "Visual Basic .NET for Intermediate"
+  year: 2024
   image: "Visual Basic .NET for Intermediate.jpg"
   issuer: "Universitas Gunadarma"

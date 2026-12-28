@@ -48,6 +48,7 @@ Setiap file diawali komentar (baris berawalan `#`) yang menjelaskan semua field 
 | MSIB dan program pelatihan | `education.yaml` | `training` |
 | **URL sertifikat** | `education.yaml` | `certificate` pada item yang bersangkutan |
 | Sertifikasi lain | `education.yaml` | `certifications` |
+| Halaman Certificates | `certificates.yaml` | `title`, `year` (tahun terbit), `image`, `url` atau `issuer` |
 | Organisasi / karate | `education.yaml` | `leadership` |
 
 Tidak ada teks resume di dalam `src/`, dan **setiap informasi hanya ditulis di satu tempat**. Metadata SEO, Open Graph, og-image, dan data terstruktur (JSON-LD) dibuat otomatis dari `profile.yaml` dan `experience.yaml`, jadi tidak ada salinan yang perlu disamakan secara manual.

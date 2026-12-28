@@ -5,12 +5,30 @@ degrees:
     description: Depok, Indonesia · GPA 3.57 / 4.00
 
 training:
+  - title: React Developer
+    organization: Indosat Ooredoo Hutchison Digital Camp
+    period: Oct — Dec 2024
+    description: Online Training Program
+    highlights:
+      - >-
+        Architected modular React frontends with reusable Tailwind CSS components for standardized interfaces and cross-device compatibility.
+      - >-
+        Architected state management with Redux Toolkit, encapsulating application logic for consistent data flows and scalable frontends.
+      - >-
+        Developed unit and integration tests with Jest and React Testing Library, validating components and mitigating code vulnerabilities.
+      - >-
+        Engineered REST API integrations with React Hooks for asynchronous communication, secured transactions, and real-time data rendering.
+      - >-
+        Optimized frontend performance with memoization, code splitting, and virtual DOM techniques for lower latency and efficient runtime.
+    tags: [Jest, React, Redux, REST API, Tailwind CSS]
+
   - title: Fullstack Developer
     organization: Dicoding Indonesia
     period: Aug 2023 — Jan 2024
+    description: MSIB (Magang & Studi Independen Bersertifikat)
     highlights:
       - >-
-        Designed a scalable Node.js and Express.js with caching and payload load balancing for low-latency, highly available operations.
+        Designed a scalable Node.js and Express.js backend with caching and payload load balancing for low-latency, highly available operations.
       - >-
         Designed CI/CD pipelines with Jenkins and Docker orchestration for container management, seamless rollbacks, and consistent deployments.
       - >-
@@ -21,13 +39,16 @@ training:
         Optimized React and Redux frontends for efficient state management and component reusability, minimizing unnecessary re-renders.
     tags:
       [
+        AWS,
         CI/CD,
         Docker,
         Express.js,
         Full-Stack Development,
         Jenkins,
         JWT,
+        Kubernetes,
         Microservices,
+        MySQL,
         Node.js,
         OAuth,
         Postman,
@@ -39,7 +60,7 @@ training:
   - title: Cloud Computing
     organization: Bangkit Academy
     period: Feb — Jul 2023
-    description: Led by Google, Tokopedia, Gojek, & Traveloka
+    description: MSIB · Led by Google, Tokopedia, Gojek, & Traveloka
     highlights:
       - >-
         Automated cloud infrastructure provisioning with Terraform for repeatable, version-controlled environments and multi-region scaling.
@@ -75,7 +96,7 @@ certifications: []
 leadership:
   - title: Vice Chairman
     organization: Karate Club (UKM Beladiri Karate), Universitas Gunadarma
-    period: 2021 — 2023
+    period: Oct 2021 — Oct 2023
     description: Martial arts black belt
     highlights:
       - >-
@@ -89,4 +110,4 @@ leadership:
       - >-
         Secured institutional funding and sponsorships, directing resources to upgraded training facilities and long-term club sustainability.
       - >-
-        Secured top rankings in prestigious tournaments, including UNJ Jakarta Open Karate Festival (2022), Bogor Open-IX National Karate Championship (2022), UNJ 58th Anniversary (2023), DKI Jakarta Provincial Student Sports Week / POMPROV (2023), UNJ 59th Anniversary (2023), Piala Esa Unggul 4 International Karate Championship (2023), Kemenpora Cup National Open Karate Championship / OKC (2023), and Pancasila University National Karate Championship (2023).
+        Secured top rankings in prestigious tournaments, including UNJ Jakarta Open Karate Festival (2022), Bogor Open-IX National Karate Championship (2022), UNJ 58th Anniversary (2022), DKI Jakarta Provincial Student Sports Week / POMPROV (2023), UNJ 59th Anniversary (2023), Piala Esa Unggul 4 International Karate Championship (2023), Kemenpora Cup National Open Karate Championship / OKC (2023), and Pancasila University National Karate Championship (2023).

@@ -79,6 +79,7 @@ const startsRow = (i: number) => i > 0 && isPortrait(i) !== isPortrait(i - 1);
                 <span class="cert-body">
                   <span class="cert-title">{c.title}</span>
                   <span class="cert-verify" id={`cert-verify-${i}`}>
+                    <span>Issued {c.year} ·</span>
                     {c.url ? (
                       <>
                         Visit on {new URL(c.url).hostname.replace(/^www\./, "")}

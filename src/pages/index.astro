@@ -23,10 +23,7 @@ const featured = projects.filter((p) => p.featured);
 
 const educationGroups = [
   { title: "Degree", items: education.degrees },
-  {
-    title: "MSIB (Magang & Studi Independen Bersertifikat)",
-    items: education.training,
-  },
+  { title: "Training", items: education.training },
   { title: "Certifications", items: education.certifications },
   { title: "Leadership & Activities", items: education.leadership },
 ].filter((g) => g.items.length > 0);

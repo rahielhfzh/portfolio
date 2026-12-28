@@ -1,18 +1,18 @@
-- role: Mobile Developer
+- role: Mobile Application Developer
   company: Benemica
   period: Oct 2026 — Present
-  description: Cloud-based HR and payroll platform
+  description: Jakarta, Indonesia · Contract · Cloud-Based HR and Payroll Platform
   highlights:
     - >-
-      Rebuilt the *Employee Self Service* app in Flutter from scratch for Android, iOS, and web, migrating from .NET MAUI.
+      Migrated the existing *Employee Self Service* app from .NET MAUI to Flutter for Android, iOS, and web, with no backend changes required.
     - >-
       Structured the codebase with feature-first Clean Architecture and Cubit, enforcing one-way dependencies through automated rule checks.
     - >-
-      Delivered MFA login, dashboard, encrypted payslips, leave, overtime, claims, out of office, shift schedules, and supervisor approvals.
+      Rebuilt MFA login, dashboard, encrypted payslips, leave, overtime, claims, out of office, shift schedules, and approvals in Flutter.
     - >-
-      Built geolocated attendance with face registration, face recognition, and offline caching, backed by Amazon S3, Rekognition, and DynamoDB.
+      Rebuilt geolocated attendance with face registration, face recognition, and offline caching, using Amazon S3, Rekognition, and DynamoDB.
     - >-
-      Integrated Firebase Cloud Messaging with topic subscriptions, approval alerts sent via AWS Lambda, and a retry queue for pending pushes.
+      Rebuilt Firebase push notifications with topic subscriptions, approval alerts sent via AWS Lambda, and a retry queue for pending pushes.
     - >-
       Ported the legacy .NET encryption layer to Dart, keeping passwords, sessions, and payslips fully compatible with the existing backend.
     - >-
@@ -53,9 +53,9 @@
     - >-
       Built SQL Server backends (tables, views, jobs, stored procedures) with strict transaction control to safeguard enterprise data integrity.
     - >-
-      Developed the *Mobile Collection* web platform with dynamic dashboards and intelligent reassignment logic for nationwide oversight.
+      Developed the *Mobile Collection* Web Platform with dynamic dashboards and intelligent reassignment logic for nationwide oversight.
     - >-
-      Tuned indexes and queries for high-volume SQL batch processing of transactional data, reducing query latency for enterprise reporting.
+      Tuned indexes and queries for high-volume SQL batch processing of delinquency data, reducing query latency for enterprise reporting.
   tags:
     [
       Data Optimization,
@@ -75,9 +75,9 @@
       Web App Development,
     ]
 
-- role: Mobile Developer
-  company: PT Indonesia Satu Tujuh
-  period: Jan — Mar 2024
+- role: Mobile Application Developer
+  company: PT Indonesia Satu Tujuh Group
+  period: Jan — Jun 2024
   description: Jakarta, Indonesia · Internship
   highlights:
     - >-

@@ -108,6 +108,7 @@ const certificatesSchema = z.array(
   z
     .strictObject({
       title: text,
+      year: z.number().int(),
       image: text,
       url: url.optional(),
       issuer: text.optional(),
