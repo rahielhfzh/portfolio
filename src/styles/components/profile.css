@@ -14,7 +14,6 @@
 
   .intro {
     margin: 16px 0 0;
-    max-width: 36ch;
   }
 
   .status {
@@ -42,6 +41,11 @@
   }
 
   @media (min-width: 1024px) {
+    /* Sidebar only: in one column the intro is as wide as About. */
+    .intro {
+      max-width: 36ch;
+    }
+
     #about {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;

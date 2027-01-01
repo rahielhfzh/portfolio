@@ -29,9 +29,9 @@
   url: https://www.dicoding.com/certificates/53XEY5LOKPRN
 
 - title: "Belajar Dasar Manajemen Proyek"
-  year: 2024
+  year: 2027
   image: "Belajar Dasar Manajemen Proyek.png"
-  url: https://www.dicoding.com/certificates/L4PQQJNLQPO1
+  url: https://www.dicoding.com/certificates/72ZDMM2DQZYW
 
 - title: "Belajar Dasar Pemrograman JavaScript"
   year: 2024
@@ -108,15 +108,20 @@
   image: "Belajar Pemrograman Fungsional dengan Haskell.png"
   url: https://www.dicoding.com/certificates/98XW2JDD0PM3
 
+- title: "Belajar Prinsip Pemrograman SOLID"
+  year: 2026
+  image: "Belajar Prinsip Pemrograman SOLID.png"
+  url: https://www.dicoding.com/certificates/JMZVLOR4OXN9
+
 - title: "Memulai Dasar Pemrograman untuk Menjadi Pengembang Software"
   year: 2023
   image: "Memulai Dasar Pemrograman untuk Menjadi Pengembang.png"
   url: https://www.dicoding.com/certificates/53XEN72R0XRN
 
 - title: "Memulai Pemrograman Dengan C"
-  year: 2024
+  year: 2026
   image: "Memulai Pemrograman Dengan C.png"
-  url: https://www.dicoding.com/certificates/GRX5Q17WYZ0M
+  url: https://www.dicoding.com/certificates/MEPJMO1NJP3V
 
 - title: "Memulai Pemrograman dengan Dart"
   year: 2024
@@ -124,14 +129,14 @@
   url: https://www.dicoding.com/certificates/GRX5Q0G7YZ0M
 
 - title: "Memulai Pemrograman dengan Haskell"
-  year: 2023
+  year: 2027
   image: "Memulai Pemrograman dengan Haskell.png"
-  url: https://www.dicoding.com/certificates/0LZ0QR0KQZ65
+  url: https://www.dicoding.com/certificates/EYX4OOR8JXDL
 
 - title: "Memulai Pemrograman Dengan Java"
-  year: 2024
+  year: 2027
   image: "Memulai Pemrograman Dengan Java.png"
-  url: https://www.dicoding.com/certificates/0LZ028VQ0X65
+  url: https://www.dicoding.com/certificates/KEXLMM4MRZG2
 
 - title: "Memulai Pemrograman dengan Python"
   year: 2026
