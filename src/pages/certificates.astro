@@ -70,13 +70,21 @@ const startsRow = (i: number) => i > 0 && isPortrait(i) !== isPortrait(i - 1);
                     loading={i < 6 ? "eager" : "lazy"}
                     decoding="async"
                   />
+                  {c.url && (
+                    <span class="cert-stamp" aria-hidden="true">
+                      ✓ VERIFIED
+                    </span>
+                  )}
                 </span>
                 <span class="cert-body">
                   <span class="cert-title">{c.title}</span>
-                  <span class="cert-verify" id={`cert-verify-${i}`}>
+                  <span
+                    class:list={["cert-verify", { "cert-visit": c.url }]}
+                    id={`cert-verify-${i}`}
+                  >
                     {c.url ? (
                       <>
-                        Visit on {new URL(c.url).hostname.replace(/^www\./, "")}
+                        Visit Official Credential
                         <Icon name="arrow" />
                       </>
                     ) : (
@@ -123,8 +131,8 @@ const startsRow = (i: number) => i > 0 && isPortrait(i) !== isPortrait(i - 1);
       <img class="viewer-img" alt="" decoding="async" />
       <figcaption>
         <h2 class="viewer-title" id="viewer-title"></h2>
-        <a class="link viewer-verify" target="_blank" rel="noopener">
-          Verify
+        <a class="cert-visit viewer-verify" target="_blank" rel="noopener">
+          Visit Official Credential
           <Icon name="arrow" />
         </a>
         <p class="viewer-issuer meta" hidden></p>
